@@ -870,7 +870,9 @@ class Book:
         value = source.value
         if value is None:
             return None, "empty"
-        if source.type == "e" or isinstance(value, xlio.ErrorCode):
+        if isinstance(value, xlio.ErrorCode):  # the pair xlio read: text and ERROR.TYPE
+            return xlformat.ExcelError(value.text, value.error_type), "error"
+        if source.type == "e":
             try:
                 return xlformat.ExcelError(str(value)), "error"
             except ValueError:  # not shaped like an error code: a malformed file

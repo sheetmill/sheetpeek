@@ -24,6 +24,7 @@ from tests.workbooks import (
     replace_part,
     replace_sheet_data,
     rewrite,
+    rich_errors,
     save,
     set_cached,
 )
@@ -120,12 +121,12 @@ def test_value_kinds(tmp_path):
         (42, "number"),
         (0.5, "number"),
         (True, "bool"),
-        ("#DIV/0!", "error"),
+        (xlformat.ExcelError.DIV0, "error"),
         ("inline", "text"),
         ("ab", "text"),
         (44927.25, "number"),
         (None, "empty"),
-        ("#N/A", "error"),
+        (xlformat.ExcelError.NA, "error"),
         ("", "text"),  # a formula returning "": openpyxl says empty, Excel treats it as text
     ]
     assert cells[3].value == xlformat.ExcelError.DIV0
@@ -142,8 +143,64 @@ def test_error_values(tmp_path):
         "</row></sheetData>",
     )
     cells = sheetpeek.read(path, platform="mac").cells[0]
-    assert [(c.value, c.kind) for c in cells] == [("#N/A", "error"), ("#BUSY!", "error")]
+    # A plain #BUSY! has ERROR.TYPE 0, where a CSV field's #BUSY! gives 16 (xlio's capture
+    # error_kinds, ERROR_KINDS below).
+    assert [(c.value, c.kind) for c in cells] == [
+        (xlformat.ExcelError.NA, "error"),
+        (xlformat.ExcelError("#BUSY!", 0), "error"),
+    ]
     assert all(isinstance(c.value, xlformat.ExcelError) for c in cells)
+
+
+ERROR_KINDS = (
+    "https://github.com/sheetmill/xlio/blob/9d78dcef6964a4d1c24ca922bbc81bfd12cf0c4e/"
+    "tests/captures/error_kinds.tsv"
+)
+"""xlio's capture of what Excel shows for each rich-value error (``errorType``, ``subType``) and
+the ``ERROR.TYPE`` it gives, identical on Excel for Mac and for Windows."""
+
+
+@pytest.mark.parametrize(
+    ("rich", "text", "error_type"),
+    [
+        (("0", "0"), "#VALUE!", 1),
+        (("2", "0"), "#VALUE!", 3),
+        (("9", "0"), "#CONNECT!", 10),
+        (("13", "0"), "#CALC!", 14),
+        (("14", "0"), "#CALC!", 15),
+        (("16", "0"), "#VALUE!", 17),
+        (("18", "0"), "#UNKNOWN!", 19),
+        (("18", "1"), "#PYTHON!", 19),
+    ],
+)
+def test_a_rich_error_keeps_the_error_type_excel_gives_it(tmp_path, rich, text, error_type):
+    # ERROR_KINDS: one text can stand for two errors (#CALC! 14 and 15) and one number for two
+    # texts (19); the pair is the error.
+    path = raw_sheet(
+        tmp_path / "rich.xlsx",
+        "<sheetData><row r='1'><c r='A1' t='e' vm='1'><v>#VALUE!</v></c></row></sheetData>",
+    )
+    cell = sheetpeek.read(rich_errors(path, [rich])).cell(1, 1)
+    assert cell.kind == "error"
+    assert (cell.value.text, cell.value.error_type) == (text, error_type)
+    assert cell.value == xlformat.ExcelError(text, error_type)
+    assert str(cell.value) == text
+
+
+def test_an_error_is_not_its_text(tmp_path):
+    path = raw_sheet(
+        tmp_path / "errors.xlsx",
+        "<sheetData><row r='1'><c r='A1' t='e'><v>#N/A</v></c>"
+        "<c r='B1' t='inlineStr'><is><t>#N/A</t></is></c></row></sheetData>",
+    )
+    error, text = sheetpeek.read(path).cells[0]
+    assert (error.kind, text.kind) == ("error", "text")
+    assert error.value != text.value
+    assert error.value != "#N/A"
+    assert len({error.value, text.value}) == 2
+    assert str(error.value) == text.value
+    assert isinstance(error.value, xlformat.ExcelError)
+    assert not isinstance(error.value, str)
 
 
 @pytest.mark.parametrize("text", ["#SPILL!", "#NEWCODE!", "oops"])
@@ -387,11 +444,11 @@ def test_a_workbook_saved_by_excel():
         ("", "text"),  # ="" is written <c t="str"><f>""</f><v/></c>
         (2, "number"),
         ("ab", "text"),
-        ("#DIV/0!", "error"),
+        (xlformat.ExcelError.DIV0, "error"),
         (0, "number"),
         (True, "bool"),
         (" ", "text"),
-        ("#N/A", "error"),
+        (xlformat.ExcelError.NA, "error"),
         (60, "number"),  # =DATE(1900,2,29), the serial openpyxl would turn into 1900-02-28
     ]
     assert sheet.warnings == ()

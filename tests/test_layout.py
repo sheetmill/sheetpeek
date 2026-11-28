@@ -546,8 +546,8 @@ def test_a_number_too_large_for_a_double_reads_as_null(tmp_path):
     )
     sheet = sheetpeek.read(path)
     assert [(c.value, c.kind) for c in sheet.cells[0]] == [
-        ("#NULL!", "error"),
-        ("#NULL!", "error"),
+        (xlformat.ExcelError.NULL, "error"),
+        (xlformat.ExcelError.NULL, "error"),
         (1, "number"),
     ]
 

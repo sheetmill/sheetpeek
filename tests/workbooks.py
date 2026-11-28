@@ -157,3 +157,54 @@ def link_shared_strings(path: Path) -> Path:
             f'<Relationship Id="rIdSst" Type="{rel}" Target="sharedStrings.xml" /></Relationships>',
         ),
     )
+
+
+_RICHDATA = "http://schemas.microsoft.com/office/spreadsheetml/2017/richdata"
+
+
+def rich_errors(path: Path, errors: list[tuple[str, str]]) -> Path:
+    """Give the workbook a rich-value error for each ``(errorType, subType)``, as Excel writes them
+    for the newer errors: a cell with ``vm="k"`` holds the ``k``-th (from 1).
+
+    The parts follow a file Excel for Mac saved (xlio's test files): one ``_error`` structure of
+    ``errorType`` and ``subType``, and one value metadata block per error. The numbers are written
+    as given, so a test can pass ones no file Excel writes.
+    """
+    n = len(errors)
+    values = "".join(f'<rv s="0"><v>{t}</v><v>{s}</v></rv>' for t, s in errors)
+    rvbs = "".join(
+        f'<bk><extLst><ext uri="{{3e2802c4-a4d2-4d8b-9148-e3be6c30e623}}"><xlrd:rvb i="{k}"/>'
+        "</ext></extLst></bk>"
+        for k in range(n)
+    )
+    blocks = "".join(f'<bk><rc t="1" v="{k}"/></bk>' for k in range(n))
+    metadata = (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><metadata {NS} '
+        f'xmlns:xlrd="{_RICHDATA}"><metadataTypes count="1"><metadataType name="XLRICHVALUE" '
+        'minSupportedVersion="120000" copy="1" pasteAll="1" pasteValues="1" merge="1" '
+        'splitFirst="1" rowColShift="1" clearFormats="1" clearComments="1" assign="1" '
+        f'coerce="1"/></metadataTypes><futureMetadata name="XLRICHVALUE" count="{n}">{rvbs}'
+        f'</futureMetadata><valueMetadata count="{n}">{blocks}</valueMetadata></metadata>'
+    )
+    structure = (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><rvStructures xmlns="{_RICHDATA}"'
+        ' count="1"><s t="_error"><k n="errorType" t="i"/><k n="subType" t="i"/></s>'
+        "</rvStructures>"
+    )
+    rich = (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><rvData xmlns="{_RICHDATA}"'
+        f' count="{n}">{values}</rvData>'
+    )
+    replace_part(path, "xl/metadata.xml", metadata.encode())
+    replace_part(path, "xl/richData/rdrichvalue.xml", rich.encode())
+    replace_part(path, "xl/richData/rdrichvaluestructure.xml", structure.encode())
+    doc = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    office = "http://schemas.microsoft.com/office/2017/06/relationships"
+    rels = (
+        f'<Relationship Id="rIdMeta" Type="{doc}/sheetMetadata" Target="metadata.xml" />'
+        f'<Relationship Id="rIdRv" Type="{office}/rdRichValue" Target="richData/rdrichvalue.xml" />'
+        f'<Relationship Id="rIdRvs" Type="{office}/rdRichValueStructure" '
+        'Target="richData/rdrichvaluestructure.xml" />'
+    )
+    end = "</Relationships>"
+    return rewrite(path, "xl/_rels/workbook.xml.rels", replace_once(end, rels + end))

@@ -1870,7 +1870,7 @@ are `filter.buttons` (§4.19).
 
 ## 5. Reading
 
-sheetpeek reads a workbook through xlio (`xlio==0.5.*`), the sheetmill project's xlsx reader, after a check
+sheetpeek reads a workbook through xlio (`xlio==0.6.*`), the sheetmill project's xlsx reader, after a check
 of its own (§5.5). openpyxl is not imported at run time; the tests and the documentation's
 examples build workbooks with it.
 
@@ -2203,7 +2203,7 @@ cached value, and the range's formulas are reported with the refusal. A macro sh
 cached values, since xlrecalc computes worksheets only. An array formula fills the range the
 file records for it: a dynamic array that would spill further is not grown. Computed values take
 the model's types as read ones do (§3): a whole number below 2**53 an `int`, an error an
-`xlformat.ExcelError`.
+`xlformat.ExcelError` with the `ERROR.TYPE` xlrecalc computes (§6.3).
 
 **Measured.** The workbook `bench/large_workbook.py` writes (§5.2; nine `SUM`s over their own
 sheets and no `<fileVersion appName="xl">`, so Excel recalculates them all), every sheet read in
@@ -2281,8 +2281,16 @@ above.
 
 ### 6.3 Error values
 
-The reader wraps an error value (`data_type == "e"`) as `xlformat.ExcelError`, which xlformat
-formats like any value: its text under any number format, centered, with no section color (so
+The reader wraps an error value (`data_type == "e"`) as `xlformat.ExcelError`: the pair of
+the text Excel shows and the number `ERROR.TYPE` gives, as xlio reads it from the file's form (a
+plain code, or a rich value's `errorType` and `subType`) or as xlrecalc computes it. One text can
+stand for two errors (`#CALC!` 14 and 15, `#UNKNOWN!` 12 and 19) and one number for two texts
+(19, `#UNKNOWN!` and `#PYTHON!`), as xlio's capture [`error_kinds`](https://github.com/sheetmill/xlio/blob/9d78dcef6964a4d1c24ca922bbc81bfd12cf0c4e/tests/captures/error_kinds.tsv)
+shows on both platforms (a plain `#BUSY!` is 0, a CSV field's 16), so
+each conversion passes both (`ExcelError(e.text, e.error_type)`). An error is not a `str` and is
+never equal to its text; a computed error replaces the cached one when the pairs differ (a
+cached `#CALC!` 15 recalculated to a `#CALC!` 14 shows 14, §5.7; unverified as one case, no
+capture in this repository yet). xlformat formats it like any value: its text under any number format, centered, with no section color (so
 the font color applies), and a `#` run in a column too narrow for it (§4.2). An unlisted code
 shaped like an error still renders; a text not shaped like one (a malformed file) is read as
 text. sheetpeek does not re-export `ExcelError`.
@@ -2655,9 +2663,9 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
 
 ### 8.3 Dependencies
 
-- `xlio==0.5.*` (§5): the sheetmill project's reader, pinned to a minor.
-- `xlrecalc>=0.13,<1` (§5.7), imported normally: it is required.
-- `xlformat>=0.12,<1` (§6.4), imported normally: it is required.
+- `xlio==0.6.*` (§5): the sheetmill project's reader, pinned to a minor.
+- `xlrecalc>=0.14,<1` (§5.7), imported normally: it is required.
+- `xlformat>=0.13,<1` (§6.4), imported normally: it is required.
 - openpyxl is a dev dependency only: the tests and the documentation's examples build workbooks
   with it, and the tests that need it are left out without it.
 - Extra `sheetpeek[rich]`: `rich>=13`.

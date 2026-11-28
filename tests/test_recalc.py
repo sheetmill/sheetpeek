@@ -12,7 +12,7 @@ import sheetpeek
 from sheetpeek import cli
 from sheetpeek._recalc import shown, why_not
 from sheetpeek._serve import make_server
-from tests.workbooks import SHEET1, replace_sheet_data, rewrite, save
+from tests.workbooks import SHEET1, replace_sheet_data, rewrite, rich_errors, save
 
 SHEET2 = "xl/worksheets/sheet2.xml"
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -307,6 +307,38 @@ def test_shown_values():
     assert shown(xlrecalc.ErrorValue("#N/A")) == (xlformat.ExcelError("#N/A"), "error")
     assert shown(object()) is None
     assert shown([[1]]) is None
+
+
+FILTER_NONE = "_xlfn._xlws.FILTER(C1:C2,C1:C2&gt;5)"
+"""A formula xlrecalc computes to ``#CALC!`` (no row matches), ``ERROR.TYPE`` 14."""
+
+
+def test_a_computed_error_replaces_a_cached_one_of_the_same_text_and_another_type(tmp_path):
+    # A1 holds #CALC! 15, a rich value of errorType 14, and B1 and D1 cache rich #CALC!s of 15
+    # and 14 beside a FILTER that matches nothing (xlio's capture error_kinds: errorType 13 is
+    # #CALC! 14, 14 is #CALC! 15; test_read.ERROR_KINDS). Recalculated, B1 shows the computed
+    # #CALC! 14: the pair tells the cached error from the computed one, and the computed one
+    # wins, as for any value Excel recalculates on opening (§5.7; this pair of errors unverified
+    # as one case, no capture in this repository yet). D1's cached error is the computed one and
+    # stays. E1 (=A1) keeps 15, as Excel's =A1 does (error_kinds, ERROR.TYPE(=A1)), and so does
+    # ERROR.TYPE(A1).
+    cells = (
+        '<c r="A1" t="e" vm="1"><v>#VALUE!</v></c>',
+        f'<c r="B1" t="e" vm="1"><f>{FILTER_NONE}</f><v>#VALUE!</v></c>',
+        '<c r="C1"><v>1</v></c>',
+        f'<c r="D1" t="e" vm="2"><f>{FILTER_NONE}</f><v>#VALUE!</v></c>',
+        '<c r="E1"><f>A1</f></c>',
+        '<c r="F1"><f>ERROR.TYPE(A1)</f></c>',
+    )
+    path = rich_errors(book(tmp_path, row(1, *cells), by_excel=False), [("14", "0"), ("13", "0")])
+    calc15 = xlformat.ExcelError("#CALC!", 15)
+    cached = sheetpeek.read(path, platform="mac", recalc_on_load="never")
+    assert [c.value for c in cached.cells[0]] == [calc15, calc15, 1, xlformat.ExcelError.CALC,
+                                                  calc15, 15]  # fmt: skip
+    sheet = sheetpeek.read(path, platform="mac")
+    assert [c.value for c in sheet.cells[0]] == [calc15, xlformat.ExcelError.CALC, 1,
+                                                 xlformat.ExcelError.CALC, calc15, 15]  # fmt: skip
+    assert notices(sheet) == []
 
 
 @pytest.mark.parametrize("refused", ["Loader", "opening"])

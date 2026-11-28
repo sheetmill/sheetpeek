@@ -8,6 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **An error value is no longer a `str`, nor equal to its text.** `Cell.value` of an error is
+  still an `xlformat.ExcelError`, now xlformat 0.13's: an immutable pair of the text Excel shows
+  (`.text`) and the number `ERROR.TYPE` gives (`.error_type`), where 0.7.0 gave xlformat's `str`
+  enum. `cell.value == "#N/A"` is false for an error cell, and an error and a text cell holding
+  `"#N/A"` are two values in a set or a dict, where 0.7.0 merged them. In its place: test `cell.kind == "error"` or `isinstance(cell.value, xlformat.ExcelError)`,
+  compare with a constant (`xlformat.ExcelError.NA`) or a pair (`xlformat.ExcelError("#CALC!",
+  15)`), and take the text with `str(cell.value)` or `cell.value.text`. `repr` is
+  `ExcelError.NA` for a constant and `ExcelError('#CALC!', 15)` for another pair, where it was
+  `<ExcelError.NA: '#N/A'>`. Every output shows the same text as before.
+- An error keeps the `ERROR.TYPE` the file's form or the computation gives, where 0.7.0 kept only
+  the text: a rich-value `#CALC!` of `errorType` 14 is `ExcelError("#CALC!", 15)` and one of
+  `errorType` 13 `ExcelError.CALC` (14), `#UNKNOWN!` of `errorType` 18 is 19, and a plain
+  `#BUSY!` in a cell is 0, as Excel gives them (xlio's capture `error_kinds`, on Excel for Mac and
+  for Windows). A formula xlrecalc computes from such a cell keeps its pair (`=A1` over a
+  `#CALC!` 15 is `#CALC!` 15, as in Excel). Where Excel recalculates a formula whose cached error
+  has the same text as the computed one but another number, the computed one replaces it (a
+  cached `#CALC!` 15 recalculated to `#CALC!` 14), where 0.7.0 kept the cached one; the text shown
+  is the same.
+- Requires xlio 0.6 (`xlio==0.6.*`), xlrecalc 0.14 (`xlrecalc>=0.14,<1`) and xlformat 0.13
+  (`xlformat>=0.13,<1`), whose error types are these pairs.
 - Requires xlformat 0.12 (`xlformat>=0.12,<1`), which has row metrics for more faces: on the Mac
   15 more of the families it measures (Tahoma, Book Antiqua, Verdana, Cambria and Courier among
   them), on Windows every family it measures and MS Sans Serif and Courier. Rows and baselines in

@@ -142,9 +142,9 @@ def shown(value: object) -> tuple[CellValue, CellKind] | None:
     """An engine value as a sheetpeek cell value and kind; ``None`` for a kind not shown."""
     if value is None:
         return None, "empty"
-    if isinstance(value, xlrecalc.ErrorValue):
+    if isinstance(value, xlrecalc.ErrorValue):  # the pair xlrecalc computed
         try:
-            return xlformat.ExcelError(value.code), "error"
+            return xlformat.ExcelError(value.text, value.error_type), "error"
         except ValueError:
             return None
     if isinstance(value, bool):

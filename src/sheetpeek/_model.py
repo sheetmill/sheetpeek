@@ -51,8 +51,9 @@ def one_line(text: str) -> str:
 
 
 CellValue: TypeAlias = bool | int | float | str | ExcelError | None
-"""A cached cell value. Dates are serial numbers; an error is an :class:`xlformat.ExcelError`, a
-``str`` enum that equals its text (compare errors with ``==``, not ``is``)."""
+"""A cached cell value. Dates are serial numbers; an error is an :class:`xlformat.ExcelError`:
+its text and Excel's ``ERROR.TYPE`` number, not a ``str`` and never equal to its text (test
+``Cell.kind == "error"``; ``str()`` gives the text)."""
 
 _REF = re.compile(r"^\$?([A-Za-z]{1,3})\$?([0-9]{1,7})$")
 
@@ -229,7 +230,8 @@ class Cell:
     xlrecalc computes where Excel recalculates (``recalc_on_load``). A number is an ``int`` when
     it is whole and below 2**53 in magnitude, else a ``float`` (Excel stores every number as a
     double); text is a ``str``, ``_xHHHH_`` escapes decoded; an error an
-    :class:`xlformat.ExcelError`."""
+    :class:`xlformat.ExcelError` with the ``ERROR.TYPE`` the file's form or the computation gives
+    (``#CALC!`` 14 or 15)."""
     kind: CellKind
     style: CellStyle
     hyperlink: Hyperlink | None = None

@@ -22,9 +22,11 @@ from tests.watchdog import bounded
 from tests.workbooks import (
     NS,
     SHEET1,
+    raw_sheet,
     replace_part,
     replace_sheet_data,
     rewrite,
+    rich_errors,
     save,
     shared_strings,
     state_size,
@@ -503,6 +505,38 @@ def test_no_mode_allocates_or_fails_by_an_odd_alignment_number(tmp_path, field):
         style = sheet.cell(1, 1).style
         assert style.reading_order in (0, 1, 2), (field, value)
         assert -90 <= style.rotation <= 90, (field, value)
+        for mode in ("excel", "characters", "none"):
+            sheetpeek.render(
+                sheet.layout(mode),
+                {"excel": "html", "characters": "text"}.get(mode, "csv"),
+                on_notice="ignore",
+            )
+
+
+# A rich-value error's errorType and subType (xlio's capture error_kinds has Excel's answer for
+# each type from 0 to 25: test_read.ERROR_KINDS), and the vm index that picks it.
+ODD_RICH_FIELDS = ("errorType", "subType", "vm")
+
+
+@pytest.mark.parametrize("field", ODD_RICH_FIELDS)
+@bounded
+def test_no_mode_allocates_or_fails_by_an_odd_rich_error_number(tmp_path, field):
+    # One bounded child for each field, trying every odd number (as above), and the types past
+    # the captured ones and those Excel refuses (7, 17, 21).
+    for value in [*ODD_NUMBERS, "7", "17", "21", "26", "1.5", "2147483648", "x", ""]:
+        path = raw_sheet(
+            tmp_path / "odd.xlsx",
+            '<sheetData><row r="1"><c r="A1" t="e" vm="{}"><v>#VALUE!</v></c><c r="B1"><f>A1</f>'
+            "</c></row></sheetData>".format(value if field == "vm" else "1"),
+        )
+        pair = (value if field == "errorType" else "13", value if field == "subType" else "0")
+        rich_errors(path, [pair])
+        try:
+            sheet = sheetpeek.read(path)
+        except PackageError:
+            continue
+        for cell in sheet.cells[0]:
+            assert cell.kind != "error" or str(cell.value) == cell.value.text, (field, value)
         for mode in ("excel", "characters", "none"):
             sheetpeek.render(
                 sheet.layout(mode),
