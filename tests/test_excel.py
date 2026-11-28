@@ -112,7 +112,7 @@ def test_wrapped_rows_follow_xlformats_row_model(tmp_path):
         ws["B2"].font = Font(size=20)
         ws["A3"] = "one"
         ws["A3"].alignment = Alignment(wrap_text=True)
-        ws["A3"].font = Font(name="Verdana", size=11)  # no row metrics: Calibri's (§6.2)
+        ws["A3"].font = Font(name="Consolas", size=11)  # no Mac row metrics: Calibri's (§6.2)
 
     rendered = lay_out(tmp_path, build, ref="A1:B3")
     assert [r.height_pt for r in rendered.rows] == [16, 3 * 16 + 2, 16]
@@ -322,6 +322,10 @@ def test_an_autofit_row_is_fitted_under_a_custom_default_height(tmp_path, platfo
     assert [r.height_pt for r in rendered.rows] == [fit, 15.0, default]
 
 
+UNMEASURED = "Papyrus"
+"""A face xlformat has no row metrics for on either platform."""
+
+
 def _autofit_sheet(tmp_path, platform, cells, **options):
     """Row 1 storing 30 pt without customHeight, its cells from A as (value, font face, size)."""
     wb = openpyxl.Workbook()
@@ -339,9 +343,9 @@ def _autofit_sheet(tmp_path, platform, cells, **options):
         from openpyxl.cell.rich_text import CellRichText, TextBlock
         from openpyxl.cell.text import InlineFont
 
-        ws["A1"] = CellRichText("x", TextBlock(InlineFont(rFont="Tahoma", sz=11), "y"))
+        ws["A1"] = CellRichText("x", TextBlock(InlineFont(rFont=UNMEASURED, sz=11), "y"))
     if options.get("column_style"):
-        ws.column_dimensions["E"].font = Font(name="Tahoma", sz=11, family=2)
+        ws.column_dimensions["E"].font = Font(name=UNMEASURED, sz=11, family=2)
     path = save(wb, tmp_path / "autofit.xlsx")
     rewrite(
         path,
@@ -368,16 +372,17 @@ def _autofit_sheet(tmp_path, platform, cells, **options):
     ("cells", "options", "stored"),
     [
         # a counted font in a face without row metrics: the stored height (§4.7)
-        ([("x", "Calibri", 11), ("x", "Tahoma", 11)], {}, True),
-        ([("x", "Calibri", 11), (None, "Tahoma", 11)], {}, True),  # an empty styled cell
-        ([("x", "Calibri", 11)], {"normal": "Tahoma", "ref": "A1"}, True),  # the Normal font
+        ([("x", "Calibri", 11), ("x", UNMEASURED, 11)], {}, True),
+        ([("x", "Calibri", 11), (None, UNMEASURED, 11)], {}, True),  # an empty styled cell
+        ([("x", "Calibri", 11)], {"normal": UNMEASURED, "ref": "A1"}, True),  # the Normal font
         ([("x", "Calibri", 11)], {"rich": True, "ref": "A1"}, True),  # a rich-text run
         ([("x", "Calibri", 11)], {"column_style": True}, True),  # positions without a <c>
         # every counted font measured, or the unmeasured one not counted: fitted
         ([("x", "Calibri", 11), ("x", "Arial", 11)], {}, False),
-        ([("x", "Calibri", 11), ("x", "Tahoma", 11)], {"hidden": True}, False),
-        ([("x", "Calibri", 11), ("x", "Tahoma", 11)], {"turned": True}, False),
-        ([("x", "Calibri", 11), ("x", "Tahoma", 11)], {"merged_down": True}, False),
+        ([("x", "Calibri", 11), ("x", "Tahoma", 11)], {}, False),  # a face with row metrics
+        ([("x", "Calibri", 11), ("x", UNMEASURED, 11)], {"hidden": True}, False),
+        ([("x", "Calibri", 11), ("x", UNMEASURED, 11)], {"turned": True}, False),
+        ([("x", "Calibri", 11), ("x", UNMEASURED, 11)], {"merged_down": True}, False),
     ],
 )
 def test_an_autofit_row_needing_an_unmeasured_face_keeps_its_stored_height(

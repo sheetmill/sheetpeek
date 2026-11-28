@@ -300,7 +300,7 @@ An angled run has an `angle` (degrees counterclockwise) and is turned about `(x,
 of its baseline, with its rules; its `clip` stays upright (§4.17).
 
 - **Baselines** (the screen). A face's height `F` at its size `S` is xlformat's row model
-  (`row_metrics`, six faces at every size from 1 to 72 pt); its bottom offset is
+  (`row_metrics`, each face it measures at every size from 1 to 72 pt); its bottom offset is
   `B = F - ceil(S) - 1`, plus `A`, the points an accounting underline adds (xlformat's, 3 at
   Calibri 11), and its line inset `I = B - 2`.
   - Top-aligned text has its first baseline `ceil(S) + 1` below the row's top, its own font's.
@@ -705,8 +705,7 @@ platforms, whatever they store
 (groups `excelform`, `excel10`, `excel11` and `excel8`, under Arial 10, 11 and 8 Normal fonts, 25
 rows of one to three cells with values or empty and styled): an Arial 10 row stored at 13.5 is 13
 on the Mac and 12.75 on Windows, an Arial 11 bold one stored at 15.75 is 15 on Windows. sheetpeek's
-fit is Excel's in each but the rows in Tahoma and Book Antiqua, faces xlformat has no row heights
-for.
+fit is Excel's in each, the rows in Tahoma and Book Antiqua included.
 
 **An autofit row whose fit needs a face xlformat does not measure keeps its stored height.** Where
 sheetpeek cannot compute the fit Excel shows, it lays out the height the file stores, which in a
@@ -717,11 +716,8 @@ the fit is unknown, not a rule of Excel's. The fit needs a face when it reads th
 any font in that face: the Normal font, the font and rich-text runs of each cell the fit counts
 (values and empty styled cells; not a hidden column's, text turned 90 degrees, which fits by its
 width, or a merge across rows), and the row's or the columns' style for the positions without a
-`<c>`. Excel for Windows fits the Tahoma rows of `excel10` to the heights they store (4 of 4), so
-they match; its Book Antiqua rows it fits otherwise (3 rows on Windows, and on the Mac, whose fits
-differ from Windows', those and 2 Tahoma rows: known deviations). Under a Calibri 11 Normal font
-Excel fits a Tahoma 12 bold row stored at 15 to 16 on the Mac and 15.75 on Windows (`saved_rows`),
-where sheetpeek keeps the 15, a known deviation on both. A face name matches without
+`<c>`. Under a Calibri 11 Normal font Excel fits a Tahoma 12 bold row stored at 15 to 16 on the
+Mac and 15.75 on Windows (`saved_rows`), as sheetpeek does. A face name matches without
 regard to case: Excel fits `arial` as Arial on both platforms (`saved_rows`), and xlformat folds
 the case.
 sheetpeek reads such a row as `Row.autofit` with no height and fits it in every sheet format,
@@ -786,7 +782,9 @@ and wrapped lines `H` apart with nothing added (three lines of Calibri 11 take 6
 `windows/row_height_fitted`, every row of Calibri at 6 to 72 points and the half sizes to 40, and
 of Arial, Times New Roman, Courier New and Aptos Narrow at 6 to 40, plain or with an accounting
 underline. xlformat's Windows rows cover every size from 1 to 72 points by ppem in those five
-faces; a size above 72 points takes the Mac's height and bottom offset rounded to whole pixels,
+faces and in every other face it measures, MS Sans Serif and Courier included (of the others,
+this repository's captures hold the Tahoma and Book Antiqua rows of `windows/refit_rows` and
+`windows/saved_rows`, each as sheetpeek fits it); a size above 72 points takes the Mac's height and bottom offset rounded to whole pixels,
 and a face xlformat has none for Calibri's (unverified, no capture in this repository yet). An accounting
 underline adds three of its thicknesses (23 px rows at
 Calibri 11, captured). Superscript and subscript take the Mac's rules in pixels by ppem
@@ -2264,8 +2262,9 @@ above.
   showed `##` where Calibri's widths gave `###`; another face costs the same kind of difference
   (Times New Roman's rows, §4.7).
 - **A font with glyph tables but not every metric**: xlformat's row, line and inset functions
-  cover fewer families than its widths (on the Mac, `row_metrics`, `vertical_metrics` and
-  `rule_metrics` cover Calibri, Aptos Narrow, Arial, Times New Roman, Courier New and Georgia).
+  cover fewer families than its widths (on the Mac, `row_metrics` and `vertical_metrics` miss
+  some measured families and `rule_metrics` more; on Windows, `text_insets` and `rule_metrics`
+  cover Calibri, Aptos Narrow and Arial).
   **Decided**: each function that has no metrics for a family is called with Calibri at the
   same size and style, the others with the family's own, and the layout records one
   `font.no_metrics` notice per family and function, its context `{"font": ..., "function":
@@ -2658,7 +2657,7 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
 
 - `xlio==0.5.*` (§5): the sheetmill project's reader, pinned to a minor.
 - `xlrecalc>=0.13,<1` (§5.7), imported normally: it is required.
-- `xlformat>=0.11,<1` (§6.4), imported normally: it is required.
+- `xlformat>=0.12,<1` (§6.4), imported normally: it is required.
 - openpyxl is a dev dependency only: the tests and the documentation's examples build workbooks
   with it, and the tests that need it are left out without it.
 - Extra `sheetpeek[rich]`: `rich>=13`.

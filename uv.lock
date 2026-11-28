@@ -1147,7 +1147,7 @@ docs = [
 [package.metadata]
 requires-dist = [
     { name = "rich", marker = "extra == 'rich'", specifier = ">=13" },
-    { name = "xlformat", specifier = ">=0.11,<1" },
+    { name = "xlformat", specifier = ">=0.12,<1" },
     { name = "xlio", specifier = "==0.5.*" },
     { name = "xlrecalc", specifier = ">=0.13,<1" },
 ]
@@ -1428,11 +1428,11 @@ wheels = [
 
 [[package]]
 name = "xlformat"
-version = "0.11.0"
+version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/b2/1c/18ae44b97762463036fafc917fbcba97fbdd0125aee1689f972096622086/xlformat-0.11.0.tar.gz", hash = "sha256:751aaa129713b3dd19cec1e43f23c902b7864fae05ca93472996399da8928eb5", size = 17598140, upload-time = "2026-11-25T23:17:17.846Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/6f/74/5ad4067f7b74d3ad5db3b7aefbb2e15a399c1c061cb516fa02405372f025/xlformat-0.12.0.tar.gz", hash = "sha256:b1b7f86a98eb08ca9aaabe1d45dc5f41d5e18bae80898e3ff79344587ac42c74", size = 17923363, upload-time = "2026-11-28T03:44:58.565Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/53/b2/b8e9fd51232517cf6afaa64040a12efc2c0516e115ed028c77464aabc8f1/xlformat-0.11.0-py3-none-any.whl", hash = "sha256:60b3ed1d56f62fa74357d4d658079c307bf85481680936d73110761eaf2d91f5", size = 316444, upload-time = "2026-11-25T23:17:16.302Z" },
+    { url = "https://files.pythonhosted.org/packages/15/2f/f254cc8bdd9caa782ad033e04dfd4c48e6e3b11ad472c82ad710d009c94f/xlformat-0.12.0-py3-none-any.whl", hash = "sha256:337f7b9b3ecd109ffbcda7c86f88499dbf239e3e8846d0dcc9958808062c947f", size = 328095, upload-time = "2026-11-28T03:44:56.884Z" },
 ]
 
 [[package]]

@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Requires xlformat 0.12 (`xlformat>=0.12,<1`), which has row metrics for more faces: on the Mac
+  15 more of the families it measures (Tahoma, Book Antiqua, Verdana, Cambria and Courier among
+  them), on Windows every family it measures and MS Sans Serif and Courier. Rows and baselines in
+  these faces now follow the face's own metrics where they followed Calibri's, and the
+  `font.no_metrics` notices for `row_metrics` (on the Mac) and `vertical_metrics` (on Windows) no
+  longer appear for them. 0.7.0 accepts xlformat 0.12, so its users who have installed it
+  already see these changes.
+  - An autofit row (`Row.autofit`) whose fit counts such a face is fitted, where it kept the
+    height it stores: a Tahoma 12 bold row storing 15 pt under a Calibri 11 Normal font shows
+    15.75, and 16 with `platform="mac"`, as Excel shows it (captured, `saved_rows` and
+    `windows/saved_rows`). Every row of `refit_rows`' groups `excelform`, `excel10`, `excel11`
+    and `excel8` is now Excel's on both platforms, the Tahoma and Book Antiqua rows included,
+    where 3 rows on Windows and 5 on the Mac differed.
+  - A row fitted to a Tahoma 20 cell is 25.5 pt, and 25 with `platform="mac"`, where it was
+    26.25 and 26; two wrapped lines of Verdana 11 are 29.25 and 31, where they were 30 and 32;
+    an MS Sans Serif 14 cell on Windows makes its row 19.5, where it made 18.75. Under a Tahoma
+    11 Normal font every default row is 14.25 pt, and 14 with `platform="mac"`, and under Book
+    Antiqua 11 16.5 on Windows (the Mac's stays 15), where all were 15. Bottom-aligned Tahoma 20
+    text in a 40 pt row sits at 35.25 pt, and 36 with `platform="mac"`, where it sat at 34.5 and
+    35. These are xlformat's measures, unverified here (no capture in this repository yet).
+
 ## [0.7.0] - 2026-11-27
 
 ### Added

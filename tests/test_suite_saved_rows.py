@@ -41,8 +41,7 @@ def test_excel_saves_a_fitted_row_as_its_fit_without_custom_height(platform):
     # Excel writes the height it fitted a row to as the row's ht, without customHeight (none for
     # a row at the default height); keeps a custom row's ht and customHeight; and fits a cell in
     # "arial" as Arial (25 on the Mac, 25.5 on Windows), not as an unknown face. sheetpeek's rows
-    # are Excel's, but the Tahoma one: sheetpeek keeps the 15 it stores (xlformat has no Tahoma
-    # rows), where Excel fits 16 on the Mac and 15.75 on Windows.
+    # are Excel's, the Tahoma 12 bold one included (16 on the Mac, 15.75 on Windows).
     import tempfile
     from pathlib import Path
 
@@ -59,5 +58,5 @@ def test_excel_saves_a_fitted_row_as_its_fit_without_custom_height(platform):
         layout = sheetpeek.read(suite.build(Path(tmp)), platform=platform).layout("excel")
     ours = [r.height_pt for r in layout.rows]
     excel = [float(r["saved_ht"] or 15) for r in rows]
-    assert [k for k, (a, b) in enumerate(zip(ours, excel, strict=True), 1) if a != b] == [6]
-    assert ours[5] == 15.0  # the stored height, kept
+    assert ours == excel
+    assert ours[5] == (16.0 if platform == "mac" else 15.75)  # Tahoma 12 bold, fitted

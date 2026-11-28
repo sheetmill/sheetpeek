@@ -26,13 +26,12 @@ Windows by the job group ``refit_rows`` (``capture/job.py``).
   Calibri 11 row without ``ht``, and an unlisted row (hidden).
 - ``excelform``: rows with ``spans`` and ``x14ac:dyDescent``, in a sheet with
   ``defaultRowHeight="12.75"`` and ``x14ac:dyDescent`` and a workbook with a ``fileVersion`` and
-  ``AppVersion`` 15.0300, under an Arial 10 Normal font, storing heights other than Excel for
-  Windows' fit at 96 dpi: 13.5, 12.75 and 30 beside Arial 10 cells, 13.5 on an empty row and beside
-  an Arial 12 cell.
+  ``AppVersion`` 15.0300, under an Arial 10 Normal font, storing 13.5, 12.75 and 30 beside Arial 10
+  cells, 13.5 on an empty row and beside an Arial 12 cell.
 - ``excel10``, ``excel11``, ``excel8``: the same form under an Arial 10, 11 and 8 Normal font, each
   row a few cells in its own fonts (``EXCEL_ROWS``), with values or empty and styled, storing a
-  height other than sheetpeek's fit: smaller fonts than the Normal font's, Arial bold, Book Antiqua
-  and Tahoma, empty styled cells only; and in
+  height of its own: smaller fonts than the Normal font's, Arial bold, Book Antiqua and Tahoma,
+  empty styled cells only; and in
   ``excel8`` a column style in Arial 10 from column B on, beside rows with ``customFormat="1"`` and
   no ``s``, with ``customFormat`` and A's style, and with neither.
 
