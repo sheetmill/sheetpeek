@@ -12,7 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   still an `xlformat.ExcelError`, now xlformat 0.13's: an immutable pair of the text Excel shows
   (`.text`) and the number `ERROR.TYPE` gives (`.error_type`), where 0.7.0 gave xlformat's `str`
   enum. `cell.value == "#N/A"` is false for an error cell, and an error and a text cell holding
-  `"#N/A"` are two values in a set or a dict, where 0.7.0 merged them. In its place: test `cell.kind == "error"` or `isinstance(cell.value, xlformat.ExcelError)`,
+  `"#N/A"` are two values in a set or a dict, where 0.7.0 merged them; Excel keeps them apart
+  too (`UNIQUE` keeps both, xlrecalc's capture [`error_text`](https://github.com/sheetmill/xlrecalc/blob/0452130a71ce2555d3c9c51eaa0d647a8c5bffab/tests/captures/error_text.tsv)). In its
+  place: test `cell.kind == "error"` or `isinstance(cell.value, xlformat.ExcelError)`,
   compare with a constant (`xlformat.ExcelError.NA`) or a pair (`xlformat.ExcelError("#CALC!",
   15)`), and take the text with `str(cell.value)` or `cell.value.text`. `repr` is
   `ExcelError.NA` for a constant and `ExcelError('#CALC!', 15)` for another pair, where it was
@@ -24,8 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for Windows). A formula xlrecalc computes from such a cell keeps its pair (`=A1` over a
   `#CALC!` 15 is `#CALC!` 15, as in Excel). Where Excel recalculates a formula whose cached error
   has the same text as the computed one but another number, the computed one replaces it (a
-  cached `#CALC!` 15 recalculated to `#CALC!` 14), where 0.7.0 kept the cached one; the text shown
-  is the same.
+  cached `#CALC!` 15 recalculated to `#CALC!` 14, the number Excel gives a computed `#CALC!`,
+  xlrecalc's capture [`error_pairs`](https://github.com/sheetmill/xlrecalc/blob/0452130a71ce2555d3c9c51eaa0d647a8c5bffab/tests/captures/error_pairs.tsv)), where 0.7.0 kept the cached one;
+  the text shown is the same.
 - Requires xlio 0.6 (`xlio==0.6.*`), xlrecalc 0.14 (`xlrecalc>=0.14,<1`) and xlformat 0.13
   (`xlformat>=0.13,<1`), whose error types are these pairs.
 - Requires xlformat 0.12 (`xlformat>=0.12,<1`), which has row metrics for more faces: on the Mac
@@ -47,7 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     11 Normal font every default row is 14.25 pt, and 14 with `platform="mac"`, and under Book
     Antiqua 11 16.5 on Windows (the Mac's stays 15), where all were 15. Bottom-aligned Tahoma 20
     text in a 40 pt row sits at 35.25 pt, and 36 with `platform="mac"`, where it sat at 34.5 and
-    35. These are xlformat's measures, unverified here (no capture in this repository yet).
+    35. With `platform="mac"` the Tahoma 20 row and the Tahoma 11 and Book Antiqua 11 Normal
+    fonts' rows are Excel's, and on Windows the two Verdana lines, as xlformat's capture shows
+    them ([item 91](https://github.com/sheetmill/xlformat/blob/a7cbe937c6a15394722e0bac10e9f276a2426424/CAPTURING.md)); the rest are xlformat's measures, unverified (no capture yet).
 
 ## [0.7.0] - 2026-11-27
 

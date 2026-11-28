@@ -21,8 +21,7 @@ DATA = (".tsv", ".tsv.gz", ".xlsx")
 
 LABELS: dict[str, tuple[str, ...]] = {
     "tests/test_recalc.py": (
-        "# wins, as for any value Excel recalculates on opening (§5.7; this pair of errors "
-        "unverified",
+        "# cell unverified, no capture yet). D1's cached error is the computed one and",
     ),
     "tests/test_windows_captures.py": (
         'SMALL_PPEM = "xlformat\'s Windows widths below 11 ppem (8 pt) are unverified"',

@@ -310,16 +310,20 @@ def test_shown_values():
 
 
 FILTER_NONE = "_xlfn._xlws.FILTER(C1:C2,C1:C2&gt;5)"
-"""A formula xlrecalc computes to ``#CALC!`` (no row matches), ``ERROR.TYPE`` 14."""
+"""A formula xlrecalc computes to ``#CALC!`` (no row matches), ``ERROR.TYPE`` 14, as Excel computes
+``FILTER(1,FALSE)`` (ERROR_PAIRS, row 2)."""
+ERROR_PAIRS = "https://github.com/sheetmill/xlrecalc/blob/0452130a71ce2555d3c9c51eaa0d647a8c5bffab/tests/captures/error_pairs.tsv"
+"""xlrecalc's capture of errors of one text and two ``ERROR.TYPE`` numbers, on Excel for Mac and
+for Windows."""
 
 
 def test_a_computed_error_replaces_a_cached_one_of_the_same_text_and_another_type(tmp_path):
     # A1 holds #CALC! 15, a rich value of errorType 14, and B1 and D1 cache rich #CALC!s of 15
     # and 14 beside a FILTER that matches nothing (xlio's capture error_kinds: errorType 13 is
     # #CALC! 14, 14 is #CALC! 15; test_read.ERROR_KINDS). Recalculated, B1 shows the computed
-    # #CALC! 14: the pair tells the cached error from the computed one, and the computed one
-    # wins, as for any value Excel recalculates on opening (§5.7; this pair of errors unverified
-    # as one case, no capture in this repository yet). D1's cached error is the computed one and
+    # #CALC! 14 (ERROR_PAIRS): the pair tells the cached error from the computed one, and the
+    # computed one wins, as for any value Excel recalculates on opening (§5.7; the two in one
+    # cell unverified, no capture yet). D1's cached error is the computed one and
     # stays. E1 (=A1) keeps 15, as Excel's =A1 does (error_kinds, ERROR.TYPE(=A1)), and so does
     # ERROR.TYPE(A1).
     cells = (

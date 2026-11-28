@@ -2288,9 +2288,12 @@ stand for two errors (`#CALC!` 14 and 15, `#UNKNOWN!` 12 and 19) and one number 
 (19, `#UNKNOWN!` and `#PYTHON!`), as xlio's capture [`error_kinds`](https://github.com/sheetmill/xlio/blob/9d78dcef6964a4d1c24ca922bbc81bfd12cf0c4e/tests/captures/error_kinds.tsv)
 shows on both platforms (a plain `#BUSY!` is 0, a CSV field's 16), so
 each conversion passes both (`ExcelError(e.text, e.error_type)`). An error is not a `str` and is
-never equal to its text; a computed error replaces the cached one when the pairs differ (a
-cached `#CALC!` 15 recalculated to a `#CALC!` 14 shows 14, §5.7; unverified as one case, no
-capture in this repository yet). xlformat formats it like any value: its text under any number format, centered, with no section color (so
+never equal to its text, as Excel keeps an error and its text apart (xlrecalc's capture
+[`error_text`](https://github.com/sheetmill/xlrecalc/blob/0452130a71ce2555d3c9c51eaa0d647a8c5bffab/tests/captures/error_text.tsv): `UNIQUE` keeps both, `=` and `EXACT` tell them apart). A
+computed error replaces the cached one when the pairs differ: a cached `#CALC!` 15 recalculated
+shows the computed `#CALC!` 14, the number Excel gives `FILTER(1,FALSE)` (xlrecalc's capture
+[`error_pairs`](https://github.com/sheetmill/xlrecalc/blob/0452130a71ce2555d3c9c51eaa0d647a8c5bffab/tests/captures/error_pairs.tsv), both platforms), §5.7; the two in one cell unverified (no
+capture yet). xlformat formats it like any value: its text under any number format, centered, with no section color (so
 the font color applies), and a `#` run in a column too narrow for it (§4.2). An unlisted code
 shaped like an error still renders; a text not shaped like one (a malformed file) is read as
 text. sheetpeek does not re-export `ExcelError`.
