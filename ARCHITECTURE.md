@@ -665,26 +665,31 @@ characters it would mean turning points into lines, a choice listed in §9.
 height, and `defaultRowHeight` counts only with `customHeight="1"`.** `excel` mode lays a row out
 at, in order:
 
-1. its `ht` when the file stores one (marked provisional until the screen capture: rows 15 pt in
-   the file print 14 pt apart);
+1. its `ht` when the file stores one with `customHeight`, as Excel reports it (suites `row_height`
+   and `windows/stored_rows`, read from Excel; on Windows in whole pixels, below). An `ht` without
+   `customHeight` is no height: the row is fitted to its cells (below). Only the PDF export prints
+   rows of 15 pt 14 pt apart (`CAPTURING.md`);
 2. `0` when `<sheetFormatPr zeroHeight="1">` and the row has no `<row>` element;
-3. `defaultRowHeight` when `<sheetFormatPr customHeight="1">` and `zeroHeight` is not set;
+3. `defaultRowHeight` when `<sheetFormatPr customHeight="1">`, `zeroHeight` is not set and the
+   default is not 0, except for a row whose `ht` has no `customHeight`, which is fitted (below);
 4. 16 pt when the file has no `<sheetFormatPr>` and the row has no `<row>` element (the height
    of Excel's application standard font, which is Aptos Narrow 12 under Microsoft 365 and was
    Calibri 12 under Office 2021: both give 16 pt in the table below, so the captures cannot tell
    which font the rule follows; a workbook opened where the standard font differs is a stated
    limitation, since that font is an Excel preference outside the file);
-5. otherwise the Normal font's height from xlformat's row model (`row_metrics`, captured from
-   Excel for Mac) at the font's face and size: Calibri, Aptos Narrow, Arial, Times New Roman,
-   Courier New and Georgia at every size from 1 to 72 pt, half sizes taking the next whole one
-   (Calibri 12, 14, 15, 16, 19, 21, 24, 26, 31 pt at 9, 10, 11, 12, 14, 16, 18, 20, 24; Times
-   New Roman and Georgia 14 and 18 at 11 and 14). Suites `row_height` (9 to 16), `row_height_more`
-   (the six faces at 11 and 14, Calibri and Aptos Narrow at 13, 15, 17 and 22: all 72 rows) and
-   `row_height_fitted` (as a cell font: 241 of 241 rows, every face to 40 pt, Calibri every half
-   size to 40 and every size to 72) agree. Another face takes Calibri's height at its size. Past
-   72 pt, 72's height scaled with the size (unverified), at most Excel's tallest row, 409.5 pt
-   (`package_more`: a 409 pt Normal font). Plus 1 pt each for `thickTop` and `thickBottom` when
-   the row has no `<row>` element.
+5. otherwise the Normal font's height from xlformat's row model at the font's face and size
+   (`row_metrics` on the Mac, `vertical_metrics` in whole pixels on Windows), for each face
+   xlformat has rows for on the platform; a face without them takes Calibri's height at its
+   size. This repository's captures cover six faces, Calibri, Aptos Narrow, Arial, Times New
+   Roman, Courier New and Georgia, at every size from 1 to 72 pt, half sizes taking the next
+   whole one (Calibri 12, 14, 15, 16, 19, 21, 24, 26, 31 pt at 9, 10, 11, 12, 14, 16, 18, 20,
+   24; Times New Roman and Georgia 14 and 18 at 11 and 14). Suites `row_height` (9 to 16),
+   `row_height_more` (the six faces at 11 and 14, Calibri and Aptos Narrow at 13, 15, 17 and 22:
+   all 72 rows) and `row_height_fitted` (as a cell font: 241 of 241 rows, every face to 40 pt,
+   Calibri every half size to 40 and every size to 72) agree. Past 72 pt, on the Mac 72's height
+   scaled with the size, on Windows the Mac's height in whole pixels (both unverified), at most
+   Excel's tallest row, 409.5 pt (`package_more`: a 409 pt Normal font). Plus 1 pt each for
+   `thickTop` and `thickBottom` when the row has no `<row>` element.
 
 **Stored heights on Windows** are laid out in whole pixels, `floor(4s/3 + c)` for a height of
 `s` points, `c` between 1/15 and 1/5 of a pixel (captured, `windows/stored_rows`, a row's `ht`
