@@ -670,3 +670,62 @@ def test_the_saved_rows_job_reads_the_rows_of_the_copy_excel_saved(tmp_path):
     assert rows[0] == list(saved_rows.COLUMNS)
     assert [r[1] for r in rows[1:]] == [row[0] for row in saved_rows.ROWS]
     assert rows[2][-2:] == ["26", ""]
+
+
+def test_the_cf_rules_job_reads_into_the_rows_the_macs_reads_give(tmp_path):
+    # The same displayed fills, colors and texts, as a job returns them and as the Mac's
+    # AppleScript does, give the same rows; a red fill is marked and no other.
+    from capture import cf_rules
+    from capture.screen.run import write_tsv
+    from openpyxl.utils import get_column_letter
+
+    job_folder = job.write("cf_rules", "sheetpeek-test-cf-rules", tmp_path / "jobs")
+    rows = len(cf_rules.CASES)
+    columns = max(len(c.values) for c in cf_rules.CASES)
+    red = {(cf_rules.row_of(c), cf_rules.FIRST) for c in cf_rules.CASES[::2]}
+    cells, texts, mac = [], [], []
+    for r in range(rows):
+        cells.append([])
+        texts.append([])
+        for c in range(columns):
+            position = (cf_rules.TOP + r, cf_rules.FIRST + c)
+            fill = 255 if position in red else 16777215
+            cells[-1].append({"interior.color": fill, "font.color": 65280})
+            texts[-1].append(f"t{r}.{c}")
+            name = f"{get_column_letter(position[1])}{position[0]}"
+            shown = "255,0,0" if position in red else "255,255,255"
+            mac += [
+                (name, "display.fill", shown),
+                (name, "display.font_color", "0,255,0"),
+                (name, "geometry.text", f"t{r}.{c}"),
+            ]
+    steps = [
+        {"op": "open", "status": "ok"},
+        {"op": "read_format", "id": "display", "status": "ok", "result": {"cells": cells}},
+        {"op": "read", "id": "text", "status": "ok", "result": {"text": texts}},
+    ]
+    files = job_folder / "files"
+    outcome = {
+        "status": "ok",
+        "started": "2026-11-29T00:00:00Z",
+        "header": {
+            "manifest_sha256": _sha(job_folder / "job.json"),
+            "inputs": {"cf_rules.xlsx": {"sha256": _sha(files / "cf_rules.xlsx")}},
+            "environment": {"excel": {"build": "16.0.0.0"}},
+        },
+        "workbooks": [{"file": "cf_rules.xlsx", "status": "ok", "steps": steps}],
+    }
+    result = tmp_path / "result"
+    result.mkdir()
+    (result / "result.json").write_text(json.dumps(outcome), encoding="utf-8")
+    (path,) = job.read("cf_rules", job_folder, result, tmp_path / "windows")
+    formats = tmp_path / "formats.tsv"
+    write_tsv(formats, {"excel": "16.0"}, mac)
+    cf_rules.write(formats, tmp_path / "mac.tsv")
+
+    def body(p):
+        return [x for x in p.read_text(encoding="utf-8").splitlines() if not x.startswith("# ")]
+
+    assert body(path) == body(tmp_path / "mac.tsv")
+    marked = [line.split("\t")[-1] for line in body(path)[1:]]
+    assert marked.count("1") == len(red)

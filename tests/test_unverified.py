@@ -20,6 +20,9 @@ LEFT_OUT = {"ARCHITECTURE.md", "CHANGELOG.md", "tests/test_unverified.py"}
 DATA = (".tsv", ".tsv.gz", ".xlsx")
 
 LABELS: dict[str, tuple[str, ...]] = {
+    "capture/cf_rules.py": (
+        "unverified (no capture in this repository yet of a file Excel saved with them).",
+    ),
     "src/sheetpeek/_pass_conditional.py": (
         "the rule itself ``cf.formula``. Which rule wins each property is unverified "
         "(no capture in this",

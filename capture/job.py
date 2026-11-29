@@ -62,6 +62,9 @@ Groups:
   ``height`` and ``top`` read, into ``tests/captures/windows/stored_rows.tsv``.
 - ``wrap_steps``: the suite ``wrap_steps`` as ``wrap_band``, into
   ``tests/captures/windows/wrap_steps.tsv``.
+- ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
+  and font color (``read_format`` with ``display``) and its text (``read`` of ``text``) read,
+  into ``tests/captures/windows/cf_rules.tsv`` (the suite's columns).
 - ``text_steps``: the suite ``text_steps``, a workbook a group (``text_steps_<group>.xlsx``, each
   under the group's Normal font), captured at zoom 100 as ``borders_fills``' windows are and
   measured with the suite's own code into one file; the gray is measured on D1 in each picture.
@@ -84,6 +87,7 @@ from typing import Any
 from capture import (
     borders,
     cell_text,
+    cf_rules,
     fills,
     font_cut,
     merge_rows,
@@ -121,6 +125,7 @@ GROUPS = {
     "fitted_rows": ("row_height_fitted", "wrap_rows"),
     "wrap_band": ("wrap_band",),
     "wrap_steps": ("wrap_steps",),
+    "cf_rules": ("cf_rules",),
 }
 FITTED_GROUPS = ("styled", "scripts")
 """``row_height_fitted``'s groups in the job ``fitted_rows``."""
@@ -174,6 +179,9 @@ PURPOSES = {
     "line_budget": "sheetpeek capture group line_budget: window pictures of two-word texts as "
     "wide as the cell less a few pixels, wrapped, justified and distributed, at zoom 100 "
     "(text_style's group line_budget)",
+    "cf_rules": "sheetpeek capture group cf_rules: the fill and font color Excel displays, and "
+    "the text it shows, in cells under conditional formatting rules of every rule type, one "
+    "rule a row drawing a red fill, read from Excel.",
     "text_style": "sheetpeek capture group text_style: window pictures of alignment, shrink to "
     "fit, underlines and font effects, wrapping and distributed text, at zoom 100 and 200 "
     "(suite text_style)",
@@ -395,6 +403,45 @@ def _window_workbook(window: Window, files: Path) -> dict[str, Any]:
                       "name": f"{window.stem}_z{zoom}.png"})  # fmt: skip
     steps.append({"op": "close", "save": False})
     return {"file": name, "steps": steps}
+
+
+def _cf_rules_workbook(files: Path) -> dict[str, Any]:
+    with tempfile.TemporaryDirectory() as tmp:
+        raw = cf_rules.build(Path(tmp) / cf_rules.WORKBOOK)
+        fixed_copy(raw, files / cf_rules.WORKBOOK)
+    span = cf_rules.box()
+    return {
+        "file": cf_rules.WORKBOOK,
+        "steps": [
+            {"op": "open"},
+            {"op": "read_format", "id": "display", "range": span,
+             "props": ["interior.color", "font.color"], "display": True},
+            {"op": "read", "id": "text", "range": span, "props": ["text"]},
+        ],
+    }  # fmt: skip
+
+
+def _read_cf_rules(
+    outcome: dict[str, Any], manifest_doc: dict[str, Any], folder: Path
+) -> list[Path]:
+    """``cf_rules.tsv`` in the Mac suite's columns, from the displayed fill, color and text."""
+    from openpyxl.utils.cell import get_column_letter
+
+    by_file = {wb["file"]: wb for wb in outcome["workbooks"]}
+    results = _results(by_file[cf_rules.WORKBOOK])
+    cells, texts = results["display"]["cells"], results["text"]["text"]
+    found: dict[tuple[str, str], str] = {}
+    for r, row in enumerate(cells):
+        for c, cell in enumerate(row):
+            name = f"{get_column_letter(cf_rules.FIRST + c)}{cf_rules.TOP + r}"
+            found[(name, "display.fill")] = _shown("interior.color", cell["interior.color"])
+            found[(name, "display.font_color")] = _shown("font.color", cell["font.color"])
+            text = str(texts[r][c] or "")
+            found[(name, "geometry.text")] = re.sub(r"[\t\r\n]", " ", text)
+    _, lines = _job_lines("cf_rules", outcome, manifest_doc, "read_format display (capture job)")
+    path = folder / "cf_rules.tsv"
+    cf_rules.write_records(path, list(lines), cf_rules.records(found))
+    return [path]
 
 
 def _merge_rows_workbook(files: Path) -> dict[str, Any]:
@@ -790,6 +837,8 @@ def write(group: str, job_id: str, out: Path) -> Path:
         books = _refit_rows_workbooks(files)
     elif group == "saved_rows":
         books = _saved_rows_workbooks(files)
+    elif group == "cf_rules":
+        books = [_cf_rules_workbook(files)]
     else:
         books = [_cells_workbook(files)]
     doc = manifest(group, job_id, books)
@@ -968,6 +1017,7 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         "stored_rows",
         "refit_rows",
         "saved_rows",
+        "cf_rules",
     ):
         if group == "merge_rows":
             written = _read_merge_rows(outcome, manifest_doc, folder)
@@ -983,6 +1033,8 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
             written = _read_refit_rows(outcome, manifest_doc, folder)
         elif group == "saved_rows":
             written = _read_saved_rows(outcome, manifest_doc, result, folder)
+        elif group == "cf_rules":
+            written = _read_cf_rules(outcome, manifest_doc, folder)
         else:
             written = _read_windows(group, outcome, manifest_doc, result, folder)
         shutil.copyfile(job / "job.json", folder / f"{group}.job.json")
