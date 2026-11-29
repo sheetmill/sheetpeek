@@ -42,8 +42,6 @@ KNOWN = {
         ("B29", "font_size"): "Excel gives size 16 for a rule of only a font name, the size of the "
         "rule on the row above, on both platforms: not explained yet",
         ("B30", "font_size"): "as B29, for a rule of only superscript",
-        ("B34", "font_color"): "a rule's font color over its number format's [Blue] section: "
-        "Excel displays the font color, sheetpeek the format's",
     }.items()
 }
 """Known deviations: (platform, cell, property) and the reason."""

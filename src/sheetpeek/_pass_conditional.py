@@ -260,6 +260,8 @@ def conditional_pass(draft: Draft) -> None:
             drawn = overlay(display, DifferentialFormat(**taken))
             if drawn is not display:
                 draft.display_styles[(row, column)] = drawn
+            if "color" in taken:
+                draft.rule_colors.add((row, column))
 
 
 def _letters(column: int) -> str:

@@ -1937,9 +1937,9 @@ the highest true rule that sets it, `stopIfTrue` ending the walk only where its 
 format, alignment and sides laid over the cell's own and over a table style's, a solid fill over an
 own pattern replacing only the pattern's background, and sides taken one at a time (on Windows; the
 Mac's display format holds no borders). A rule's gradient fill is drawn, read as a cell's (a table
-style's is not drawn yet); its font name is not: Excel shows the cell's. Known deviations: a rule's
-font color over its number format's color section is drawn by Excel, the section's color by
-sheetpeek; and
+style's is not drawn yet); its font name is not: Excel shows the cell's. A rule's font color is
+drawn over the color a number format's section gives (`[Blue]`), where the section's color alone
+still shows. Known deviation:
 Excel gives two cells size 16 whose rules set no size, the size of a rule on the row above (not
 explained yet).
 

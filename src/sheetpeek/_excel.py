@@ -124,7 +124,7 @@ def lay_out(draft: Draft) -> tuple[tuple[RenderedColumn, ...], tuple[RenderedRow
         added,
         0,
         False,
-        _Formatter(sheet, notes, fonts),
+        _Formatter(sheet, notes, fonts, draft.rule_colors),
         draft.display_styles,
     )
 

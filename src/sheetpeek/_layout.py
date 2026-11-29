@@ -153,6 +153,9 @@ class Draft:
     display_styles: dict[tuple[int, int], CellStyle] = field(default_factory=dict)
     """The style a cell is displayed in where it is not its own (``RenderedCell.display_style``),
     by (row, column): a table's, stacked beneath the cell's own."""
+    rule_colors: set[tuple[int, int]] = field(default_factory=set)
+    """The cells whose font color a conditional format sets: drawn over the color a number
+    format's section gives (§4.21)."""
 
 
 Pass = Callable[[Draft], None]
@@ -195,7 +198,7 @@ def _cells(draft: Draft) -> None:
         added,
         gap,
         characters,
-        _Formatter(sheet, draft.notes, draft.fonts),
+        _Formatter(sheet, draft.notes, draft.fonts, draft.rule_colors),
         draft.display_styles,
     )
     draft.rows, kept = grid.render()
@@ -440,7 +443,14 @@ class _Fonts:
 class _Formatter:
     """Formats cells through xlformat; warns once per refused format and per failing format."""
 
-    def __init__(self, sheet: Sheet, notes: Collector, fonts: _Fonts) -> None:
+    def __init__(
+        self,
+        sheet: Sheet,
+        notes: Collector,
+        fonts: _Fonts,
+        rule_colors: set[tuple[int, int]] | None = None,
+    ) -> None:
+        self._rule_colors = rule_colors or set()
         self._date1904 = sheet.date1904
         self._show_zeros = sheet.view.show_zeros
         self._notes = notes
@@ -496,6 +506,8 @@ class _Formatter:
         if explicit is None and cell.kind == "text" and right_to_left(str(value)):
             align = "right"  # general follows the text's first strong character (§4.13)
         color = _section_rgb(formatted.color, self._sheet.palette) if formatted.color else None
+        if (cell.row, cell.column) in self._rule_colors:
+            color = None  # a conditional format's font color wins (capture cf_stacking)
         return _Shown(formatted.text, formatted.full_text, formatted.overflow, align, color)
 
     def _format(

@@ -21,7 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   winning each property and `stopIfTrue` stopping lower rules, as in Excel. A rule sheetpeek cannot
   compute (another type, a function xlrecalc does not compute, a reference past the range read or to
   another sheet) is reported `cf.formula`, and the properties it would hold back from lower rules
-  `cf.suppressed`. A true rule's number format and horizontal alignment change the cell's text and
+  `cf.suppressed`. A rule's font color is drawn over a number format's color section, as Excel
+  draws it. A true rule's number format and horizontal alignment change the cell's text and
   its alignment in every output. Other rule types are still reported under `cf`.
 - Color scales (`colorScale` rules) are drawn: each number of a scale's range takes its color as
   its fill, from stops at the minimum, maximum, a number, a percent, a percentile or a formula, as
