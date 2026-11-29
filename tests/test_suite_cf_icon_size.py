@@ -40,4 +40,9 @@ def test_every_cell_takes_the_top_icon_in_its_font_and_alignment(built):
 def test_the_groups_and_the_window():
     assert {c.group for c in suite.CASES} == {"sizes", "rows", "aligned", "faces"}
     assert len(suite.cases()) == 14 + 5 + 3 + 4 + 3
-    assert sum(c.row_height for c in suite.CASES) < 900  # one window at zoom 100
+    spacers = sum(20 for c in suite.CASES if c.spacer)
+    assert sum(c.row_height for c in suite.CASES) + spacers < 900  # one window at zoom 100
+    rows = [suite.row_of(c) for c in suite.CASES]
+    assert len(set(rows)) == len(rows)
+    for case in suite.CASES:  # a spacer row holds no case
+        assert not case.spacer or suite.row_of(case) - 1 not in rows

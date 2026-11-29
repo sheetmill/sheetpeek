@@ -14,6 +14,8 @@ face apart:
 - ``sizes``: Calibri 6 to 48 pt in column C, bottom-aligned, each row a little taller than the
   font needs (:func:`row_height`).
 - ``rows``: Calibri 11 pt in rows of 12, 20, 40 and 60 pt, and 20 pt in a 15 pt row, bottom-aligned.
+  A row shorter than its icon has an empty 20 pt row above it, where an icon drawn past its own
+  row's top shows alone (``overflow_above``, points of ink up from the spacer's bottom).
 - ``aligned``: Calibri 11 pt in a 60 pt row, vertically top, center and bottom (C, E, G); and in a
   20 pt row horizontally left, center and right and as General (C, E, G, I).
 - ``faces``: Calibri, Times New Roman and Arial at 20 pt (C, E, G), in a 30 pt row.
@@ -48,7 +50,7 @@ SLOTS = ("C", "E", "G", "I")
 COLUMNS = (
     "group", "case", "cell", "font", "size", "row_height", "vertical", "horizontal",
     "inside_width", "inside_height", "icon_left", "icon_right", "icon_top", "icon_bottom",
-    "icon_colors", "text_left", "text_right",
+    "icon_colors", "text_left", "text_right", "overflow_above",
 )  # fmt: skip
 SIZES = (6, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36, 48)
 
@@ -72,6 +74,8 @@ class Case:
     name: str
     row_height: float
     slots: tuple[Slot, ...]
+    spacer: bool = False
+    """An empty 20 pt row above this one, for an icon taller than the row."""
 
 
 def row_height(size: int) -> float:
@@ -81,8 +85,8 @@ def row_height(size: int) -> float:
 
 CASES: tuple[Case, ...] = (
     *(Case("sizes", f"{n} pt", row_height(n), (Slot(size=n),)) for n in SIZES),
-    *(Case("rows", f"11 pt, row {h} pt", h, (Slot(),)) for h in (12, 20, 40, 60)),
-    Case("rows", "20 pt, row 15 pt", 15, (Slot(size=20),)),
+    *(Case("rows", f"11 pt, row {h} pt", h, (Slot(),), spacer=h < 20) for h in (12, 20, 40, 60)),
+    Case("rows", "20 pt, row 15 pt", 15, (Slot(size=20),), spacer=True),
     Case("aligned", "vertical", 60, tuple(Slot(vertical=v) for v in ("top", "center", "bottom"))),
     Case("aligned", "horizontal", 20,
          tuple(Slot(horizontal=h) for h in ("left", "center", "right", None))),
@@ -92,10 +96,11 @@ CASES: tuple[Case, ...] = (
 
 
 def row_of(case: Case) -> int:
-    return TOP + CASES.index(case)
+    k = CASES.index(case)
+    return TOP + k + sum(c.spacer for c in CASES[: k + 1])
 
 
-LAST_ROW = TOP + len(CASES) - 1
+LAST_ROW = row_of(CASES[-1])
 MARKERS = ("B2", f"J{LAST_ROW + 2}")
 
 
@@ -116,6 +121,8 @@ def fill(ws: Any) -> list[str]:
     for case in CASES:
         row = row_of(case)
         ws.row_dimensions[row].height = case.row_height
+        if case.spacer:
+            ws.row_dimensions[row - 1].height = 20
         for k, slot in enumerate(case.slots):
             cell = ws[f"{SLOTS[k]}{row}"]
             cell.value = 10
@@ -171,6 +178,14 @@ def measure(cap: Any) -> list[dict[str, str]]:
             "inside_height": pt(cap, bottom - top),
         }
         record.update(cf_icons.ink_runs(cap, (left, top, right, bottom)))
+        if case.spacer:
+            above = f"{cell[0]}{row_of(case) - 1}"
+            x0, y0, x1, y1 = content_box(cap, above)
+            inked = [
+                y for y in range(y0, y1)
+                if any(cf_icons._drawn(cap, cap.image.pixel(x, y)) for x in range(x0, x1))
+            ]  # fmt: skip
+            record["overflow_above"] = pt(cap, y1 - inked[0]) if inked else "0"
         records.append(record)
     return records
 
