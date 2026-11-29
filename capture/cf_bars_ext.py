@@ -24,12 +24,13 @@ unless a case says otherwise; its negative fill red ``FF0000`` and its axis blac
 Measured per value cell, inside it (past its gridlines), as ``cf_bars`` measures (``bar_left``,
 ``bar_right``, ``bar_top``, ``bar_bottom``, ``color_start``, ``color_end``), with: along the middle
 row, each run of drawn pixels as ``left-right`` (``runs``, points; an axis's dash can split a bar);
-the bar's first pixel's color (``edge_color``: a border's, where there is one); the columns drawn
+the bar's first pixel's color (``edge_color``: a border's, where there is one; ``color_start`` and
+``color_end`` are taken a unit and a pixel in, past a border); the columns drawn
 from the cell's top to its bottom, an axis (``axis_left``, ``axis_right``, their most common color
-``axis_color`` and the share of the height drawn, ``axis_drawn``); and the count of pixels darker
-than mid gray (``text_ink``), the value's text where it is drawn. ``read`` writes
-``tests/captures/cf_bars_ext.tsv``, one row per cell. The Windows job group ``cf_bars_ext``
-captures the same window.
+``axis_color`` and the share of the height drawn, ``axis_drawn``); and the count of pixels with
+every channel under 110, outside the axis (``text_ink``), the value's text where it is drawn.
+``read`` writes ``tests/captures/cf_bars_ext.tsv``, one row per cell. The Windows job group
+``cf_bars_ext`` captures the same window.
 """
 
 from __future__ import annotations
@@ -303,14 +304,15 @@ def measure(cap: Any) -> list[dict[str, str]]:
                 bar_top=pt(cap, ys[0] - top) if ys else "",
                 bar_bottom=pt(cap, ys[-1] + 1 - top) if ys else "",
                 runs=" ".join(f"{pt(cap, a - left)}-{pt(cap, b + 1 - left)}" for a, b in _runs(xs)),
-                color_start=cf_bars._hex(cap.image.pixel(bar[0] + 1, cy)),
-                color_end=cf_bars._hex(cap.image.pixel(max(bar[0], bar[-1] - 1), cy)),
+                color_start=cf_bars._hex(cap.image.pixel(min(bar[0] + unit + 1, bar[-1]), cy)),
+                color_end=cf_bars._hex(cap.image.pixel(max(bar[0], bar[-1] - unit - 1), cy)),
                 edge_color=cf_bars._hex(cap.image.pixel(bar[0], cy)),
             )
         record["text_ink"] = str(
             sum(
-                sum(cap.image.pixel(x, y)) < 3 * 110
+                max(cap.image.pixel(x, y)) < 110
                 for x in range(left, right)
+                if x not in full
                 for y in range(top, bottom)
             )
         )
