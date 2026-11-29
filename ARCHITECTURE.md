@@ -1894,7 +1894,9 @@ the walk. The properties set are laid over the cell's displayed style (`_dxf.ove
 parts, sides one at a time, a solid fill over an own pattern replacing only its background, any
 other fill the whole fill. A formula's values come from the sheet read; a reference past the range
 read is blank only when that range holds the sheet's whole used range, and a reference to another
-sheet is not read: either makes the rule not computed on that cell. **A rule sheetpeek does not
+sheet is not read: either makes the rule not computed on that cell. A range a formula reads is
+read once for the pass, and only as far as the range read when what lies past it is blank (a
+whole column is the cells read, not 1,048,576 rows). **A rule sheetpeek does not
 compute is our choice, since Excel always computes its rules:** lower rules do not draw the
 properties its format sets where it applies, and with `stopIfTrue` none of them draws there; the
 rule is reported `cf.formula`, each property held back `cf.suppressed`. A rule's number format and

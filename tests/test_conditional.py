@@ -1,8 +1,10 @@
 """Conditional formats: the rules a sheet holds, and what they draw (``ARCHITECTURE.md`` §4.21)."""
 
 import pytest
+import xlrecalc
 
 import sheetpeek
+from sheetpeek._pass_conditional import _resolver
 from sheetpeek._read_conditional import NOT_COMPUTED, areas
 
 openpyxl = pytest.importorskip("openpyxl")
@@ -180,3 +182,28 @@ def test_cf_counts_only_the_rules_not_drawn(tmp_path):
 
     notices = sheetpeek.read(_book(tmp_path, build), platform="mac").notices
     assert [n.count for n in notices if n.code == "cf"] == [1]
+
+
+def test_a_whole_column_reads_as_the_range_read_then_blank(tmp_path):
+    def build(ws):
+        for row, value in enumerate((1, 1, 2), start=1):
+            ws.cell(row, 1, value)
+        ws["B1"] = "x"
+        ws.conditional_formatting.add(
+            "A1:A3", FormulaRule(formula=["COUNTIF($A:$A,A1)>1"], fill=RED)
+        )
+        ws.conditional_formatting.add(
+            "B1", FormulaRule(formula=["COUNTBLANK($A:$A)=1048573"], font=Font(b=True))
+        )
+
+    path = _book(tmp_path, build)
+    _, style = _shown(path)
+    assert [style(r, 1).fill for r in range(1, 4)] == ["FF0000", "FF0000", None]
+    assert style(1, 2).font.bold
+    sheet = sheetpeek.read(path, platform="mac")
+    resolve = _resolver(sheet)
+    column = xlrecalc.Reference(None, 1, 1, 1_048_576, 1)
+    box = resolve(column)
+    assert box == ((1,), (1,), (2,))  # the rows past the range read are blank: left out
+    assert resolve(column) is box  # read once for the pass
+    assert resolve(xlrecalc.Reference(None, 5, 1, 1_048_576, 1)) is None

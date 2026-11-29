@@ -59,15 +59,25 @@ def _resolver(sheet: Sheet) -> Any:
             return None
         raise _UnreadableError
 
+    boxes: dict[tuple[int, int, int, int], Any] = {}
+
     def resolve(reference: xlrecalc.Reference) -> Any:
         if reference.sheet is not None and reference.sheet != sheet.name:
             raise _UnreadableError
-        if (reference.first_row, reference.first_col) == (reference.last_row, reference.last_col):
-            return value(reference.first_row, reference.first_col)
-        return tuple(
-            tuple(value(r, c) for c in range(reference.first_col, reference.last_col + 1))
-            for r in range(reference.first_row, reference.last_row + 1)
-        )
+        r1, c1 = reference.first_row, reference.first_col
+        r2, c2 = reference.last_row, reference.last_col
+        if (r1, c1) == (r2, c2):
+            return value(r1, c1)
+        if whole and ref is not None:  # blank past the range read: a shorter box says so
+            r2, c2 = min(r2, ref.max_row), min(c2, ref.max_col)
+            if r1 > r2 or c1 > c2:
+                return None
+        key = (r1, c1, r2, c2)
+        if key not in boxes:  # the values do not change during the pass
+            boxes[key] = tuple(
+                tuple(value(r, c) for c in range(c1, c2 + 1)) for r in range(r1, r2 + 1)
+            )
+        return boxes[key]
 
     return resolve
 
