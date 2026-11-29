@@ -17,6 +17,11 @@ one, never into the repository.
   read time apart (§5.2 gives the figures for `large_workbook.py`'s workbook).
 - `date_fidelity.py`: how often a date's conversion through `datetime` (openpyxl's) changes what a
   format displays, which is why the reader keeps serials.
+- `conditional_columns.py`: a 200-row sheet of twelve conditional formats, each reading a whole
+  column (`COUNTIF($A:$A,A1)>1` and the like), for `layout.py` to time. A rule's ranges are read
+  once for the layout and only as far as the cells read (§4.21): measured with `layout.py` under
+  `tests/watchdog.py`, the layout took 1,033 s and peaked at 609 MiB before that change (one
+  run), and takes 0.72 s, peaking at 47 MiB, after it (best of three).
 - `html_size.py`: size and time of the HTML output for a 5,000 × 20 sheet, in two cases:
   `plain` (formatted numbers, dates, text that spills, a bold filled header) and `features`
   (every cell uses a drawn feature: borders and diagonals, pattern and
