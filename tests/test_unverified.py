@@ -20,6 +20,9 @@ LEFT_OUT = {"ARCHITECTURE.md", "CHANGELOG.md", "tests/test_unverified.py"}
 DATA = (".tsv", ".tsv.gz", ".xlsx")
 
 LABELS: dict[str, tuple[str, ...]] = {
+    "src/sheetpeek/_dxf.py": (
+        "pattern's background only, any other fill the whole fill. Unverified (no capture in this",
+    ),
     "tests/test_recalc.py": (
         "# cell unverified, no capture yet). D1's cached error is the computed one and",
     ),

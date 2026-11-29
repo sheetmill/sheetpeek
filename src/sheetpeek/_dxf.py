@@ -18,7 +18,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import replace
 
-from sheetpeek._fill_border_model import Borders, Fill, Side
+from sheetpeek._fill_border_model import Borders, Fill, Pattern, Side
 from sheetpeek._model import CellStyle, Font
 from sheetpeek._table_model import DifferentialFormat
 
@@ -119,3 +119,54 @@ def _sides(own: Borders | None, beneath: Borders | None) -> Borders | None:
 
 def _side(own: Side | None, beneath: Side | None) -> Side | None:
     return own if own is not None else beneath
+
+
+def overlay(style: CellStyle, layer: DifferentialFormat) -> CellStyle:
+    """``style`` with a conditional format's ``layer`` over it: each property the layer sets wins.
+
+    Unlike a table style's formats beneath a cell, a conditional format lies over the cell's own
+    format (§4.21): its font parts, number format and horizontal alignment replace the cell's;
+    its sides replace the cell's one side at a time; a solid fill over an own pattern replaces the
+    pattern's background only, any other fill the whole fill. Unverified (no capture in this
+    repository yet).
+
+    Returns:
+        ``style`` itself when the layer sets nothing.
+    """
+    parts = {
+        name: getattr(layer, name)
+        for name in ("bold", "italic", "strike", "size", "vert_align")
+        if getattr(layer, name) is not None
+    }
+    if layer.underline is not None:
+        parts["underline"] = None if layer.underline == "none" else layer.underline
+    if layer.color is not None:
+        parts |= {"color": layer.color, "theme_color": None}
+    changes: dict[str, object] = {}
+    if parts:
+        changes["font"] = replace(style.font, **parts)
+    if layer.number_format is not None:
+        changes["number_format"] = layer.number_format
+    if layer.h_align is not None:
+        changes["h_align"] = layer.h_align
+    if layer.fill is not None:
+        own = style.fill_spec
+        new = layer.fill
+        if (
+            isinstance(new, Pattern)
+            and new.kind == "solid"
+            and isinstance(own, Pattern)
+            and own.kind != "solid"
+        ):
+            kept = replace(own, bg=new.fg)
+            changes |= {"fill": kept.color, "fill_spec": kept}
+        else:
+            changes |= {"fill": new.color, "fill_spec": new}
+    sides = {
+        name: getattr(layer, name)
+        for name in ("left", "right", "top", "bottom")
+        if getattr(layer, name) is not None
+    }
+    if sides:
+        changes["borders"] = replace(style.borders or Borders(), **sides)
+    return replace(style, **changes) if changes else style  # type: ignore[arg-type]
