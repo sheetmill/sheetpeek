@@ -111,7 +111,7 @@ layout fields marked *layout*. The style fields (`number_format` to `indent`) li
 | field | type | source | notes |
 |---|---|---|---|
 | `row`, `column` | `int` | the cell's position | |
-| `value` | `None \| bool \| int \| float \| str \| ExcelError` | xlio's `Sheet.cells(ref, rich=True)`: the value as Excel reads it; a whole number below 2**53 is an `int` | the value Excel shows on opening: the cached value, or xlrecalc's where Excel recalculates (§5.7); dates stay serial numbers; an error is `xlformat.ExcelError`, its text and `ERROR.TYPE` number, never equal to its text (§6.3), for a cell of xlio's type `e` or an `xlio.ErrorCode` (a rich-value error), or `str` when the file's text is not shaped like an error code |
+| `value` | `None \| bool \| int \| float \| str \| ExcelError` | xlio's `Sheet.cells(ref, rich=True)`: the value as Excel reads it; a whole number below 2**53 is an `int` | the value Excel shows on opening: the cached value, or xlrecalc's where Excel recalculates (§5.7); dates stay serial numbers; an error is `xlformat.ExcelError`, its text and `ERROR.TYPE` number, never equal to its text (§6.3), for a cell of xlio's type `e` or an `xlio.ErrorCode` (a rich-value error); a workbook whose error cell holds a text Excel does not read as an error is refused, as Excel refuses it (xlio's `PackageError`) |
 | `kind` | `"empty" \| "number" \| "text" \| "bool" \| "error"` | xlio's `Cell.type` and value | a date is a `number` whose format is a date format; `d` cells (ISO 8601, rare) become serials |
 | `number_format` | `str` | `cell.number_format` | |
 | `font` | `Font(name, size, bold, italic, underline, strike, color, ..., theme_color)` | the cell format's font (xlio); a missing name or size inherits the Normal style's | `color` is resolved `RRGGBB`, or `None` for automatic; `theme_color` the theme index it comes from (§3.3) |
@@ -2301,9 +2301,10 @@ computed error replaces the cached one when the pairs differ: a cached `#CALC!` 
 shows the computed `#CALC!` 14, the number Excel gives `FILTER(1,FALSE)` (xlrecalc's capture
 [`error_pairs`](https://github.com/sheetmill/xlrecalc/blob/0452130a71ce2555d3c9c51eaa0d647a8c5bffab/tests/captures/error_pairs.tsv), both platforms), §5.7; the two in one cell unverified (no
 capture yet). xlformat formats it like any value: its text under any number format, centered, with no section color (so
-the font color applies), and a `#` run in a column too narrow for it (§4.2). An unlisted code
-shaped like an error still renders; a text not shaped like one (a malformed file) is read as
-text. sheetpeek does not re-export `ExcelError`.
+the font color applies), and a `#` run in a column too narrow for it (§4.2). Every error
+xlio gives is one of the texts Excel shows; a workbook whose error cell holds any other text is
+refused, as Excel refuses it (xlio's `PackageError`), so no error cell reads as text.
+sheetpeek does not re-export `ExcelError`.
 
 ### 6.4 What sheetpeek takes from xlformat
 
