@@ -1874,6 +1874,20 @@ table is reported under the codes of what it draws (`fill`, `font.bold`, `font.c
 text, Markdown, CSV and TSV report them. There is no `table` notice: a table's filter buttons
 are `filter.buttons` (§4.19).
 
+### 4.21 Conditional formats
+
+The reader gives a sheet's rules as `Sheet.conditional_formats`: each `ConditionalRule` with its
+priority (lower wins; a rule the file gives none comes after the others, in file order), type,
+areas (whole columns and rows included), `stopIfTrue`, formulas, `cellIs` operator and format, a
+`DifferentialFormat` holding only what the rule's `<dxf>` sets, font size, sub- and superscript,
+number format and horizontal alignment included. Rules come from xlio, which joins a rule with its
+Excel 2010 (`x14`) half and reads that extension only under the URI Excel reads, compared exactly.
+Only the rules whose areas touch the range read are kept. `status` says whether sheetpeek computes
+the rule: `expression` and `cellIs` rules are computed through xlrecalc's `ConditionalFormula`;
+every other type is "not computed by sheetpeek yet" and reported under `cf`. How a rule's format
+is drawn over the cell's own and which rule wins each property are unverified (no capture in this
+repository yet).
+
 ## 5. Reading
 
 sheetpeek reads a workbook through xlio (`xlio==0.6.*`), the sheetmill project's xlsx reader, after a check

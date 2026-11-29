@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `Sheet.conditional_formats`: the sheet's conditional formatting rules whose ranges touch the range
+  read, by priority, each a `ConditionalRule` (priority, type, areas, `stop_if_true`, its format,
+  formulas, `cellIs` operator, and `status`, whether sheetpeek computes the rule). Nothing is drawn
+  from them yet; a sheet with rules still reports them under `cf`.
+- `DifferentialFormat.size`, `.vert_align`, `.number_format` and `.h_align`: what a conditional
+  format's `<dxf>` may set besides fonts, fills and borders. A table style's leaves them `None`.
+
 ## [0.8.0] - 2026-11-28
 
 ### Changed

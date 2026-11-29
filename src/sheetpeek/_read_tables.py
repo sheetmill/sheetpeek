@@ -104,6 +104,14 @@ def differential(dxf: Any, context: Context) -> DifferentialFormat:
             font["underline"] = underline if underline in _UNDERLINES else "single"
         if "color" in given and dxf.font.color is not None:
             font["color"] = context.color(dxf.font.color)
+        if "sz" in given and isinstance(dxf.font.size, int | float) and dxf.font.size > 0:
+            font["size"] = float(dxf.font.size)
+        if "vertAlign" in given and dxf.font.vert_align in ("superscript", "subscript", "baseline"):
+            font["vert_align"] = dxf.font.vert_align
+    if dxf.number_format is not None:
+        font["number_format"] = dxf.number_format
+    if dxf.alignment is not None and getattr(dxf.alignment, "horizontal", None):
+        font["h_align"] = dxf.alignment.horizontal
     sides: dict[str, Any] = {}
     if dxf.border is not None:
         for name in ("left", "right", "top", "bottom", "horizontal", "vertical"):

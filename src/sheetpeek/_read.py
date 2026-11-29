@@ -60,6 +60,7 @@ from sheetpeek._package import (
 from sheetpeek._page import MAX_COLUMN, MAX_ROW, manual_breaks, print_areas
 from sheetpeek._platform import PlatformLike, covers, regional
 from sheetpeek._platform import resolve as resolve_platform
+from sheetpeek._read_conditional import read_conditional
 from sheetpeek._read_filters import read_autofilters
 from sheetpeek._read_links import Found as Links
 from sheetpeek._read_links import add_formula, cell_links, with_elements, with_formulas
@@ -456,6 +457,7 @@ class Book:
                 tables, table_styles = read_tables(
                     source, ref, self._book.styles.table_style, self._context
                 )
+                conditional = read_conditional(source, ref, self._context)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()
                 cells = self._grid(kept, ref, structure, notes) if ref else ()
@@ -501,6 +503,7 @@ class Book:
             column_breaks=column_breaks,
             autofilters=autofilters,
             tables=tables,
+            conditional_formats=conditional,
             table_styles=table_styles,
             notices=notes.notices(),
             max_cells=self._limits.max_cells,

@@ -1,0 +1,86 @@
+"""The reader's conditional formats: xlio's rules, with their formats, as the model's (§4.21)."""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+import xlio
+
+from sheetpeek._conditional_model import SHOWN, ConditionalRule
+from sheetpeek._model import CellRange
+from sheetpeek._read_tables import differential
+from sheetpeek._style import Context
+
+_MAX_ROW, _MAX_COL = 1_048_576, 16_384
+_AREA = re.compile(r"^\$?([A-Za-z]{1,3})?\$?(\d{1,7})?(?::\$?([A-Za-z]{1,3})?\$?(\d{1,7})?)?$")
+COMPUTED = ("expression", "cellIs")
+"""The rule types sheetpeek computes, through xlrecalc."""
+NOT_COMPUTED = "not computed by sheetpeek yet"
+"""The status of every other rule type."""
+
+
+def _column(letters: str) -> int:
+    number = 0
+    for letter in letters.upper():
+        number = number * 26 + ord(letter) - 64
+    return number
+
+
+def _area(text: str) -> CellRange | None:
+    """One area of a range list: a cell, a rectangle, whole columns (``C:D``) or rows (``2:3``)."""
+    found = _AREA.match(text)
+    if not found or not any(found.groups()):
+        return None
+    c1, r1, c2, r2 = found.groups()
+    if found.group(0).count(":") == 0:
+        c2, r2 = c1, r1
+    if (c1 is None) != (c2 is None) or (r1 is None) != (r2 is None) or (c1 is None and r1 is None):
+        return None
+    cols = (1, _MAX_COL) if c1 is None else sorted((_column(c1), _column(c2)))
+    rows = (1, _MAX_ROW) if r1 is None else sorted((int(r1), int(r2)))
+    if not (rows[0] >= 1 and rows[1] <= _MAX_ROW and cols[0] >= 1 and cols[1] <= _MAX_COL):
+        return None
+    return CellRange(rows[0], cols[0], rows[1], cols[1])
+
+
+def areas(sqref: str) -> tuple[CellRange, ...] | None:
+    """The areas of a range list as a file writes it, or ``None`` when one is not a range."""
+    found = tuple(_area(part) for part in sqref.split())
+    return None if not found or any(a is None for a in found) else found  # type: ignore[return-value]
+
+
+def read_conditional(
+    source: xlio.Sheet, ref: CellRange | None, context: Context
+) -> tuple[ConditionalRule, ...]:
+    """The rules whose ranges touch ``ref``, by priority (lower first; none given last)."""
+    if ref is None:
+        return ()
+    found: list[tuple[tuple[int, int, int], ConditionalRule]] = []
+    order = 0
+    for group in source.conditional_formats:
+        ranges = areas(group.sqref)
+        if ranges is None or not any(r.intersects(ref) for r in ranges):
+            continue
+        for rule in group.rules:
+            order += 1
+            made = _rule(rule, ranges, context)
+            if made is not None:
+                key = (rule.priority is None, rule.priority or 0, order)
+                found.append((key, made))
+    return tuple(rule for _, rule in sorted(found, key=lambda item: item[0]))
+
+
+def _rule(rule: Any, ranges: tuple[CellRange, ...], context: Context) -> ConditionalRule | None:
+    if rule.type is None:
+        return None
+    return ConditionalRule(
+        priority=rule.priority if rule.priority is not None else 0,
+        type=rule.type,
+        ranges=ranges,
+        stop_if_true=bool(rule.stop_if_true),
+        format=differential(rule.dxf, context) if rule.dxf is not None else None,
+        formulas=tuple(rule.formulas),
+        operator=rule.operator,
+        status=SHOWN if rule.type in COMPUTED else NOT_COMPUTED,
+    )

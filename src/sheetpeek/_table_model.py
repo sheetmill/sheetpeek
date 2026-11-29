@@ -94,6 +94,14 @@ class DifferentialFormat:
     """The lines between the rows a format covers, inside the region it applies to."""
     vertical: Side | None = None
     """The lines between its columns."""
+    size: float | None = None
+    """The font size, in points: a conditional format's may set it (a table style's does not)."""
+    vert_align: str | None = None
+    """``superscript``, ``subscript`` or ``baseline``."""
+    number_format: str | None = None
+    """The number format's code."""
+    h_align: str | None = None
+    """The horizontal alignment, as the file writes it (``left``, ``center``, ...)."""
 
 
 @dataclass(frozen=True, slots=True)

@@ -22,6 +22,7 @@ from sheetpeek._platform import DEFAULT_PLATFORM, DEFAULT_REGIONAL_SETTINGS
 from sheetpeek._view_model import SheetView
 
 if TYPE_CHECKING:
+    from sheetpeek._conditional_model import ConditionalRule
     from sheetpeek._filter_model import AutoFilter
     from sheetpeek._notices import Notice
     from sheetpeek._rendered import Mode, RangeEdge, RenderedSheet, SpillEdge
@@ -390,6 +391,8 @@ class Sheet:
     filter buttons (§4.19)."""
     tables: tuple[Table, ...] = ()
     """The sheet's tables that touch ``ref``, in file order (§4.20)."""
+    conditional_formats: tuple[ConditionalRule, ...] = ()
+    """The conditional formatting rules whose ranges touch ``ref``, by priority (§4.21)."""
     table_styles: tuple[TableStyle, ...] = ()
     """The styles those tables name, the workbook's own or Excel's presets, colors resolved
     through the workbook's theme (§4.20)."""
