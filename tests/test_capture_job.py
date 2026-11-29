@@ -729,3 +729,43 @@ def test_the_cf_rules_job_reads_into_the_rows_the_macs_reads_give(tmp_path):
     assert body(path) == body(tmp_path / "mac.tsv")
     marked = [line.split("\t")[-1] for line in body(path)[1:]]
     assert marked.count("1") == len(red)
+
+
+def test_the_cf_stacking_job_reads_each_case_with_its_borders(tmp_path):
+    from capture import cf_stacking
+
+    first = job.write("cf_stacking", "sheetpeek-test-cf-stacking", tmp_path / "a")
+    again = job.write("cf_stacking", "sheetpeek-test-cf-stacking", tmp_path / "b")
+    for name in ("job.json", "files/cf_stacking.xlsx"):
+        assert _sha(first / name) == _sha(again / name), name
+    rows = max(int(cell[1:]) for _, _, cell in cf_stacking.cells()) - cf_stacking.TOP + 1
+    shown = dict.fromkeys(job.STACKING_PROPS)
+    shown.update({"interior.color": 255, "font.bold": True, "borders.top.weight": 2})
+    cells = [[dict(shown), dict(shown)] for _ in range(rows)]
+    texts = [["0.5", "0.5"] for _ in range(rows)]
+    steps = [
+        {"op": "open", "status": "ok"},
+        {"op": "read_format", "id": "display", "status": "ok", "result": {"cells": cells}},
+        {"op": "read", "id": "text", "status": "ok", "result": {"text": texts}},
+    ]
+    files = first / "files"
+    outcome = {
+        "status": "ok",
+        "started": "2026-11-29T00:00:00Z",
+        "header": {
+            "manifest_sha256": _sha(first / "job.json"),
+            "inputs": {"cf_stacking.xlsx": {"sha256": _sha(files / "cf_stacking.xlsx")}},
+            "environment": {"excel": {"build": "16.0.0.0"}},
+        },
+        "workbooks": [{"file": "cf_stacking.xlsx", "status": "ok", "steps": steps}],
+    }
+    result = tmp_path / "result"
+    result.mkdir()
+    (result / "result.json").write_text(json.dumps(outcome), encoding="utf-8")
+    (path,) = job.read("cf_stacking", first, result, tmp_path / "windows")
+    lines = [x for x in path.read_text(encoding="utf-8").splitlines() if not x.startswith("# ")]
+    records = [dict(zip(lines[0].split("\t"), x.split("\t"), strict=True)) for x in lines[1:]]
+    assert len(records) == len(cf_stacking.cells())
+    assert {(r["fill"], r["bold"], r["border_top_weight"], r["text"]) for r in records} == {
+        ("255,0,0", "true", "2", "0.5")
+    }

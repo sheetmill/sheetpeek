@@ -65,6 +65,9 @@ Groups:
 - ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
   and font color (``read_format`` with ``display``) and its text (``read`` of ``text``) read,
   into ``tests/captures/windows/cf_rules.tsv`` (the suite's columns).
+- ``cf_stacking``: the suite ``cf_stacking``'s workbook opened, and every case cell's displayed
+  fill, font, horizontal alignment and borders (``read_format`` with ``display``) and its text
+  read, into ``tests/captures/windows/cf_stacking.tsv`` (the suite's columns and the borders).
 - ``text_steps``: the suite ``text_steps``, a workbook a group (``text_steps_<group>.xlsx``, each
   under the group's Normal font), captured at zoom 100 as ``borders_fills``' windows are and
   measured with the suite's own code into one file; the gray is measured on D1 in each picture.
@@ -88,6 +91,7 @@ from capture import (
     borders,
     cell_text,
     cf_rules,
+    cf_stacking,
     fills,
     font_cut,
     merge_rows,
@@ -126,6 +130,7 @@ GROUPS = {
     "wrap_band": ("wrap_band",),
     "wrap_steps": ("wrap_steps",),
     "cf_rules": ("cf_rules",),
+    "cf_stacking": ("cf_stacking",),
 }
 FITTED_GROUPS = ("styled", "scripts")
 """``row_height_fitted``'s groups in the job ``fitted_rows``."""
@@ -182,6 +187,9 @@ PURPOSES = {
     "cf_rules": "sheetpeek capture group cf_rules: the fill and font color Excel displays, and "
     "the text it shows, in cells under conditional formatting rules of every rule type, one "
     "rule a row drawing a red fill, read from Excel.",
+    "cf_stacking": "sheetpeek capture group cf_stacking: the format Excel displays, borders "
+    "included, and the text it shows, in cells under several conditional formatting rules "
+    "over their own formats and a table style, read from Excel.",
     "text_style": "sheetpeek capture group text_style: window pictures of alignment, shrink to "
     "fit, underlines and font effects, wrapping and distributed text, at zoom 100 and 200 "
     "(suite text_style)",
@@ -441,6 +449,81 @@ def _read_cf_rules(
     _, lines = _job_lines("cf_rules", outcome, manifest_doc, "read_format display (capture job)")
     path = folder / "cf_rules.tsv"
     cf_rules.write_records(path, list(lines), cf_rules.records(found))
+    return [path]
+
+
+STACKING_PROPS = {
+    "interior.color": "fill",
+    "interior.pattern": "pattern",
+    "font.color": "font_color",
+    "font.bold": "bold",
+    "font.italic": "italic",
+    "font.underline": "underline",
+    "font.strikethrough": "strike",
+    "font.name": "font_name",
+    "font.size": "font_size",
+    "align.horizontal": "h_align",
+    **{
+        f"borders.{edge}.{part}": f"border_{edge}_{part}"
+        for edge in cf_stacking.EDGES
+        for part in ("line_style", "weight", "color")
+    },
+}
+"""``cf_stacking``'s displayed properties, read on Windows, and their columns."""
+
+
+def _stacking_box() -> str:
+    last = max(int(re.sub(r"[A-Z]+", "", cell)) for _, _, cell in cf_stacking.cells())
+    return f"B{cf_stacking.TOP}:C{last}"
+
+
+def _cf_stacking_workbook(files: Path) -> dict[str, Any]:
+    with tempfile.TemporaryDirectory() as tmp:
+        raw = cf_stacking.build(Path(tmp) / cf_stacking.WORKBOOK)
+        fixed_copy(raw, files / cf_stacking.WORKBOOK)
+    span = _stacking_box()
+    return {
+        "file": cf_stacking.WORKBOOK,
+        "steps": [
+            {"op": "open"},
+            {"op": "read_format", "id": "display", "range": span,
+             "props": list(STACKING_PROPS), "display": True},
+            {"op": "read", "id": "text", "range": span, "props": ["text"]},
+        ],
+    }  # fmt: skip
+
+
+def _stacking_value(prop: str, value: Any) -> str:
+    """A displayed property as the Mac's reads write it where they can: ``true``/``false``,
+    colors ``r,g,b``; the rest as Windows returns them (Excel's constants)."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if prop.endswith("color") and value is not None:
+        return _shown("font.color", value)
+    return _shown(prop, value) if value is not None else ""
+
+
+def _read_cf_stacking(
+    outcome: dict[str, Any], manifest_doc: dict[str, Any], folder: Path
+) -> list[Path]:
+    """``cf_stacking.tsv`` in the Mac suite's columns, borders added, from the displayed reads."""
+    from openpyxl.utils.cell import column_index_from_string, coordinate_from_string
+
+    by_file = {wb["file"]: wb for wb in outcome["workbooks"]}
+    results = _results(by_file[cf_stacking.WORKBOOK])
+    cells, texts = results["display"]["cells"], results["text"]["text"]
+    found = []
+    for group, name, cell in cf_stacking.cells():
+        letters, row = coordinate_from_string(cell)
+        r, c = row - cf_stacking.TOP, column_index_from_string(letters) - 2
+        record = {"group": group, "case": name, "cell": cell}
+        for prop, column in STACKING_PROPS.items():
+            record[column] = _stacking_value(prop, cells[r][c].get(prop))
+        record["text"] = re.sub(r"[\t\r\n]", " ", str(texts[r][c] or ""))
+        found.append(record)
+    _, lines = _job_lines("cf_stacking", outcome, manifest_doc, "read_format display (capture job)")
+    path = folder / "cf_stacking.tsv"
+    cf_stacking.write_records(path, list(lines), found)
     return [path]
 
 
@@ -839,6 +922,8 @@ def write(group: str, job_id: str, out: Path) -> Path:
         books = _saved_rows_workbooks(files)
     elif group == "cf_rules":
         books = [_cf_rules_workbook(files)]
+    elif group == "cf_stacking":
+        books = [_cf_stacking_workbook(files)]
     else:
         books = [_cells_workbook(files)]
     doc = manifest(group, job_id, books)
@@ -1018,6 +1103,7 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         "refit_rows",
         "saved_rows",
         "cf_rules",
+        "cf_stacking",
     ):
         if group == "merge_rows":
             written = _read_merge_rows(outcome, manifest_doc, folder)
@@ -1035,6 +1121,8 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
             written = _read_saved_rows(outcome, manifest_doc, result, folder)
         elif group == "cf_rules":
             written = _read_cf_rules(outcome, manifest_doc, folder)
+        elif group == "cf_stacking":
+            written = _read_cf_stacking(outcome, manifest_doc, folder)
         else:
             written = _read_windows(group, outcome, manifest_doc, result, folder)
         shutil.copyfile(job / "job.json", folder / f"{group}.job.json")
