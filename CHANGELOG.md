@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-11-28
+
 ### Changed
 - **An error value is no longer a `str`, nor equal to its text.** `Cell.value` of an error is
   still an `xlformat.ExcelError`, now xlformat 0.13's: an immutable pair of the text Excel shows
@@ -39,7 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A workbook holding a rich-value error of `errorType` 21 is refused (`PackageError`), as Excel
   refuses it (xlio's capture [`error_kinds`](https://github.com/sheetmill/xlio/blob/00f5026d8171f38efea897f8ff4dba935a83985d/tests/captures/error_kinds.tsv), on Excel for Mac and for
   Windows), where 0.7.0 read the cell as the `#VALUE!` it caches.
-- Requires xlformat 0.12 (`xlformat>=0.12,<1`), which has row metrics for more faces: on the Mac
+- xlformat 0.12 and later (0.13 is required, above) have row metrics for more faces: on the Mac
   15 more of the families it measures (Tahoma, Book Antiqua, Verdana, Cambria and Courier among
   them), on Windows every family it measures and MS Sans Serif and Courier. Rows and baselines in
   these faces now follow the face's own metrics where they followed Calibri's, and the
@@ -859,7 +861,8 @@ First release.
 - Borders, conditional formatting, charts, images and comments are not shown; rich text within
   a cell takes the cell's font.
 
-[Unreleased]: https://github.com/sheetmill/sheetpeek/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/sheetmill/sheetpeek/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/sheetmill/sheetpeek/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sheetmill/sheetpeek/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/sheetmill/sheetpeek/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/sheetmill/sheetpeek/compare/v0.4.0...v0.5.0
