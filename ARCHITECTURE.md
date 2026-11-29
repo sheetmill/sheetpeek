@@ -1900,7 +1900,8 @@ whole column is the cells read, not 1,048,576 rows). **A rule sheetpeek does not
 compute is our choice, since Excel always computes its rules:** lower rules do not draw the
 properties its format sets where it applies, and with `stopIfTrue` none of them draws there; the
 rule is reported `cf.formula`, each property held back `cf.suppressed`. A rule's number format and
-alignment are not applied to the cell's text yet. All of this is unverified (no capture in this
+horizontal alignment are part of the displayed style, so they change the cell's text and its
+placement in every output, as the cell's own would. All of this is unverified (no capture in this
 repository yet).
 
 ## 5. Reading

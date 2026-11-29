@@ -8,8 +8,10 @@ from sheetpeek._pass_conditional import _resolver
 from sheetpeek._read_conditional import NOT_COMPUTED, areas
 
 openpyxl = pytest.importorskip("openpyxl")
-from openpyxl.formatting.rule import CellIsRule, ColorScaleRule, FormulaRule  # noqa: E402
-from openpyxl.styles import Font, PatternFill  # noqa: E402
+from openpyxl.formatting.rule import CellIsRule, ColorScaleRule, FormulaRule, Rule  # noqa: E402
+from openpyxl.styles import Alignment, Font, PatternFill  # noqa: E402
+from openpyxl.styles.differential import DifferentialStyle  # noqa: E402
+from openpyxl.styles.numbers import NumberFormat  # noqa: E402
 
 from tests.workbooks import save  # noqa: E402
 
@@ -207,3 +209,25 @@ def test_a_whole_column_reads_as_the_range_read_then_blank(tmp_path):
     assert box == ((1,), (1,), (2,))  # the rows past the range read are blank: left out
     assert resolve(column) is box  # read once for the pass
     assert resolve(xlrecalc.Reference(None, 5, 1, 1_048_576, 1)) is None
+
+
+def test_a_rule_number_format_and_alignment_change_the_text_in_every_output(tmp_path):
+    def build(ws):
+        ws["A1"], ws["A2"] = 0.5, 0.25
+        dxf = DifferentialStyle(
+            numFmt=NumberFormat(numFmtId=170, formatCode="0.00%"),
+            alignment=Alignment(horizontal="left"),
+        )
+        ws.conditional_formatting.add(
+            "A1:A2", Rule(type="expression", dxf=dxf, formula=["$A1>0.3"])
+        )
+
+    path = _book(tmp_path, build)
+    rendered = sheetpeek.read(path, platform="mac").layout("excel")
+    assert [(rendered.cell(r, 1).text, rendered.cell(r, 1).align) for r in (1, 2)] == [
+        ("50.00%", "left"),
+        ("0.25", "right"),
+    ]
+    for fmt in ("text", "markdown", "csv", "html"):
+        out = sheetpeek.render(path, fmt, platform="mac", on_notice="ignore")
+        assert ("50.00%" in out, "0.25" in out, "25.00%" in out) == (True, True, False), fmt
