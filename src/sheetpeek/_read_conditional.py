@@ -7,6 +7,7 @@ from typing import Any
 
 import xlio
 
+from sheetpeek._cf_period import PERIODS
 from sheetpeek._conditional_model import SHOWN, ConditionalRule
 from sheetpeek._model import CellRange
 from sheetpeek._read_tables import differential
@@ -27,7 +28,7 @@ FORMULA_TYPES = (
 )
 """The rule types whose stored formula decides where they apply: Excel follows a text, blank or
 error rule's formula, not its attributes (capture ``windows/cf_rules``)."""
-COMPUTED = ("cellIs", *FORMULA_TYPES)
+COMPUTED = ("cellIs", "timePeriod", *FORMULA_TYPES)
 """The rule types sheetpeek computes, through xlrecalc."""
 NOT_COMPUTED = "not computed by sheetpeek yet"
 """The status of every other rule type."""
@@ -95,5 +96,12 @@ def _rule(rule: Any, ranges: tuple[CellRange, ...], context: Context) -> Conditi
         format=differential(rule.dxf, context, gradients=True) if rule.dxf is not None else None,
         formulas=tuple(rule.formulas),
         operator=rule.operator,
-        status=SHOWN if rule.type in COMPUTED else NOT_COMPUTED,
+        time_period=rule.time_period,
+        status=SHOWN if _computed(rule) else NOT_COMPUTED,
     )
+
+
+def _computed(rule: Any) -> bool:
+    if rule.type == "timePeriod":
+        return rule.time_period in PERIODS
+    return rule.type in COMPUTED

@@ -1,9 +1,13 @@
 """Conditional formats: the rules a sheet holds, and what they draw (``ARCHITECTURE.md`` §4.21)."""
 
+import datetime as dt
+import math
+
 import pytest
 import xlrecalc
 
 import sheetpeek
+from sheetpeek import _cf_period
 from sheetpeek._pass_conditional import _resolver
 from sheetpeek._read_conditional import NOT_COMPUTED, areas
 
@@ -231,3 +235,57 @@ def test_a_rule_number_format_and_alignment_change_the_text_in_every_output(tmp_
     for fmt in ("text", "markdown", "csv", "html"):
         out = sheetpeek.render(path, fmt, platform="mac", on_notice="ignore")
         assert ("50.00%" in out, "0.25" in out, "25.00%" in out) == (True, True, False), fmt
+
+
+SUNDAY = dt.date(2026, 11, 29)
+"""A Sunday, the first day of its week."""
+
+
+def _serial(day):
+    return (day - dt.date(1899, 12, 30)).days
+
+
+@pytest.mark.parametrize(
+    ("period", "offsets"),
+    [
+        ("today", {0}),
+        ("yesterday", {-1}),
+        ("tomorrow", {1}),
+        ("last7Days", {-6, -5, -4, -3, -2, -1, 0}),
+        ("thisWeek", {0, 1, 2, 3, 4, 5, 6}),
+        ("lastWeek", {-7, -6, -5, -4, -3, -2, -1}),
+        ("nextWeek", {7, 8, 9, 10, 11, 12, 13}),
+        ("thisMonth", set(range(-28, 2))),
+        ("lastMonth", set(range(-59, -28))),
+        ("nextMonth", set(range(2, 33))),
+    ],
+)
+def test_a_time_period_is_measured_from_today_in_sunday_weeks(period, offsets):
+    found = {
+        k for k in range(-70, 70) if _cf_period.applies(period, _serial(SUNDAY) + k + 0.75, SUNDAY)
+    }
+    assert found == offsets
+
+
+def test_only_a_number_in_the_calendar_is_a_date_for_a_time_period():
+    day = _serial(SUNDAY)
+    odd = (1e300, -1e300, -1, 2_958_466, math.inf, -math.inf, math.nan, True, "46355", None)
+    assert [_cf_period.applies("today", v, SUNDAY) for v in odd] == [False] * len(odd)
+    assert _cf_period.applies("today", day, SUNDAY)
+    assert _cf_period.applies("today", day - 1462, SUNDAY, date1904=True)
+    assert not _cf_period.applies("today", day, SUNDAY, date1904=True)
+
+
+def test_a_time_period_rule_draws_where_its_period_holds(tmp_path, monkeypatch):
+    monkeypatch.setattr(_cf_period, "today", lambda: SUNDAY)
+
+    def build(ws):
+        for column, value in enumerate((_serial(SUNDAY), _serial(SUNDAY) - 1, "x"), start=1):
+            ws.cell(1, column, value)
+        rule = Rule(type="timePeriod", timePeriod="today", dxf=DifferentialStyle(fill=RED))
+        rule.formula = ["FALSE"]  # the period decides, not the formula
+        ws.conditional_formatting.add("A1:C1", rule)
+
+    rendered, style = _shown(_book(tmp_path, build))
+    assert [style(1, c).fill for c in (1, 2, 3)] == ["FF0000", None, None]
+    assert "cf" not in _codes(rendered)

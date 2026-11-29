@@ -34,6 +34,9 @@ class ConditionalRule:
     the standard formulas of text, blank and error rules."""
     operator: str | None = None
     """A ``cellIs`` rule's operator (``between``, ``greaterThan``, ...), or ``None``."""
+    time_period: str | None = None
+    """A ``timePeriod`` rule's period (``today``, ``last7Days``, ``thisMonth``, ...), as written,
+    or ``None``."""
     status: str = SHOWN
     """``"shown"`` when sheetpeek computes the rule, else why it does not."""
 

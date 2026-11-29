@@ -2,7 +2,8 @@
 
 Rules are taken by priority on each cell of the range laid out. A rule sheetpeek computes
 (``status == "shown"``: ``cellIs``, and the types whose stored formula decides, ``expression`` and
-the text, blank and error rules, through xlrecalc's ``ConditionalFormula``)
+the text, blank and error rules, through xlrecalc's ``ConditionalFormula``; ``timePeriod`` by
+its period, ``_cf_period``)
 that is true there sets each property of its format that no higher true rule has set; a true
 ``stopIfTrue`` rule ends the walk. A rule sheetpeek cannot compute on a cell (another type, a
 function xlrecalc does not compute, a reference it cannot read) is our choice, since Excel
@@ -19,6 +20,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import xlrecalc
 
+from sheetpeek import _cf_period
 from sheetpeek._conditional_model import SHOWN, ConditionalRule
 from sheetpeek._dxf import overlay
 from sheetpeek._read_conditional import FORMULA_TYPES
@@ -125,6 +127,7 @@ def conditional_pass(draft: Draft) -> None:
         return
     formulas = {id(r): _formula(r, sheet) if r.status == SHOWN else None for r in rules}
     resolve = _resolver(sheet)
+    now = _cf_period.today()
     positions = sorted(
         {
             (row, column)
@@ -144,7 +147,10 @@ def conditional_pass(draft: Draft) -> None:
                 continue
             formula = formulas[id(rule)]
             true: bool | None = None
-            if formula is not None:
+            if rule.type == "timePeriod" and rule.status == SHOWN:
+                value = sheet.cell(row, column).value
+                true = _cf_period.applies(rule.time_period or "", value, now, sheet.date1904)
+            elif formula is not None:
                 try:
                     true = formula.applies(at, resolver=resolve, date1904=sheet.date1904)
                 except (_UnreadableError, xlrecalc.UnsupportedError, ValueError):

@@ -9,10 +9,14 @@ the same cells. The other rule types are reported, not drawn; what Excel marks f
 reference for their build.
 """
 
+import datetime as dt
+import types
+
 import pytest
 from capture import cf_rules as suite
 
 import sheetpeek
+from sheetpeek import _cf_period
 
 pytest.importorskip("openpyxl")
 
@@ -36,6 +40,39 @@ KNOWN = {
     }.items()
 }
 """Known deviations: (platform, cell) and the reason."""
+
+
+def _day(platform):
+    """The day the capture ran: what Excel measured its time periods and TODAY() from."""
+    for line in CAPTURES[platform].read_text(encoding="utf-8").splitlines():
+        if line.startswith(("# date: ", "# captured: ")):
+            return dt.date.fromisoformat(line.split(": ", 1)[1][:10])
+    raise AssertionError("no capture date")
+
+
+def _pin(monkeypatch, day):
+    """Measure the rules and compute TODAY() from ``day``: sheetpeek's clock, and xlrecalc's
+    (its private date modules, as ``tools/reader_snapshot.py`` pins them)."""
+    from xlrecalc import _engine, _numtext
+    from xlrecalc._functions import _datetime
+
+    class Fixed(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return dt.datetime(day.year, day.month, day.day, 12, tzinfo=tz)
+
+    class Day(dt.date):
+        @classmethod
+        def today(cls):
+            return day
+
+    shim = types.ModuleType("dt_fixed")
+    shim.__dict__.update(dt.__dict__)
+    shim.__dict__.update(datetime=Fixed, date=Day)
+    for module in (_engine, _numtext, _datetime):
+        assert module.dt is dt, module.__name__
+        monkeypatch.setattr(module, "dt", shim)
+    monkeypatch.setattr(_cf_period, "today", lambda: day)
 
 
 def _captured(platform):
@@ -82,7 +119,8 @@ def test_each_case_is_one_rule_over_its_row(built):
 
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
-def test_sheetpeek_marks_the_cells_excel_marks(built, platform):
+def test_sheetpeek_marks_the_cells_excel_marks(built, platform, monkeypatch):
+    _pin(monkeypatch, _day(platform))
     captured = _captured(platform)
     marks = _marks(built, platform)
     assert set(marks) == set(captured)
@@ -93,8 +131,8 @@ def test_sheetpeek_marks_the_cells_excel_marks(built, platform):
     }
     assert set(wrong) == {cell for (p, cell) in KNOWN if p == platform}, wrong
     computed = sum(m is not None for m in marks.values())
-    # cellIs 128, expression 137 (INFO's row not), base 15, text 64, blanks 28
-    assert computed == 372
+    # cellIs 128, expression 137 (INFO's row not), base 15, text 64, blanks 28, period 143
+    assert computed == 515
 
 
 @pytest.mark.excel

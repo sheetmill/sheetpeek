@@ -1889,8 +1889,11 @@ types whose stored formula decides where they apply through `ConditionalFormula.
 formula: `expression`, and the text (`containsText`, `notContainsText`, `beginsWith`, `endsWith`),
 blank and error rules, whose attributes Excel does not follow (a `containsText` rule whose formula
 is `TRUE` marks every cell); then `applies` on each cell, with the platform and regional settings
-the sheet is read with. Every other type is "not computed by sheetpeek yet" and reported under
-`cf`.
+the sheet is read with. A `timePeriod` rule is decided by its period (`ConditionalRule.time_period`),
+not its formula (`today` with the formula `FALSE` marks today), in `_cf_period`: a number's whole
+days against today, the system's date; weeks Sunday to Saturday, `last7Days` today and the six days
+before; text, logicals, blanks and errors never in a period. Every other type is "not computed by
+sheetpeek yet" and reported under `cf`.
 
 The layout's conditional pass (`_pass_conditional`, after the tables pass) takes the rules by
 priority on each cell of their areas in the range laid out. A computed rule that is true there
@@ -1914,7 +1917,8 @@ errors, a rule's relative references measured from the top-left of the box aroun
 whatever their order (280 cells as sheetpeek marks them but one: Excel's `COUNTIF` with a number
 criterion also counts that number stored as text, xlrecalc's does not), and the cells the text,
 blank and error rules mark (92 cells as sheetpeek marks them but two: `notContainsBlanks` marks an
-error cell, where its formula `LEN(TRIM(c))>0` gives an error); each property taken from
+error cell, where its formula `LEN(TRIM(c))>0` gives an error), and the dates the ten time periods
+mark around the day of the capture (143 cells as sheetpeek marks them); each property taken from
 the highest true rule that sets it, `stopIfTrue` ending the walk only where its rule is true, a
 `<b val="0"/>` un-bolding a lower rule's bold and the cell's own, a rule's font, fill, number
 format, alignment and sides laid over the cell's own and over a table style's, a solid fill over an
