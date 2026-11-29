@@ -31,6 +31,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the text shown is the same.
 - Requires xlio 0.6 (`xlio==0.6.*`), xlrecalc 0.14 (`xlrecalc>=0.14,<1`) and xlformat 0.13
   (`xlformat>=0.13,<1`), whose error types are these pairs.
+- With xlio 0.6, a cell font's size written as the 17 digits of a double
+  (`sz="10.199999999999999"`) reads as 10.2, the twentieth of a point Excel holds, where 0.7.0
+  read 10.15 (xlio's capture [`font_doubles`](https://github.com/sheetmill/xlio/blob/00f5026d8171f38efea897f8ff4dba935a83985d/tests/captures/windows/font_doubles.tsv), Excel for
+  Windows); the text is measured and the row fitted at that size. Every size written as a
+  twentieth reads as before.
+- A workbook holding a rich-value error of `errorType` 21 is refused (`PackageError`), as Excel
+  refuses it (xlio's capture [`error_kinds`](https://github.com/sheetmill/xlio/blob/00f5026d8171f38efea897f8ff4dba935a83985d/tests/captures/error_kinds.tsv), on Excel for Mac and for
+  Windows), where 0.7.0 read the cell as the `#VALUE!` it caches.
 - Requires xlformat 0.12 (`xlformat>=0.12,<1`), which has row metrics for more faces: on the Mac
   15 more of the families it measures (Tahoma, Book Antiqua, Verdana, Cambria and Courier among
   them), on Windows every family it measures and MS Sans Serif and Courier. Rows and baselines in
