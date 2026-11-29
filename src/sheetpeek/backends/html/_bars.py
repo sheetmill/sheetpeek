@@ -22,21 +22,36 @@ FADE = 0.85
 """How far toward white a 2007 bar's far end is."""
 
 
-def style(page: Page, row: RenderedRow, column: RenderedColumn, bar: DataBarDraw) -> list[str]:
-    """The cell's style declarations that draw ``bar``; none for a bar of no length."""
+Layer = tuple[str, float, float, float, float]
+"""A background layer: its image, width, height, left and top, in points from the cell's top
+left (its gridlines included)."""
+
+
+def layer(page: Page, row: RenderedRow, column: RenderedColumn, bar: DataBarDraw) -> Layer | None:
+    """The background layer that draws ``bar``; ``None`` for a bar of no length."""
     box = bar_box(bar, column.width_pt or 0.0, row.height_pt or 0.0, page.platform)
     if box is None:
-        return []
+        return None
     left, top, width, height = box
+    end = blend("FFFFFF", bar.color, FADE) if bar.gradient else bar.color
+    return f"linear-gradient(to right,#{bar.color},#{end})", width, height, left, top
+
+
+def style(page: Page, layers: list[Layer]) -> list[str]:
+    """The cell's style declarations that draw ``layers``, the first on top."""
+    if not layers:
+        return []
 
     def px(points: float) -> str:
         return f"{points * 4 / 3 * page.zoom / 100:g}px"
 
-    end = blend("FFFFFF", bar.color, FADE) if bar.gradient else bar.color
+    def each(values: list[str]) -> str:
+        return ",".join(values)
+
     return [
-        f"background-image:linear-gradient(to right,#{bar.color},#{end})",
-        f"background-size:{px(width)} {px(height)}",
-        f"background-position:{px(left)} {px(top)}",
+        f"background-image:{each([image for image, *_ in layers])}",
+        f"background-size:{each([f'{px(w)} {px(h)}' for _, w, h, _, _ in layers])}",
+        f"background-position:{each([f'{px(x)} {px(y)}' for _, _, _, x, y in layers])}",
         "background-repeat:no-repeat",
         "background-origin:border-box",
     ]

@@ -354,3 +354,58 @@ def test_an_icon_between_captured_sizes_is_interpolated_and_past_them_scaled():
     assert icon_box(11, "bottom", 20, "mac") == (2, 20 - 1.5 - 11.5, 11.5)
     assert icon_box(11, "top", 20, "mac") == (2, 2, 11.5)
     assert icon_box(11, "center", 20, "mac") == (2, 1 + (19 - 11.5) / 2, 11.5)
+
+
+def _icons_and_bars(ws, *, bar=True):
+    from openpyxl.formatting.rule import DataBar, IconSet
+
+    for row, value in enumerate((1, 5, 10), start=1):
+        ws.cell(row, 1, value)
+    stops = [FormatObject(type="percent", val=v) for v in ("0", "33", "67")]
+    ws.conditional_formatting.add(
+        "A1:A3", Rule(type="iconSet", iconSet=IconSet(iconSet="3Arrows", cfvo=stops))
+    )
+    if bar:
+        ends = [FormatObject(type="min"), FormatObject(type="max")]
+        ws.conditional_formatting.add(
+            "A1:A3", Rule(type="dataBar", dataBar=DataBar(cfvo=ends, color="FF638EC6"))
+        )
+
+
+def test_html_draws_an_icon_over_the_data_bar(tmp_path):
+    import re
+    from urllib.parse import unquote
+
+    from sheetpeek._conditional_model import icon_box
+
+    sheet = sheetpeek.read(_book(tmp_path, _icons_and_bars), platform="mac")
+    html = sheetpeek.render(sheet, "html")
+    styles = re.findall(r'<td[^>]*style="([^"]*background-image[^"]*)"', html)
+    assert len(styles) == 3
+    top = styles[2]  # 10: the up arrow, in Excel for Mac's green, over a full bar
+    image = top.split("background-image:")[1].split(";")[0]
+    assert image.startswith("url('data:image/svg+xml,")
+    assert "linear-gradient(to right,#638EC6" in image.split("'),", 1)[1]  # beneath the icon
+    assert "rotate(0 8 8)" in unquote(image)
+    assert "44844A" in unquote(image)
+    left, y, side = icon_box(11, "bottom", 15, "mac")
+    px = side * 4 / 3
+    assert top.split("background-size:")[1].startswith(f"{px:g}px {px:g}px,")
+    assert top.split("background-position:")[1].startswith(f"{left * 4 / 3:g}px {y * 4 / 3:g}px,")
+    from sheetpeek.backends._support import SHOWN
+    from sheetpeek.backends.html import HTMLBackend
+    from sheetpeek.backends.text import TextBackend
+
+    assert HTMLBackend().support["cf.icon"] == SHOWN
+    assert TextBackend().support["cf.icon"] != SHOWN
+
+
+def test_html_draws_an_icon_alone_and_no_layer_without_artwork(tmp_path):
+    from sheetpeek.backends.html._icons import artwork
+
+    sheet = sheetpeek.read(_book(tmp_path, lambda ws: _icons_and_bars(ws, bar=False)))
+    html = sheetpeek.render(sheet, "html")
+    assert html.count("data:image/svg+xml") == 3
+    assert "linear-gradient" not in html
+    assert artwork("3Stars", 0, "mac") is None  # the extension's sets: not drawn yet
+    assert artwork("3Arrows", 3, "windows") is None

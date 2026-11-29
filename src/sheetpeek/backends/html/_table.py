@@ -11,6 +11,7 @@ from sheetpeek.backends.html import (
     _borders,
     _buttons,
     _headings,
+    _icons,
     _links,
     _outline,
     _patterns,
@@ -292,8 +293,13 @@ class Page:
                 style.append(f"border-left-color:#{left_fill}")
             if above_fill:
                 style.append(f"border-top-color:#{above_fill}")
-        if cell.data_bar is not None:  # over the fill, beneath the text
-            style += _bars.style(self, rows[i], self.sheet.columns[p], cell.data_bar)
+        # A data bar over the fill, an icon over the bar, both beneath the text (§4.21).
+        layers = []
+        if cell.icon is not None:
+            layers.append(_icons.layer(self.platform, rows[i], cell, cell.icon))
+        if cell.data_bar is not None:
+            layers.append(_bars.layer(self, rows[i], self.sheet.columns[p], cell.data_bar))
+        style += _bars.style(self, [layer for layer in layers if layer is not None])
         attrs = ""
         found = self.ids.get((i, p)) if self.ids and not self.copy else None
         if found is not None:

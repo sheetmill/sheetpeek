@@ -1925,14 +1925,18 @@ sheetpeek gives them). `RenderedCell.icon` is an `IconDraw` (the set, the icon's
 set's order, the rule's priority); only the highest-priority icon on a cell is drawn. Where the
 rule that draws a cell's bar or icon has `showValue="0"`, the cell shows no text
 (`RenderedCell.value_shown` false) in every output (captured for an icon set; for a data bar
-unverified: no capture in this repository yet). No output draws icons yet: each reports
-`cf.icon`. Where Excel draws an icon is captured for the outputs that will (`cf_icon_size`, both
+unverified: no capture in this repository yet). The HTML output draws icons
+(`backends/html/_icons.py`), as an SVG background layer over the data bar and beneath the text,
+in sheetpeek's own artwork in the colors Excel draws (`cf_icons`: Windows' flat colors as
+measured, each Mac icon's median color for its shading); the other outputs report `cf.icon`.
+`_conditional_model.icon_box` places it as Excel does (`cf_icon_size`, both
 platforms): a square at the cell's left whose side follows the cell's font size, about the size
 itself on the Mac (6.5 pt at 6 pt, 47 at 48) and in whole-pixel steps on Windows (9 pt for 8 to
 10 pt, 12 for 11 and 12, 42.75 at 48), whatever the row's height or the font's face; placed by
 the cell's vertical alignment, and at the left in every horizontal alignment, left-aligned text
-starting after it. A row shorter than its icon clips it on Windows; the Mac draws it whole, past
-the row's top. Excel for Mac draws its own, shaded artwork, Excel for Windows flat icons in one color
+starting after it (the layout places such text there, within the digit's side bearing). A row
+shorter than its icon clips it on Windows; the Mac draws it whole, past the row's top, where the
+HTML output clips it to the row. Excel for Mac draws its own, shaded artwork, Excel for Windows flat icons in one color
 each. Custom icon mixes and the extension's sets are not computed yet. Excel reads a sheet's
 conditional formatting extension only under its URI exactly as Excel writes it (another case, or
 no braces, and its rules are not read), as xlio reads it; and it joins a base rule with its

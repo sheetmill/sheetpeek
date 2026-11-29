@@ -34,8 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cell's bar room, the color, the gradient and the rule's priority). The other outputs report the
   bars they leave out as `cf.data_bar`.
 - Icon sets (`iconSet` rules of Excel 2007's 17 sets) are computed: `RenderedCell.icon` is an
-  `IconDraw` (the set and the icon's index), the icon Excel draws for each number. No output draws
-  icons yet; each reports `cf.icon`. `RenderedCell.value_shown` is false where a bar or icon rule
+  `IconDraw` (the set and the icon's index), the icon Excel draws for each number. The HTML
+  output draws each icon at the size and place Excel draws it on the sheet's platform (its side
+  follows the cell's font size, its height in the cell the vertical alignment), over a data bar,
+  in sheetpeek's own artwork in Excel's colors; a left-aligned value starts after its icon, as in
+  Excel, in the layout every output uses. The other outputs report `cf.icon`.
+  `RenderedCell.value_shown` is false where a bar or icon rule
   hides the value (`showValue="0"`), and the cell then shows no text in any output.
 - `DifferentialFormat.size`, `.vert_align`, `.number_format` and `.h_align`: what a conditional
   format's `<dxf>` may set besides fonts, fills and borders. A table style's leaves them `None`.

@@ -14,7 +14,7 @@ _omit = Support.omitted
 
 
 def _no_icons() -> Support:
-    return _omit("not_implemented", "icon sets are not drawn yet")
+    return _omit("not_implemented", "icon sets are drawn only in HTML so far")
 
 
 def _no_bars() -> Support:
@@ -113,7 +113,7 @@ def html(
         "outline": _outline_html(buttons, level_buttons),
         "filter.buttons": _filter_buttons(buttons),
         "cf.data_bar": SHOWN,
-        "cf.icon": _no_icons(),
+        "cf.icon": SHOWN,
     }
 
 
