@@ -66,6 +66,8 @@ from typing import Any
 import openpyxl
 from openpyxl.styles.colors import Color
 
+from capture import cli
+
 
 @dataclass(frozen=True)
 class Tab:
@@ -527,23 +529,18 @@ def write() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        placed = build(Path(argv[1]))
-        print(f"{len(placed)} tabs in {argv[1]}")
-        return 0
-    if argv[:1] == ["run"]:
-        rest = argv[1:]
-        appearance = "dark"
-        if rest[:1] == ["light"]:
-            appearance, rest = "light", rest[1:]
-        if all(group in GROUPS for group in rest):
-            run(tuple(rest) or None, appearance)
-            return 0
-    if argv == ["read"]:
+    run_groups = cli.groups(("light", *GROUPS))
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": run_groups, "read": ()})
+    if args.action == "build":
+        placed = build(args.folder)
+        print(f"{len(placed)} tabs in {args.folder}")
+    elif args.action == "read":
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    else:
+        appearance = "light" if "light" in args.groups else "dark"
+        rest = tuple(g for g in args.groups if g != "light")
+        run(rest or None, appearance)
+    return 0
 
 
 if __name__ == "__main__":

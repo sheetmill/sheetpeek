@@ -64,6 +64,8 @@ from openpyxl.styles.differential import DifferentialStyle
 from openpyxl.styles.table import TableStyle, TableStyleElement
 from openpyxl.worksheet.table import Table, TableColumn, TableStyleInfo
 
+from capture import cli
+
 PRESETS = (
     *(f"TableStyleLight{n}" for n in range(1, 22)),
     *(f"TableStyleMedium{n}" for n in range(1, 29)),
@@ -640,18 +642,19 @@ def write() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        placed = build(Path(argv[1]))
-        print(f"{len(placed)} cells in {argv[1]}")
-        return 0
-    if argv[:1] == ["run"] and argv[1:] and all(group in GROUPS for group in argv[1:]):
-        run(tuple(argv[1:]))
-        return 0
-    if argv == ["read"]:
+    args = cli.parse(
+        argv,
+        __doc__,
+        {"build": cli.FOLDER, "run": cli.groups(GROUPS, required=True), "read": ()},
+    )
+    if args.action == "build":
+        placed = build(args.folder)
+        print(f"{len(placed)} cells in {args.folder}")
+    elif args.action == "run":
+        run(tuple(args.groups))
+    else:
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    return 0
 
 
 if __name__ == "__main__":

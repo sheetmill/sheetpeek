@@ -20,6 +20,7 @@ from openpyxl.styles import Font, PatternFill
 from openpyxl.styles.colors import Color
 from openpyxl.utils import get_column_letter
 
+from capture import cli
 from capture.edition import excel_description
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,5 +93,14 @@ def _hex(rgb: str) -> str:
     return "".join(f"{int(v):02X}" for v in rgb.split(","))
 
 
+def main(argv: list[str]) -> int:
+    args = cli.parse(argv, __doc__, {"build": (), "run": ()})
+    if args.action == "build":
+        build()
+    else:
+        run()
+    return 0
+
+
 if __name__ == "__main__":
-    {"build": build, "run": run}[sys.argv[1]]()
+    raise SystemExit(main(sys.argv[1:]))

@@ -64,7 +64,7 @@ from openpyxl.cell.text import InlineFont
 from openpyxl.styles import Alignment, Font
 from openpyxl.utils.cell import coordinate_from_string
 
-from capture import text_style
+from capture import cli, text_style
 from capture.text_style import Case
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1054,18 +1054,19 @@ def write() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        paths = build(Path(argv[1]))
-        print(f"{len(paths)} workbooks in {argv[1]}")
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": cli.groups(GROUPS), "read": ()})
+    if args.action == "build":
+        paths = build(args.folder)
+        print(f"{len(paths)} workbooks in {args.folder}")
         return 0
-    if argv[:1] == ["run"] and all(group in GROUPS for group in argv[1:]):
-        run(tuple(argv[1:]) or GROUPS)
-        return 0
-    if argv == ["read"]:
+    if args.action == "run":
+        if args.groups:
+            run(tuple(args.groups))
+        else:
+            run()
+    else:
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    return 0
 
 
 if __name__ == "__main__":

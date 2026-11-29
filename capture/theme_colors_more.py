@@ -39,6 +39,8 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill
 from openpyxl.styles.colors import Color
 
+from capture import cli
+
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "tests" / "captures" / "theme_colors_more.tsv"
 BUILD_DIR = ROOT / "capture" / "build" / "theme_colors_more"
@@ -231,18 +233,16 @@ def write(saved: Path = SAVED, output: Path = OUTPUT) -> list[dict[str, str]]:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        build(Path(argv[1]))
-        print(f"{len(CASES)} cells in {argv[1]}")
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": (), "read": ()})
+    if args.action == "build":
+        build(args.folder)
+        print(f"{len(CASES)} cells in {args.folder}")
         return 0
-    if argv == ["run"]:
+    if args.action == "run":
         run()
-        return 0
-    if argv == ["read"]:
+    else:
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    return 0
 
 
 if __name__ == "__main__":

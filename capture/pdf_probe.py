@@ -22,6 +22,8 @@ from pathlib import Path
 import openpyxl
 from openpyxl.styles import Alignment
 
+from capture import cli
+
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_DIR = ROOT / "capture" / "build" / "pdf_probe"
 CONTAINER_DIR = (
@@ -106,13 +108,17 @@ def read(path: Path) -> None:
                 )
 
 
-if __name__ == "__main__":
-    command = sys.argv[1]
-    if command == "build":
+def main(argv: list[str]) -> int:
+    args = cli.parse(argv, __doc__, {"build": (), "run": (), "read": ()})
+    if args.action == "build":
         print(build())
-    elif command == "run":
+        return 0
+    if args.action == "run":
         build()
         export()
-        read(BUILD_DIR / EXPORT.name)
-    elif command == "read":
-        read(BUILD_DIR / EXPORT.name)
+    read(BUILD_DIR / EXPORT.name)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

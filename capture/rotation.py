@@ -53,6 +53,8 @@ from typing import Any
 import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
+from capture import cli
+
 TEXT = "Rotated text here"
 LENGTHS = {"short": "Rot", "medium": TEXT, "long": f"{TEXT}, and more of it"}
 COLUMN = "E"
@@ -421,21 +423,18 @@ def _record(
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        placed = build(Path(argv[1]))
-        print(f"{len(placed)} cases in {argv[1]}")
-        return 0
-    if argv == ["run"]:
-        run()
-        return 0
-    if argv == ["run", "more"]:
-        run(first=False)
-        return 0
-    if argv == ["read"]:
+    run_groups = cli.groups((), alone=("more",))
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": run_groups, "read": ()})
+    if args.action == "build":
+        placed = build(args.folder)
+        print(f"{len(placed)} cases in {args.folder}")
+    elif args.action == "read":
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    elif args.groups == ["more"]:
+        run(first=False)
+    else:
+        run()
+    return 0
 
 
 if __name__ == "__main__":

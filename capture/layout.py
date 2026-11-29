@@ -31,6 +31,7 @@ import openpyxl
 from openpyxl.styles import Alignment, PatternFill
 from openpyxl.utils import column_index_from_string, get_column_letter
 
+from capture import cli
 from capture.edition import excel_description
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -385,12 +386,19 @@ def write(version: str, captured: str | None = None) -> None:
     print(f"{len(rows)} rows written to {OUTPUT}")
 
 
-if __name__ == "__main__":
-    command = sys.argv[1]
-    if command == "build":
+def main(argv: list[str]) -> int:
+    version = ("version", {"nargs": "?", "default": "unknown", "help": "Excel's version"})
+    captured = ("captured", {"nargs": "?", "help": "the capture's date"})
+    args = cli.parse(argv, __doc__, {"build": (), "run": (), "read": (version, captured)})
+    if args.action == "build":
         print(build())
-    elif command == "run":
+    elif args.action == "run":
         build()
         write(export())
-    elif command == "read":
-        write(*sys.argv[2:4]) if len(sys.argv) > 2 else write("unknown")
+    else:
+        write(args.version, args.captured)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

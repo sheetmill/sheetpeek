@@ -25,7 +25,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.styles import Font
 
-from capture import wrap_band, xmlform
+from capture import cli, wrap_band, xmlform
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "tests" / "captures" / "saved_rows.tsv"
@@ -132,14 +132,12 @@ def run() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        print(build(Path(argv[1])))
-        return 0
-    if argv == ["run"]:
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": ()})
+    if args.action == "build":
+        print(build(args.folder))
+    else:
         run()
-        return 0
-    print(__doc__.split("\n\n")[0], file=sys.stderr)
-    return 2
+    return 0
 
 
 if __name__ == "__main__":

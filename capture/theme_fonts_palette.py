@@ -72,6 +72,8 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill
 from openpyxl.styles.colors import Color
 
+from capture import cli
+
 GROUPS = (
     "fonts",
     "palette",
@@ -568,18 +570,19 @@ def write() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        placed = build(Path(argv[1]))
-        print(f"{len(placed)} cases in {argv[1]}")
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": cli.groups(GROUPS), "read": ()})
+    if args.action == "build":
+        placed = build(args.folder)
+        print(f"{len(placed)} cases in {args.folder}")
         return 0
-    if argv[:1] == ["run"] and all(group in GROUPS for group in argv[1:]):
-        run(tuple(argv[1:]) or None)
-        return 0
-    if argv == ["read"]:
+    if args.action == "run":
+        if args.groups:
+            run(tuple(args.groups))
+        else:
+            run()
+    else:
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    return 0
 
 
 if __name__ == "__main__":

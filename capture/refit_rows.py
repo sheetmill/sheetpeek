@@ -52,7 +52,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.styles import Font
 
-from capture import stored_rows, wrap_band, xmlform
+from capture import cli, stored_rows, wrap_band, xmlform
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "tests" / "captures" / "refit_rows.tsv"
@@ -460,18 +460,16 @@ def write(answer: Path = ANSWER, output: Path = OUTPUT) -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        for path in build(Path(argv[1])):
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": (), "read": ()})
+    if args.action == "build":
+        for path in build(args.folder):
             print(path)
         return 0
-    if argv == ["run"]:
+    if args.action == "run":
         run()
-        return 0
-    if argv == ["read"]:
+    else:
         write()
-        return 0
-    print(__doc__.split("\n\n")[0], file=sys.stderr)
-    return 2
+    return 0
 
 
 if __name__ == "__main__":

@@ -40,7 +40,7 @@ from typing import Any
 import openpyxl
 from openpyxl.formatting.rule import DataBarRule
 
-from capture import xmlform
+from capture import cli, xmlform
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_DIR = ROOT / "capture" / "build" / "cf_package"
@@ -264,19 +264,17 @@ def write() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": (), "read": ()})
+    if args.action == "build":
         for group in GROUPS:
-            build(Path(argv[1]) / f"cf_package_{group}.xlsx", group)
-        print(f"{len(GROUPS)} workbooks in {argv[1]}")
+            build(args.folder / f"cf_package_{group}.xlsx", group)
+        print(f"{len(GROUPS)} workbooks in {args.folder}")
         return 0
-    if argv == ["run"]:
+    if args.action == "run":
         run()
-        return 0
-    if argv == ["read"]:
+    else:
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    return 0
 
 
 if __name__ == "__main__":

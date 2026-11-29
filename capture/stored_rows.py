@@ -30,6 +30,8 @@ from pathlib import Path
 
 import openpyxl
 
+from capture import cli
+
 ROOT = Path(__file__).resolve().parents[1]
 HEIGHTS = (
     *(round(15 + k / 10, 1) for k in range(11)),
@@ -116,12 +118,10 @@ def build(folder: Path) -> list[Path]:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        for path in build(Path(argv[1])):
-            print(path)
-        return 0
-    print(__doc__.split("\n\n")[0], file=sys.stderr)
-    return 2
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER})
+    for path in build(args.folder):
+        print(path)
+    return 0
 
 
 if __name__ == "__main__":

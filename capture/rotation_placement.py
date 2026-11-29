@@ -31,7 +31,7 @@ import math
 import sys
 from pathlib import Path
 
-from capture import rotation
+from capture import cli, rotation
 from capture import rotation_more as rm
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,18 +101,16 @@ def write() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        placed = rm.build(Path(argv[1]), CASES)
-        print(f"{len(placed)} cases in {argv[1]}")
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": (), "read": ()})
+    if args.action == "build":
+        placed = rm.build(args.folder, CASES)
+        print(f"{len(placed)} cases in {args.folder}")
         return 0
-    if argv == ["run"]:
+    if args.action == "run":
         run()
-        return 0
-    if argv == ["read"]:
+    else:
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    return 0
 
 
 if __name__ == "__main__":

@@ -70,6 +70,8 @@ from openpyxl.utils import column_index_from_string
 from openpyxl.utils.cell import coordinate_from_string
 from openpyxl.worksheet.pagebreak import Break
 
+from capture import cli
+
 FREEZE = "C3"
 PRINT_AREA = "B2:Q24"
 ROW_BREAK = 16
@@ -601,27 +603,22 @@ def write() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        written = build(Path(argv[1]))
-        print(f"{len(written)} workbooks in {argv[1]}")
-        return 0
-    if argv == ["run"]:
-        run()
-        return 0
-    if argv == ["run", "light"]:
-        run(light=True)
-        return 0
-    if argv == ["run", "zoom"]:
-        run(REFUSALS)
-        return 0
-    if argv[:1] == ["run"] and argv[1:] and all(name in GROUP for name in argv[1:]):
-        run(tuple(argv[1:]))
-        return 0
-    if argv == ["read"]:
+    run_groups = cli.groups(GROUP, alone=("light", "zoom"))
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": run_groups, "read": ()})
+    if args.action == "build":
+        written = build(args.folder)
+        print(f"{len(written)} workbooks in {args.folder}")
+    elif args.action == "read":
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    elif args.groups == ["light"]:
+        run(light=True)
+    elif args.groups == ["zoom"]:
+        run(REFUSALS)
+    elif args.groups:
+        run(tuple(args.groups))
+    else:
+        run()
+    return 0
 
 
 if __name__ == "__main__":

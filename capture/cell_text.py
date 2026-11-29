@@ -22,6 +22,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.utils import get_column_letter
 
+from capture import cli
 from capture.edition import excel_description
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -168,5 +169,14 @@ def write_tsvs(
     return [merge_path, error_path]
 
 
+def main(argv: list[str]) -> int:
+    args = cli.parse(argv, __doc__, {"build": (), "run": ()})
+    if args.action == "build":
+        build()
+    else:
+        run()
+    return 0
+
+
 if __name__ == "__main__":
-    {"build": build, "run": run}[sys.argv[1]]()
+    raise SystemExit(main(sys.argv[1:]))

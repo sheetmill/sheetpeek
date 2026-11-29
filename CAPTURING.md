@@ -11,6 +11,10 @@ project captures layout: spill, alignment, merges, overflow, indent.
 - Workbooks are written inside Excel's sandbox container
   (`~/Library/Containers/com.microsoft.Excel/Data/Documents/sheetpeek/`). Opened from anywhere
   else, macOS asks for access to each file.
+- A script does nothing to Excel without an explicit action (`run`, or `build` and `read`, which
+  need no Excel): its arguments are parsed by `capture/cli.py`, so `--help` prints its usage and
+  exits, and a missing action or an unknown argument is an error. A script's usage is in its
+  docstring; read the source to learn it, never run the script to find out.
 - Scripts are non-interactive. `display alerts` is switched off while a script runs and restored
   on every exit path, errors included. Left off, Excel would afterwards fail to show its dialogs.
 - A script opens only the workbook it built, and closes it without saving unless saving is the

@@ -14,6 +14,8 @@ from __future__ import annotations
 import importlib
 import sys
 
+from capture import cli
+
 SUITES = (
     "cf_bars",
     "cf_icons",
@@ -85,16 +87,15 @@ def _geometry(action: str) -> int:
 
 
 def main(argv: list[str]) -> int:
-    if argv[:1] == ["geometry"] and argv[1:] in (["show"], ["record"]):
-        return _geometry(argv[1])
-    if len(argv) < 2 or argv[0] not in ("run", "read") or any(s not in SUITES for s in argv[1:]):
-        print(__doc__.split("\n\n")[1], file=sys.stderr)
-        print(f"suites: {', '.join(SUITES)}", file=sys.stderr)
-        return 2
-    for name in argv[1:]:
+    suites = cli.groups(SUITES, required=True, metavar="SUITE")
+    what = (("what", {"choices": ("show", "record")}),)
+    args = cli.parse(argv, __doc__, {"run": suites, "read": suites, "geometry": what})
+    if args.action == "geometry":
+        return _geometry(args.what)
+    for name in args.groups:
         suite = importlib.import_module(f"capture.{name}")
-        print(f"{argv[0]}: {name}", flush=True)
-        suite.run() if argv[0] == "run" else suite.write()
+        print(f"{args.action}: {name}", flush=True)
+        suite.run() if args.action == "run" else suite.write()
     return 0
 
 

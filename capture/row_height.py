@@ -36,6 +36,7 @@ import openpyxl
 from openpyxl.styles import Alignment, Font
 from openpyxl.utils.indexed_list import IndexedList
 
+from capture import cli
 from capture.edition import excel_description
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -196,5 +197,14 @@ def _number(text: str) -> str:
     return repr(int(value)) if value.is_integer() else repr(value)
 
 
+def main(argv: list[str]) -> int:
+    args = cli.parse(argv, __doc__, {"build": (), "run": ()})
+    if args.action == "build":
+        build()
+    else:
+        run()
+    return 0
+
+
 if __name__ == "__main__":
-    {"build": build, "run": run}[sys.argv[1]]()
+    raise SystemExit(main(sys.argv[1:]))

@@ -37,6 +37,8 @@ from typing import Any
 import openpyxl
 from openpyxl.formatting.rule import DataBarRule
 
+from capture import cli
+
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_DIR = ROOT / "capture" / "build" / "cf_bars"
 OUTPUT = ROOT / "tests" / "captures" / "cf_bars.tsv"
@@ -221,18 +223,16 @@ def write() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        placed = build(Path(argv[1]))
-        print(f"{len(placed)} cells in {argv[1]}")
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": (), "read": ()})
+    if args.action == "build":
+        placed = build(args.folder)
+        print(f"{len(placed)} cells in {args.folder}")
         return 0
-    if argv == ["run"]:
+    if args.action == "run":
         run()
-        return 0
-    if argv == ["read"]:
+    else:
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    return 0
 
 
 if __name__ == "__main__":

@@ -72,6 +72,8 @@ from openpyxl.styles import Alignment, Border, PatternFill, Side
 from openpyxl.utils import column_index_from_string, get_column_letter
 from openpyxl.utils.cell import coordinate_from_string
 
+from capture import cli
+
 RED, BLUE, GREEN = "FF0000", "0000FF", "00B050"
 GOLD, SKY = "FFE699", "9BC2E6"
 INK = {"red": RED, "blue": BLUE, "green": GREEN}
@@ -532,18 +534,16 @@ def write() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        placed = build(Path(argv[1]))
-        print(f"{len(placed)} cases in {argv[1]}")
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": (), "read": ()})
+    if args.action == "build":
+        placed = build(args.folder)
+        print(f"{len(placed)} cases in {args.folder}")
         return 0
-    if argv == ["run"]:
+    if args.action == "run":
         run()
-        return 0
-    if argv == ["read"]:
+    else:
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    return 0
 
 
 if __name__ == "__main__":

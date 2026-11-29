@@ -68,6 +68,8 @@ import openpyxl
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.properties import Outline as OutlineProperties
 
+from capture import cli
+
 # row -> (level, hidden, collapsed, height or None); column -> (level, hidden, collapsed, width)
 MAIN_ROWS = {
     4: (1, False, False, None),
@@ -809,21 +811,18 @@ def write() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        names = build(Path(argv[1]))
-        print(f"{len(names)} workbooks in {argv[1]}")
-        return 0
-    if argv == ["run", "light"]:
-        run(appearance="light")
-        return 0
-    if argv[:1] == ["run"] and all(name in GROUPS for name in argv[1:]):
-        run(tuple(argv[1:]) or None)
-        return 0
-    if argv == ["read"]:
+    run_groups = cli.groups(GROUPS, alone=("light",))
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": run_groups, "read": ()})
+    if args.action == "build":
+        names = build(args.folder)
+        print(f"{len(names)} workbooks in {args.folder}")
+    elif args.action == "read":
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    elif args.groups == ["light"]:
+        run(appearance="light")
+    else:
+        run(tuple(args.groups) or None)
+    return 0
 
 
 if __name__ == "__main__":

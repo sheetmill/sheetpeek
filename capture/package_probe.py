@@ -28,6 +28,7 @@ from pathlib import Path
 
 import openpyxl
 
+from capture import cli
 from capture.edition import excel_description
 from capture.xmlform import serialized, standard_form
 
@@ -327,5 +328,14 @@ def run() -> None:
     print(f"{len(rows)} rows written to {OUTPUT}")
 
 
+def main(argv: list[str]) -> int:
+    args = cli.parse(argv, __doc__, {"build": (), "run": ()})
+    if args.action == "build":
+        build()
+    else:
+        run()
+    return 0
+
+
 if __name__ == "__main__":
-    {"build": build, "run": run}[sys.argv[1]]()
+    raise SystemExit(main(sys.argv[1:]))

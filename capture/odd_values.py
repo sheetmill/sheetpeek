@@ -38,6 +38,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.styles import Alignment
 
+from capture import cli
 from capture.edition import excel_description
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -251,14 +252,13 @@ def run() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if argv[:1] == ["build"]:
-        for path in build(Path(argv[1]) if len(argv) > 1 else CONTAINER_DIR):
+    folder = (("folder", {"type": Path, "nargs": "?", "default": CONTAINER_DIR}),)
+    args = cli.parse(argv, __doc__, {"build": folder, "run": ()})
+    if args.action == "build":
+        for path in build(args.folder):
             print(path)
-    elif argv[:1] == ["run"]:
-        run()
     else:
-        print(__doc__)
-        return 2
+        run()
     return 0
 
 

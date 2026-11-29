@@ -58,7 +58,7 @@ from openpyxl.utils.cell import coordinate_from_string
 from openpyxl.worksheet import filters as xl_filters
 from openpyxl.worksheet.table import Table, TableColumn
 
-from capture import filters
+from capture import cli, filters
 
 
 @dataclass(frozen=True)
@@ -362,21 +362,19 @@ def write() -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) == 2 and argv[0] == "build":
-        placed = build(Path(argv[1]))
-        print(f"{len(placed)} cells in {argv[1]}")
+    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": cli.groups(GROUPS), "read": ()})
+    if args.action == "build":
+        placed = build(args.folder)
+        print(f"{len(placed)} cells in {args.folder}")
         return 0
-    if argv == ["run"]:
-        run()
-        return 0
-    if argv[:1] == ["run"] and all(group in GROUPS for group in argv[1:]):
-        run(tuple(argv[1:]))
-        return 0
-    if argv == ["read"]:
+    if args.action == "run":
+        if args.groups:
+            run(tuple(args.groups))
+        else:
+            run()
+    else:
         write()
-        return 0
-    print(__doc__.split("\n\n")[1], file=sys.stderr)
-    return 2
+    return 0
 
 
 if __name__ == "__main__":
