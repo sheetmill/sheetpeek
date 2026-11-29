@@ -108,10 +108,13 @@ RETIRED = (
     "captured from excel 16 for mac, never",
     "excel 2013",
     "excel_2013",
+    "`str` enum",
+    "str enum",
 )
 """Phrases for rules that have changed: an indent is three spaces of the Normal font, rows come from
 xlformat's row model, the theme is read through xlio, and Excel for Windows is a platform
-sheetpeek shows, not future work. The changelog keeps its history."""
+sheetpeek shows, not future work; an error value is a pair, not a ``str`` enum. The changelog keeps
+its history."""
 
 
 def test_no_retired_phrase():

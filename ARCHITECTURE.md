@@ -110,8 +110,8 @@ layout fields marked *layout*. The style fields (`number_format` to `indent`) li
 | field | type | source | notes |
 |---|---|---|---|
 | `row`, `column` | `int` | the cell's position | |
-| `value` | `None \| bool \| int \| float \| str \| ExcelError` | xlio's `Sheet.cells(ref, rich=True)`: the value as Excel reads it; a whole number below 2**53 is an `int` | the value Excel shows on opening: the cached value, or xlrecalc's where Excel recalculates (§5.7); dates stay serial numbers; `xlformat.ExcelError` (a `str` enum, compared with `==`) for `data_type == "e"`, or `str` when the file's text is not shaped like an error code |
-| `kind` | `"empty" \| "number" \| "text" \| "bool" \| "error"` | `cell.data_type` | a date is a `number` whose format is a date format; `d` cells (ISO 8601, rare) become serials |
+| `value` | `None \| bool \| int \| float \| str \| ExcelError` | xlio's `Sheet.cells(ref, rich=True)`: the value as Excel reads it; a whole number below 2**53 is an `int` | the value Excel shows on opening: the cached value, or xlrecalc's where Excel recalculates (§5.7); dates stay serial numbers; an error is `xlformat.ExcelError`, its text and `ERROR.TYPE` number, never equal to its text (§6.3), for a cell of xlio's type `e` or an `xlio.ErrorCode` (a rich-value error), or `str` when the file's text is not shaped like an error code |
+| `kind` | `"empty" \| "number" \| "text" \| "bool" \| "error"` | xlio's `Cell.type` and value | a date is a `number` whose format is a date format; `d` cells (ISO 8601, rare) become serials |
 | `number_format` | `str` | `cell.number_format` | |
 | `font` | `Font(name, size, bold, italic, underline, strike, color, ..., theme_color)` | the cell format's font (xlio); a missing name or size inherits the Normal style's | `color` is resolved `RRGGBB`, or `None` for automatic; `theme_color` the theme index it comes from (§3.3) |
 | `fill` | `str \| None` | `fgColor` of a `solid` pattern fill, resolved | one representative color for outputs that show one: a pattern's two colors blended by the foreground's share of the tile, a gradient's color at its midpoint (§4.12) |
@@ -2281,7 +2281,7 @@ above.
 
 ### 6.3 Error values
 
-The reader wraps an error value (`data_type == "e"`) as `xlformat.ExcelError`: the pair of
+The reader wraps an error value (xlio's cell type `e`, or an `xlio.ErrorCode`) as `xlformat.ExcelError`: the pair of
 the text Excel shows and the number `ERROR.TYPE` gives, as xlio reads it from the file's form (a
 plain code, or a rich value's `errorType` and `subType`) or as xlrecalc computes it. One text can
 stand for two errors (`#CALC!` 14 and 15, `#UNKNOWN!` 12 and 19) and one number for two texts

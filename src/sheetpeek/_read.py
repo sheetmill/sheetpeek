@@ -880,7 +880,7 @@ class Book:
         if isinstance(value, bool):
             return value, "bool"
         if isinstance(value, float):
-            # A whole number is an int, as the file's digits gave it before the move to xlio.
+            # A whole number below 2**53 is an int, as the file's digits give it.
             if value.is_integer() and -_EXACT < value < _EXACT:
                 return int(value), "number"
             return value, "number"
