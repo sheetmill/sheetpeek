@@ -1,0 +1,648 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: cf_rules.job.json
+# job_id: sheetpeek-20261129-090039-cf-rules
+# captured: 2026-11-29; method: read_format display (capture job)
+# job_header: {"environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "found": {"excel_window_px": "not shown", "screen_px": [2560, 1440], "system_dpi": 96}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [215.9, 279.4]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"cf_rules.xlsx": {"bytes": 8832, "sha256": "55721e0c50381cb5350955848ced4e50580f6be52c6671c5672779038493b698"}}, "job_id": "sheetpeek-20261129-090039-cf-rules", "manifest_sha256": "fb930fa4029c003f931242222712dc55e3524cf1b0bbd0178a5ae2e6f35ec3d1", "runner_version": "0.1.40"}
+# group, case: the case (CASES in capture/cf_rules.py); cell: a value cell; value: what it holds (a formula computed on opening); fill, font_color: the display format's (r,g,b); text: the text the cell shows; marked: 1 where the fill is the rule's red
+# suite: cf_rules
+group	case	cell	value	fill	font_color	text	marked
+cellIs	equal 3	B2	1	255,255,255	0,0,0	1	0
+cellIs	equal 3	C2	2	255,255,255	0,0,0	2	0
+cellIs	equal 3	D2	3	255,0,0	0,0,0	3	1
+cellIs	equal 3	E2	4	255,255,255	0,0,0	4	0
+cellIs	equal 3	F2	5	255,255,255	0,0,0	5	0
+cellIs	equal 3	G2	'3'	255,255,255	0,0,0	3	0
+cellIs	equal 3	H2	'abc'	255,255,255	0,0,0	abc	0
+cellIs	equal 3	I2	TRUE	255,255,255	0,0,0	TRUE	0
+cellIs	equal 3	J2	(blank)	255,255,255	0,0,0		0
+cellIs	equal 3	K2	=NA()	255,255,255	0,0,0	#N/A	0
+cellIs	notEqual 3	B3	1	255,0,0	0,0,0	1	1
+cellIs	notEqual 3	C3	2	255,0,0	0,0,0	2	1
+cellIs	notEqual 3	D3	3	255,255,255	0,0,0	3	0
+cellIs	notEqual 3	E3	4	255,0,0	0,0,0	4	1
+cellIs	notEqual 3	F3	5	255,0,0	0,0,0	5	1
+cellIs	notEqual 3	G3	'3'	255,0,0	0,0,0	3	1
+cellIs	notEqual 3	H3	'abc'	255,0,0	0,0,0	abc	1
+cellIs	notEqual 3	I3	TRUE	255,0,0	0,0,0	TRUE	1
+cellIs	notEqual 3	J3	(blank)	255,0,0	0,0,0		1
+cellIs	notEqual 3	K3	=NA()	255,255,255	0,0,0	#N/A	0
+cellIs	greaterThan 3	B4	1	255,255,255	0,0,0	1	0
+cellIs	greaterThan 3	C4	2	255,255,255	0,0,0	2	0
+cellIs	greaterThan 3	D4	3	255,255,255	0,0,0	3	0
+cellIs	greaterThan 3	E4	4	255,0,0	0,0,0	4	1
+cellIs	greaterThan 3	F4	5	255,0,0	0,0,0	5	1
+cellIs	greaterThan 3	G4	'3'	255,0,0	0,0,0	3	1
+cellIs	greaterThan 3	H4	'abc'	255,0,0	0,0,0	abc	1
+cellIs	greaterThan 3	I4	TRUE	255,0,0	0,0,0	TRUE	1
+cellIs	greaterThan 3	J4	(blank)	255,255,255	0,0,0		0
+cellIs	greaterThan 3	K4	=NA()	255,255,255	0,0,0	#N/A	0
+cellIs	greaterThanOrEqual 3	B5	1	255,255,255	0,0,0	1	0
+cellIs	greaterThanOrEqual 3	C5	2	255,255,255	0,0,0	2	0
+cellIs	greaterThanOrEqual 3	D5	3	255,0,0	0,0,0	3	1
+cellIs	greaterThanOrEqual 3	E5	4	255,0,0	0,0,0	4	1
+cellIs	greaterThanOrEqual 3	F5	5	255,0,0	0,0,0	5	1
+cellIs	greaterThanOrEqual 3	G5	'3'	255,0,0	0,0,0	3	1
+cellIs	greaterThanOrEqual 3	H5	'abc'	255,0,0	0,0,0	abc	1
+cellIs	greaterThanOrEqual 3	I5	TRUE	255,0,0	0,0,0	TRUE	1
+cellIs	greaterThanOrEqual 3	J5	(blank)	255,255,255	0,0,0		0
+cellIs	greaterThanOrEqual 3	K5	=NA()	255,255,255	0,0,0	#N/A	0
+cellIs	lessThan 3	B6	1	255,0,0	0,0,0	1	1
+cellIs	lessThan 3	C6	2	255,0,0	0,0,0	2	1
+cellIs	lessThan 3	D6	3	255,255,255	0,0,0	3	0
+cellIs	lessThan 3	E6	4	255,255,255	0,0,0	4	0
+cellIs	lessThan 3	F6	5	255,255,255	0,0,0	5	0
+cellIs	lessThan 3	G6	'3'	255,255,255	0,0,0	3	0
+cellIs	lessThan 3	H6	'abc'	255,255,255	0,0,0	abc	0
+cellIs	lessThan 3	I6	TRUE	255,255,255	0,0,0	TRUE	0
+cellIs	lessThan 3	J6	(blank)	255,0,0	0,0,0		1
+cellIs	lessThan 3	K6	=NA()	255,255,255	0,0,0	#N/A	0
+cellIs	lessThanOrEqual 3	B7	1	255,0,0	0,0,0	1	1
+cellIs	lessThanOrEqual 3	C7	2	255,0,0	0,0,0	2	1
+cellIs	lessThanOrEqual 3	D7	3	255,0,0	0,0,0	3	1
+cellIs	lessThanOrEqual 3	E7	4	255,255,255	0,0,0	4	0
+cellIs	lessThanOrEqual 3	F7	5	255,255,255	0,0,0	5	0
+cellIs	lessThanOrEqual 3	G7	'3'	255,255,255	0,0,0	3	0
+cellIs	lessThanOrEqual 3	H7	'abc'	255,255,255	0,0,0	abc	0
+cellIs	lessThanOrEqual 3	I7	TRUE	255,255,255	0,0,0	TRUE	0
+cellIs	lessThanOrEqual 3	J7	(blank)	255,0,0	0,0,0		1
+cellIs	lessThanOrEqual 3	K7	=NA()	255,255,255	0,0,0	#N/A	0
+cellIs	between 2 4	B8	1	255,255,255	0,0,0	1	0
+cellIs	between 2 4	C8	2	255,0,0	0,0,0	2	1
+cellIs	between 2 4	D8	3	255,0,0	0,0,0	3	1
+cellIs	between 2 4	E8	4	255,0,0	0,0,0	4	1
+cellIs	between 2 4	F8	5	255,255,255	0,0,0	5	0
+cellIs	between 2 4	G8	'3'	255,255,255	0,0,0	3	0
+cellIs	between 2 4	H8	'abc'	255,255,255	0,0,0	abc	0
+cellIs	between 2 4	I8	TRUE	255,255,255	0,0,0	TRUE	0
+cellIs	between 2 4	J8	(blank)	255,255,255	0,0,0		0
+cellIs	between 2 4	K8	=NA()	255,255,255	0,0,0	#N/A	0
+cellIs	notBetween 2 4	B9	1	255,0,0	0,0,0	1	1
+cellIs	notBetween 2 4	C9	2	255,255,255	0,0,0	2	0
+cellIs	notBetween 2 4	D9	3	255,255,255	0,0,0	3	0
+cellIs	notBetween 2 4	E9	4	255,255,255	0,0,0	4	0
+cellIs	notBetween 2 4	F9	5	255,0,0	0,0,0	5	1
+cellIs	notBetween 2 4	G9	'3'	255,0,0	0,0,0	3	1
+cellIs	notBetween 2 4	H9	'abc'	255,0,0	0,0,0	abc	1
+cellIs	notBetween 2 4	I9	TRUE	255,0,0	0,0,0	TRUE	1
+cellIs	notBetween 2 4	J9	(blank)	255,0,0	0,0,0		1
+cellIs	notBetween 2 4	K9	=NA()	255,255,255	0,0,0	#N/A	0
+cellIs	between 4 2 (bounds high first)	B10	1	255,255,255	0,0,0	1	0
+cellIs	between 4 2 (bounds high first)	C10	2	255,0,0	0,0,0	2	1
+cellIs	between 4 2 (bounds high first)	D10	3	255,0,0	0,0,0	3	1
+cellIs	between 4 2 (bounds high first)	E10	4	255,0,0	0,0,0	4	1
+cellIs	between 4 2 (bounds high first)	F10	5	255,255,255	0,0,0	5	0
+cellIs	between 4 2 (bounds high first)	G10	'3'	255,255,255	0,0,0	3	0
+cellIs	between 4 2 (bounds high first)	H10	'abc'	255,255,255	0,0,0	abc	0
+cellIs	between 4 2 (bounds high first)	I10	TRUE	255,255,255	0,0,0	TRUE	0
+cellIs	between 4 2 (bounds high first)	J10	(blank)	255,255,255	0,0,0		0
+cellIs	between 4 2 (bounds high first)	K10	=NA()	255,255,255	0,0,0	#N/A	0
+cellIs	equal "abc"	B11	'abc'	255,0,0	0,0,0	abc	1
+cellIs	equal "abc"	C11	'ABC'	255,0,0	0,0,0	ABC	1
+cellIs	equal "abc"	D11	'abd'	255,255,255	0,0,0	abd	0
+cellIs	equal "abc"	E11	'ab'	255,255,255	0,0,0	ab	0
+cellIs	equal "abc"	F11	1	255,255,255	0,0,0	1	0
+cellIs	equal "abc"	G11	TRUE	255,255,255	0,0,0	TRUE	0
+cellIs	equal "abc"	H11	(blank)	255,255,255	0,0,0		0
+cellIs	equal "abc"	I11	=NA()	255,255,255	0,0,0	#N/A	0
+cellIs	greaterThan "b"	B12	'a'	255,255,255	0,0,0	a	0
+cellIs	greaterThan "b"	C12	'c'	255,0,0	0,0,0	c	1
+cellIs	greaterThan "b"	D12	'B'	255,255,255	0,0,0	B	0
+cellIs	greaterThan "b"	E12	'C'	255,0,0	0,0,0	C	1
+cellIs	greaterThan "b"	F12	1	255,255,255	0,0,0	1	0
+cellIs	greaterThan "b"	G12	1000	255,255,255	0,0,0	1000	0
+cellIs	greaterThan "b"	H12	TRUE	255,0,0	0,0,0	TRUE	1
+cellIs	greaterThan "b"	I12	(blank)	255,255,255	0,0,0		0
+cellIs	lessThan TRUE	B13	TRUE	255,255,255	0,0,0	TRUE	0
+cellIs	lessThan TRUE	C13	FALSE	255,0,0	0,0,0	FALSE	1
+cellIs	lessThan TRUE	D13	'x'	255,0,0	0,0,0	x	1
+cellIs	lessThan TRUE	E13	1	255,0,0	0,0,0	1	1
+cellIs	lessThan TRUE	F13	(blank)	255,0,0	0,0,0		1
+cellIs	equal $A$r (absolute operand)	B14	1	255,255,255	0,0,0	1	0
+cellIs	equal $A$r (absolute operand)	C14	2	255,255,255	0,0,0	2	0
+cellIs	equal $A$r (absolute operand)	D14	3	255,0,0	0,0,0	3	1
+cellIs	equal $A$r (absolute operand)	E14	4	255,255,255	0,0,0	4	0
+cellIs	equal $A$r (absolute operand)	F14	5	255,255,255	0,0,0	5	0
+cellIs	equal $A$r (absolute operand)	G14	'3'	255,255,255	0,0,0	3	0
+cellIs	equal $A$r (absolute operand)	H14	'abc'	255,255,255	0,0,0	abc	0
+cellIs	equal $A$r (absolute operand)	I14	TRUE	255,255,255	0,0,0	TRUE	0
+cellIs	equal $A$r (absolute operand)	J14	(blank)	255,255,255	0,0,0		0
+cellIs	equal $A$r (absolute operand)	K14	=NA()	255,255,255	0,0,0	#N/A	0
+cellIs	greaterThan A{r} (relative operand)	B15	1	255,0,0	0,0,0	1	1
+cellIs	greaterThan A{r} (relative operand)	C15	2	255,0,0	0,0,0	2	1
+cellIs	greaterThan A{r} (relative operand)	D15	1	255,255,255	0,0,0	1	0
+cellIs	greaterThan A{r} (relative operand)	E15	3	255,0,0	0,0,0	3	1
+cellIs	greaterThan A{r} (relative operand)	F15	3	255,255,255	0,0,0	3	0
+cellIs	greaterThan A{r} (relative operand)	G15	0	255,255,255	0,0,0	0	0
+cellIs	greaterThan A{r} (relative operand)	H15	5	255,0,0	0,0,0	5	1
+expression	TRUE	B16	1	255,0,0	0,0,0	1	1
+expression	TRUE	C16	2	255,0,0	0,0,0	2	1
+expression	TRUE	D16	3	255,0,0	0,0,0	3	1
+expression	TRUE	E16	4	255,0,0	0,0,0	4	1
+expression	TRUE	F16	5	255,0,0	0,0,0	5	1
+expression	TRUE	G16	'3'	255,0,0	0,0,0	3	1
+expression	TRUE	H16	'abc'	255,0,0	0,0,0	abc	1
+expression	TRUE	I16	TRUE	255,0,0	0,0,0	TRUE	1
+expression	TRUE	J16	(blank)	255,0,0	0,0,0		1
+expression	TRUE	K16	=NA()	255,0,0	0,0,0	#N/A	1
+expression	FALSE	B17	1	255,255,255	0,0,0	1	0
+expression	FALSE	C17	2	255,255,255	0,0,0	2	0
+expression	FALSE	D17	3	255,255,255	0,0,0	3	0
+expression	FALSE	E17	4	255,255,255	0,0,0	4	0
+expression	FALSE	F17	5	255,255,255	0,0,0	5	0
+expression	FALSE	G17	'3'	255,255,255	0,0,0	3	0
+expression	FALSE	H17	'abc'	255,255,255	0,0,0	abc	0
+expression	FALSE	I17	TRUE	255,255,255	0,0,0	TRUE	0
+expression	FALSE	J17	(blank)	255,255,255	0,0,0		0
+expression	FALSE	K17	=NA()	255,255,255	0,0,0	#N/A	0
+expression	1	B18	1	255,0,0	0,0,0	1	1
+expression	1	C18	2	255,0,0	0,0,0	2	1
+expression	1	D18	3	255,0,0	0,0,0	3	1
+expression	1	E18	4	255,0,0	0,0,0	4	1
+expression	1	F18	5	255,0,0	0,0,0	5	1
+expression	1	G18	'3'	255,0,0	0,0,0	3	1
+expression	1	H18	'abc'	255,0,0	0,0,0	abc	1
+expression	1	I18	TRUE	255,0,0	0,0,0	TRUE	1
+expression	1	J18	(blank)	255,0,0	0,0,0		1
+expression	1	K18	=NA()	255,0,0	0,0,0	#N/A	1
+expression	0	B19	1	255,255,255	0,0,0	1	0
+expression	0	C19	2	255,255,255	0,0,0	2	0
+expression	0	D19	3	255,255,255	0,0,0	3	0
+expression	0	E19	4	255,255,255	0,0,0	4	0
+expression	0	F19	5	255,255,255	0,0,0	5	0
+expression	0	G19	'3'	255,255,255	0,0,0	3	0
+expression	0	H19	'abc'	255,255,255	0,0,0	abc	0
+expression	0	I19	TRUE	255,255,255	0,0,0	TRUE	0
+expression	0	J19	(blank)	255,255,255	0,0,0		0
+expression	0	K19	=NA()	255,255,255	0,0,0	#N/A	0
+expression	"TRUE"	B20	1	255,0,0	0,0,0	1	1
+expression	"TRUE"	C20	2	255,0,0	0,0,0	2	1
+expression	"TRUE"	D20	3	255,0,0	0,0,0	3	1
+expression	"TRUE"	E20	4	255,0,0	0,0,0	4	1
+expression	"TRUE"	F20	5	255,0,0	0,0,0	5	1
+expression	"TRUE"	G20	'3'	255,0,0	0,0,0	3	1
+expression	"TRUE"	H20	'abc'	255,0,0	0,0,0	abc	1
+expression	"TRUE"	I20	TRUE	255,0,0	0,0,0	TRUE	1
+expression	"TRUE"	J20	(blank)	255,0,0	0,0,0		1
+expression	"TRUE"	K20	=NA()	255,0,0	0,0,0	#N/A	1
+expression	"x"	B21	1	255,255,255	0,0,0	1	0
+expression	"x"	C21	2	255,255,255	0,0,0	2	0
+expression	"x"	D21	3	255,255,255	0,0,0	3	0
+expression	"x"	E21	4	255,255,255	0,0,0	4	0
+expression	"x"	F21	5	255,255,255	0,0,0	5	0
+expression	"x"	G21	'3'	255,255,255	0,0,0	3	0
+expression	"x"	H21	'abc'	255,255,255	0,0,0	abc	0
+expression	"x"	I21	TRUE	255,255,255	0,0,0	TRUE	0
+expression	"x"	J21	(blank)	255,255,255	0,0,0		0
+expression	"x"	K21	=NA()	255,255,255	0,0,0	#N/A	0
+expression	NA()	B22	1	255,255,255	0,0,0	1	0
+expression	NA()	C22	2	255,255,255	0,0,0	2	0
+expression	NA()	D22	3	255,255,255	0,0,0	3	0
+expression	NA()	E22	4	255,255,255	0,0,0	4	0
+expression	NA()	F22	5	255,255,255	0,0,0	5	0
+expression	NA()	G22	'3'	255,255,255	0,0,0	3	0
+expression	NA()	H22	'abc'	255,255,255	0,0,0	abc	0
+expression	NA()	I22	TRUE	255,255,255	0,0,0	TRUE	0
+expression	NA()	J22	(blank)	255,255,255	0,0,0		0
+expression	NA()	K22	=NA()	255,255,255	0,0,0	#N/A	0
+expression	{c}>2	B23	1	255,255,255	0,0,0	1	0
+expression	{c}>2	C23	2	255,255,255	0,0,0	2	0
+expression	{c}>2	D23	3	255,0,0	0,0,0	3	1
+expression	{c}>2	E23	4	255,0,0	0,0,0	4	1
+expression	{c}>2	F23	5	255,0,0	0,0,0	5	1
+expression	{c}>2	G23	'3'	255,0,0	0,0,0	3	1
+expression	{c}>2	H23	'abc'	255,0,0	0,0,0	abc	1
+expression	{c}>2	I23	TRUE	255,0,0	0,0,0	TRUE	1
+expression	{c}>2	J23	(blank)	255,255,255	0,0,0		0
+expression	{c}>2	K23	=NA()	255,255,255	0,0,0	#N/A	0
+expression	$B{r}>2 (column fixed)	B24	1	255,255,255	0,0,0	1	0
+expression	$B{r}>2 (column fixed)	C24	2	255,255,255	0,0,0	2	0
+expression	$B{r}>2 (column fixed)	D24	3	255,255,255	0,0,0	3	0
+expression	$B{r}>2 (column fixed)	E24	4	255,255,255	0,0,0	4	0
+expression	$B{r}>2 (column fixed)	F24	5	255,255,255	0,0,0	5	0
+expression	$B{r}>2 (column fixed)	G24	'3'	255,255,255	0,0,0	3	0
+expression	$B{r}>2 (column fixed)	H24	'abc'	255,255,255	0,0,0	abc	0
+expression	$B{r}>2 (column fixed)	I24	TRUE	255,255,255	0,0,0	TRUE	0
+expression	$B{r}>2 (column fixed)	J24	(blank)	255,255,255	0,0,0		0
+expression	$B{r}>2 (column fixed)	K24	=NA()	255,255,255	0,0,0	#N/A	0
+expression	the cell itself	B25	1	255,0,0	0,0,0	1	1
+expression	the cell itself	C25	2	255,0,0	0,0,0	2	1
+expression	the cell itself	D25	3	255,0,0	0,0,0	3	1
+expression	the cell itself	E25	4	255,0,0	0,0,0	4	1
+expression	the cell itself	F25	5	255,0,0	0,0,0	5	1
+expression	the cell itself	G25	'3'	255,255,255	0,0,0	3	0
+expression	the cell itself	H25	'abc'	255,255,255	0,0,0	abc	0
+expression	the cell itself	I25	TRUE	255,0,0	0,0,0	TRUE	1
+expression	the cell itself	J25	(blank)	255,255,255	0,0,0		0
+expression	the cell itself	K25	=NA()	255,255,255	0,0,0	#N/A	0
+expression	ISBLANK({c})	B26	1	255,255,255	0,0,0	1	0
+expression	ISBLANK({c})	C26	2	255,255,255	0,0,0	2	0
+expression	ISBLANK({c})	D26	3	255,255,255	0,0,0	3	0
+expression	ISBLANK({c})	E26	4	255,255,255	0,0,0	4	0
+expression	ISBLANK({c})	F26	5	255,255,255	0,0,0	5	0
+expression	ISBLANK({c})	G26	'3'	255,255,255	0,0,0	3	0
+expression	ISBLANK({c})	H26	'abc'	255,255,255	0,0,0	abc	0
+expression	ISBLANK({c})	I26	TRUE	255,255,255	0,0,0	TRUE	0
+expression	ISBLANK({c})	J26	(blank)	255,0,0	0,0,0		1
+expression	ISBLANK({c})	K26	=NA()	255,255,255	0,0,0	#N/A	0
+expression	{c}="" (blank and empty text)	B27	(blank)	255,0,0	0,0,0		1
+expression	{c}="" (blank and empty text)	C27	=""	255,0,0	0,0,0		1
+expression	{c}="" (blank and empty text)	D27	'  '	255,0,0	0,0,0		1
+expression	{c}="" (blank and empty text)	E27	'x'	255,255,255	0,0,0	x	0
+expression	{c}="" (blank and empty text)	F27	0	255,255,255	0,0,0	0	0
+expression	{c}="" (blank and empty text)	G27	=NA()	255,255,255	0,0,0	#N/A	0
+expression	{c}="" (blank and empty text)	H27	=1/0	255,255,255	0,0,0	#DIV/0!	0
+expression	COUNTIF($B{r}:$K{r},{c})>1	B28	1	255,255,255	0,0,0	1	0
+expression	COUNTIF($B{r}:$K{r},{c})>1	C28	2	255,255,255	0,0,0	2	0
+expression	COUNTIF($B{r}:$K{r},{c})>1	D28	3	255,0,0	0,0,0	3	1
+expression	COUNTIF($B{r}:$K{r},{c})>1	E28	4	255,255,255	0,0,0	4	0
+expression	COUNTIF($B{r}:$K{r},{c})>1	F28	5	255,255,255	0,0,0	5	0
+expression	COUNTIF($B{r}:$K{r},{c})>1	G28	'3'	255,0,0	0,0,0	3	1
+expression	COUNTIF($B{r}:$K{r},{c})>1	H28	'abc'	255,255,255	0,0,0	abc	0
+expression	COUNTIF($B{r}:$K{r},{c})>1	I28	TRUE	255,255,255	0,0,0	TRUE	0
+expression	COUNTIF($B{r}:$K{r},{c})>1	J28	(blank)	255,255,255	0,0,0		0
+expression	COUNTIF($B{r}:$K{r},{c})>1	K28	=NA()	255,255,255	0,0,0	#N/A	0
+expression	MOD(COLUMN(),2)=0	B29	1	255,0,0	0,0,0	1	1
+expression	MOD(COLUMN(),2)=0	C29	2	255,255,255	0,0,0	2	0
+expression	MOD(COLUMN(),2)=0	D29	3	255,0,0	0,0,0	3	1
+expression	MOD(COLUMN(),2)=0	E29	4	255,255,255	0,0,0	4	0
+expression	MOD(COLUMN(),2)=0	F29	5	255,0,0	0,0,0	5	1
+expression	MOD(COLUMN(),2)=0	G29	'3'	255,255,255	0,0,0	3	0
+expression	MOD(COLUMN(),2)=0	H29	'abc'	255,0,0	0,0,0	abc	1
+expression	MOD(COLUMN(),2)=0	I29	TRUE	255,255,255	0,0,0	TRUE	0
+expression	MOD(COLUMN(),2)=0	J29	(blank)	255,0,0	0,0,0		1
+expression	MOD(COLUMN(),2)=0	K29	=NA()	255,255,255	0,0,0	#N/A	0
+expression	INFO (not computed by xlrecalc)	B30	1	255,0,0	0,0,0	1	1
+expression	INFO (not computed by xlrecalc)	C30	2	255,0,0	0,0,0	2	1
+expression	INFO (not computed by xlrecalc)	D30	3	255,0,0	0,0,0	3	1
+expression	INFO (not computed by xlrecalc)	E30	4	255,0,0	0,0,0	4	1
+expression	INFO (not computed by xlrecalc)	F30	5	255,0,0	0,0,0	5	1
+expression	INFO (not computed by xlrecalc)	G30	'3'	255,0,0	0,0,0	3	1
+expression	INFO (not computed by xlrecalc)	H30	'abc'	255,0,0	0,0,0	abc	1
+expression	INFO (not computed by xlrecalc)	I30	TRUE	255,0,0	0,0,0	TRUE	1
+expression	INFO (not computed by xlrecalc)	J30	(blank)	255,0,0	0,0,0		1
+expression	INFO (not computed by xlrecalc)	K30	=NA()	255,0,0	0,0,0	#N/A	1
+base	areas D:E then B:C, B{r}=1	B31	1	255,0,0	0,0,0	1	1
+base	areas D:E then B:C, B{r}=1	C31	0	255,255,255	0,0,0	0	0
+base	areas D:E then B:C, B{r}=1	D31	0	255,255,255	0,0,0	0	0
+base	areas D:E then B:C, B{r}=1	E31	1	255,0,0	0,0,0	1	1
+base	areas D:E then B:C, B{r}=1	F31	1	255,255,255	0,0,0	1	0
+base	areas B:C then D:E, B{r}=1	B32	1	255,0,0	0,0,0	1	1
+base	areas B:C then D:E, B{r}=1	C32	0	255,255,255	0,0,0	0	0
+base	areas B:C then D:E, B{r}=1	D32	0	255,255,255	0,0,0	0	0
+base	areas B:C then D:E, B{r}=1	E32	1	255,0,0	0,0,0	1	1
+base	areas B:C then D:E, B{r}=1	F32	1	255,255,255	0,0,0	1	0
+base	areas F then B:C, B{r}=1	B33	1	255,0,0	0,0,0	1	1
+base	areas F then B:C, B{r}=1	C33	1	255,0,0	0,0,0	1	1
+base	areas F then B:C, B{r}=1	D33	0	255,255,255	0,0,0	0	0
+base	areas F then B:C, B{r}=1	E33	0	255,255,255	0,0,0	0	0
+base	areas F then B:C, B{r}=1	F33	1	255,0,0	0,0,0	1	1
+text	containsText 'ab'	B34	'abc'	255,0,0	0,0,0	abc	1
+text	containsText 'ab'	C34	'xABx'	255,0,0	0,0,0	xABx	1
+text	containsText 'ab'	D34	'ab'	255,0,0	0,0,0	ab	1
+text	containsText 'ab'	E34	'AB'	255,0,0	0,0,0	AB	1
+text	containsText 'ab'	F34	'ba'	255,255,255	0,0,0	ba	0
+text	containsText 'ab'	G34	1	255,255,255	0,0,0	1	0
+text	containsText 'ab'	H34	12	255,255,255	0,0,0	12	0
+text	containsText 'ab'	I34	TRUE	255,255,255	0,0,0	TRUE	0
+text	containsText 'ab'	J34	(blank)	255,255,255	0,0,0		0
+text	containsText 'ab'	K34	=NA()	255,255,255	0,0,0	#N/A	0
+text	notContainsText 'ab'	B35	'abc'	255,255,255	0,0,0	abc	0
+text	notContainsText 'ab'	C35	'xABx'	255,255,255	0,0,0	xABx	0
+text	notContainsText 'ab'	D35	'ab'	255,255,255	0,0,0	ab	0
+text	notContainsText 'ab'	E35	'AB'	255,255,255	0,0,0	AB	0
+text	notContainsText 'ab'	F35	'ba'	255,0,0	0,0,0	ba	1
+text	notContainsText 'ab'	G35	1	255,0,0	0,0,0	1	1
+text	notContainsText 'ab'	H35	12	255,0,0	0,0,0	12	1
+text	notContainsText 'ab'	I35	TRUE	255,0,0	0,0,0	TRUE	1
+text	notContainsText 'ab'	J35	(blank)	255,0,0	0,0,0		1
+text	notContainsText 'ab'	K35	=NA()	255,0,0	0,0,0	#N/A	1
+text	beginsWith 'ab'	B36	'abc'	255,0,0	0,0,0	abc	1
+text	beginsWith 'ab'	C36	'xABx'	255,255,255	0,0,0	xABx	0
+text	beginsWith 'ab'	D36	'ab'	255,0,0	0,0,0	ab	1
+text	beginsWith 'ab'	E36	'AB'	255,0,0	0,0,0	AB	1
+text	beginsWith 'ab'	F36	'ba'	255,255,255	0,0,0	ba	0
+text	beginsWith 'ab'	G36	1	255,255,255	0,0,0	1	0
+text	beginsWith 'ab'	H36	12	255,255,255	0,0,0	12	0
+text	beginsWith 'ab'	I36	TRUE	255,255,255	0,0,0	TRUE	0
+text	beginsWith 'ab'	J36	(blank)	255,255,255	0,0,0		0
+text	beginsWith 'ab'	K36	=NA()	255,255,255	0,0,0	#N/A	0
+text	endsWith 'ab'	B37	'abc'	255,255,255	0,0,0	abc	0
+text	endsWith 'ab'	C37	'xABx'	255,255,255	0,0,0	xABx	0
+text	endsWith 'ab'	D37	'ab'	255,0,0	0,0,0	ab	1
+text	endsWith 'ab'	E37	'AB'	255,0,0	0,0,0	AB	1
+text	endsWith 'ab'	F37	'ba'	255,255,255	0,0,0	ba	0
+text	endsWith 'ab'	G37	1	255,255,255	0,0,0	1	0
+text	endsWith 'ab'	H37	12	255,255,255	0,0,0	12	0
+text	endsWith 'ab'	I37	TRUE	255,255,255	0,0,0	TRUE	0
+text	endsWith 'ab'	J37	(blank)	255,255,255	0,0,0		0
+text	endsWith 'ab'	K37	=NA()	255,255,255	0,0,0	#N/A	0
+text	containsText 'a?c'	B38	'abc'	255,0,0	0,0,0	abc	1
+text	containsText 'a?c'	C38	'axc'	255,0,0	0,0,0	axc	1
+text	containsText 'a?c'	D38	'a?c'	255,0,0	0,0,0	a?c	1
+text	containsText 'a?c'	E38	'ac'	255,255,255	0,0,0	ac	0
+text	containsText 'a?c'	F38	'a*c'	255,0,0	0,0,0	a*c	1
+text	containsText 'a?c'	G38	'aXYc'	255,255,255	0,0,0	aXYc	0
+text	containsText 'a?c'	H38	1	255,255,255	0,0,0	1	0
+text	containsText 'a*c'	B39	'abc'	255,0,0	0,0,0	abc	1
+text	containsText 'a*c'	C39	'axc'	255,0,0	0,0,0	axc	1
+text	containsText 'a*c'	D39	'a?c'	255,0,0	0,0,0	a?c	1
+text	containsText 'a*c'	E39	'ac'	255,0,0	0,0,0	ac	1
+text	containsText 'a*c'	F39	'a*c'	255,0,0	0,0,0	a*c	1
+text	containsText 'a*c'	G39	'aXYc'	255,0,0	0,0,0	aXYc	1
+text	containsText 'a*c'	H39	1	255,255,255	0,0,0	1	0
+text	containsText 'zz', formula TRUE	B40	'abc'	255,0,0	0,0,0	abc	1
+text	containsText 'zz', formula TRUE	C40	'xABx'	255,0,0	0,0,0	xABx	1
+text	containsText 'zz', formula TRUE	D40	'ab'	255,0,0	0,0,0	ab	1
+text	containsText 'zz', formula TRUE	E40	'AB'	255,0,0	0,0,0	AB	1
+text	containsText 'zz', formula TRUE	F40	'ba'	255,0,0	0,0,0	ba	1
+text	containsText 'zz', formula TRUE	G40	1	255,0,0	0,0,0	1	1
+text	containsText 'zz', formula TRUE	H40	12	255,0,0	0,0,0	12	1
+text	containsText 'zz', formula TRUE	I40	TRUE	255,0,0	0,0,0	TRUE	1
+text	containsText 'zz', formula TRUE	J40	(blank)	255,0,0	0,0,0		1
+text	containsText 'zz', formula TRUE	K40	=NA()	255,0,0	0,0,0	#N/A	1
+blanks	containsBlanks	B41	(blank)	255,0,0	0,0,0		1
+blanks	containsBlanks	C41	=""	255,0,0	0,0,0		1
+blanks	containsBlanks	D41	'  '	255,0,0	0,0,0		1
+blanks	containsBlanks	E41	'x'	255,255,255	0,0,0	x	0
+blanks	containsBlanks	F41	0	255,255,255	0,0,0	0	0
+blanks	containsBlanks	G41	=NA()	255,255,255	0,0,0	#N/A	0
+blanks	containsBlanks	H41	=1/0	255,255,255	0,0,0	#DIV/0!	0
+blanks	notContainsBlanks	B42	(blank)	255,255,255	0,0,0		0
+blanks	notContainsBlanks	C42	=""	255,255,255	0,0,0		0
+blanks	notContainsBlanks	D42	'  '	255,255,255	0,0,0		0
+blanks	notContainsBlanks	E42	'x'	255,0,0	0,0,0	x	1
+blanks	notContainsBlanks	F42	0	255,0,0	0,0,0	0	1
+blanks	notContainsBlanks	G42	=NA()	255,0,0	0,0,0	#N/A	1
+blanks	notContainsBlanks	H42	=1/0	255,0,0	0,0,0	#DIV/0!	1
+blanks	containsErrors	B43	(blank)	255,255,255	0,0,0		0
+blanks	containsErrors	C43	=""	255,255,255	0,0,0		0
+blanks	containsErrors	D43	'  '	255,255,255	0,0,0		0
+blanks	containsErrors	E43	'x'	255,255,255	0,0,0	x	0
+blanks	containsErrors	F43	0	255,255,255	0,0,0	0	0
+blanks	containsErrors	G43	=NA()	255,0,0	0,0,0	#N/A	1
+blanks	containsErrors	H43	=1/0	255,0,0	0,0,0	#DIV/0!	1
+blanks	notContainsErrors	B44	(blank)	255,0,0	0,0,0		1
+blanks	notContainsErrors	C44	=""	255,0,0	0,0,0		1
+blanks	notContainsErrors	D44	'  '	255,0,0	0,0,0		1
+blanks	notContainsErrors	E44	'x'	255,0,0	0,0,0	x	1
+blanks	notContainsErrors	F44	0	255,0,0	0,0,0	0	1
+blanks	notContainsErrors	G44	=NA()	255,255,255	0,0,0	#N/A	0
+blanks	notContainsErrors	H44	=1/0	255,255,255	0,0,0	#DIV/0!	0
+period	today	B45	=TODAY()-40	255,255,255	0,0,0	46315	0
+period	today	C45	=TODAY()-8	255,255,255	0,0,0	46347	0
+period	today	D45	=TODAY()-7	255,255,255	0,0,0	46348	0
+period	today	E45	=TODAY()-6	255,255,255	0,0,0	46349	0
+period	today	F45	=TODAY()-1	255,255,255	0,0,0	46354	0
+period	today	G45	=TODAY()+0	255,0,0	0,0,0	46355	1
+period	today	H45	=TODAY()+0.5	255,0,0	0,0,0	46355.5	1
+period	today	I45	=TODAY()+1	255,255,255	0,0,0	46356	0
+period	today	J45	=TODAY()+6	255,255,255	0,0,0	46361	0
+period	today	K45	=TODAY()+7	255,255,255	0,0,0	46362	0
+period	today	L45	=TODAY()+8	255,255,255	0,0,0	46363	0
+period	today	M45	=TODAY()+40	255,255,255	0,0,0	46395	0
+period	today	N45	(blank)	255,255,255	0,0,0		0
+period	yesterday	B46	=TODAY()-40	255,255,255	0,0,0	46315	0
+period	yesterday	C46	=TODAY()-8	255,255,255	0,0,0	46347	0
+period	yesterday	D46	=TODAY()-7	255,255,255	0,0,0	46348	0
+period	yesterday	E46	=TODAY()-6	255,255,255	0,0,0	46349	0
+period	yesterday	F46	=TODAY()-1	255,0,0	0,0,0	46354	1
+period	yesterday	G46	=TODAY()+0	255,255,255	0,0,0	46355	0
+period	yesterday	H46	=TODAY()+0.5	255,255,255	0,0,0	46355.5	0
+period	yesterday	I46	=TODAY()+1	255,255,255	0,0,0	46356	0
+period	yesterday	J46	=TODAY()+6	255,255,255	0,0,0	46361	0
+period	yesterday	K46	=TODAY()+7	255,255,255	0,0,0	46362	0
+period	yesterday	L46	=TODAY()+8	255,255,255	0,0,0	46363	0
+period	yesterday	M46	=TODAY()+40	255,255,255	0,0,0	46395	0
+period	yesterday	N46	(blank)	255,255,255	0,0,0		0
+period	tomorrow	B47	=TODAY()-40	255,255,255	0,0,0	46315	0
+period	tomorrow	C47	=TODAY()-8	255,255,255	0,0,0	46347	0
+period	tomorrow	D47	=TODAY()-7	255,255,255	0,0,0	46348	0
+period	tomorrow	E47	=TODAY()-6	255,255,255	0,0,0	46349	0
+period	tomorrow	F47	=TODAY()-1	255,255,255	0,0,0	46354	0
+period	tomorrow	G47	=TODAY()+0	255,255,255	0,0,0	46355	0
+period	tomorrow	H47	=TODAY()+0.5	255,255,255	0,0,0	46355.5	0
+period	tomorrow	I47	=TODAY()+1	255,0,0	0,0,0	46356	1
+period	tomorrow	J47	=TODAY()+6	255,255,255	0,0,0	46361	0
+period	tomorrow	K47	=TODAY()+7	255,255,255	0,0,0	46362	0
+period	tomorrow	L47	=TODAY()+8	255,255,255	0,0,0	46363	0
+period	tomorrow	M47	=TODAY()+40	255,255,255	0,0,0	46395	0
+period	tomorrow	N47	(blank)	255,255,255	0,0,0		0
+period	last7Days	B48	=TODAY()-40	255,255,255	0,0,0	46315	0
+period	last7Days	C48	=TODAY()-8	255,255,255	0,0,0	46347	0
+period	last7Days	D48	=TODAY()-7	255,255,255	0,0,0	46348	0
+period	last7Days	E48	=TODAY()-6	255,0,0	0,0,0	46349	1
+period	last7Days	F48	=TODAY()-1	255,0,0	0,0,0	46354	1
+period	last7Days	G48	=TODAY()+0	255,0,0	0,0,0	46355	1
+period	last7Days	H48	=TODAY()+0.5	255,0,0	0,0,0	46355.5	1
+period	last7Days	I48	=TODAY()+1	255,255,255	0,0,0	46356	0
+period	last7Days	J48	=TODAY()+6	255,255,255	0,0,0	46361	0
+period	last7Days	K48	=TODAY()+7	255,255,255	0,0,0	46362	0
+period	last7Days	L48	=TODAY()+8	255,255,255	0,0,0	46363	0
+period	last7Days	M48	=TODAY()+40	255,255,255	0,0,0	46395	0
+period	last7Days	N48	(blank)	255,255,255	0,0,0		0
+period	thisWeek	B49	=TODAY()-40	255,255,255	0,0,0	46315	0
+period	thisWeek	C49	=TODAY()-8	255,255,255	0,0,0	46347	0
+period	thisWeek	D49	=TODAY()-7	255,255,255	0,0,0	46348	0
+period	thisWeek	E49	=TODAY()-6	255,255,255	0,0,0	46349	0
+period	thisWeek	F49	=TODAY()-1	255,255,255	0,0,0	46354	0
+period	thisWeek	G49	=TODAY()+0	255,0,0	0,0,0	46355	1
+period	thisWeek	H49	=TODAY()+0.5	255,0,0	0,0,0	46355.5	1
+period	thisWeek	I49	=TODAY()+1	255,0,0	0,0,0	46356	1
+period	thisWeek	J49	=TODAY()+6	255,0,0	0,0,0	46361	1
+period	thisWeek	K49	=TODAY()+7	255,255,255	0,0,0	46362	0
+period	thisWeek	L49	=TODAY()+8	255,255,255	0,0,0	46363	0
+period	thisWeek	M49	=TODAY()+40	255,255,255	0,0,0	46395	0
+period	thisWeek	N49	(blank)	255,255,255	0,0,0		0
+period	lastWeek	B50	=TODAY()-40	255,255,255	0,0,0	46315	0
+period	lastWeek	C50	=TODAY()-8	255,255,255	0,0,0	46347	0
+period	lastWeek	D50	=TODAY()-7	255,0,0	0,0,0	46348	1
+period	lastWeek	E50	=TODAY()-6	255,0,0	0,0,0	46349	1
+period	lastWeek	F50	=TODAY()-1	255,0,0	0,0,0	46354	1
+period	lastWeek	G50	=TODAY()+0	255,255,255	0,0,0	46355	0
+period	lastWeek	H50	=TODAY()+0.5	255,255,255	0,0,0	46355.5	0
+period	lastWeek	I50	=TODAY()+1	255,255,255	0,0,0	46356	0
+period	lastWeek	J50	=TODAY()+6	255,255,255	0,0,0	46361	0
+period	lastWeek	K50	=TODAY()+7	255,255,255	0,0,0	46362	0
+period	lastWeek	L50	=TODAY()+8	255,255,255	0,0,0	46363	0
+period	lastWeek	M50	=TODAY()+40	255,255,255	0,0,0	46395	0
+period	lastWeek	N50	(blank)	255,255,255	0,0,0		0
+period	nextWeek	B51	=TODAY()-40	255,255,255	0,0,0	46315	0
+period	nextWeek	C51	=TODAY()-8	255,255,255	0,0,0	46347	0
+period	nextWeek	D51	=TODAY()-7	255,255,255	0,0,0	46348	0
+period	nextWeek	E51	=TODAY()-6	255,255,255	0,0,0	46349	0
+period	nextWeek	F51	=TODAY()-1	255,255,255	0,0,0	46354	0
+period	nextWeek	G51	=TODAY()+0	255,255,255	0,0,0	46355	0
+period	nextWeek	H51	=TODAY()+0.5	255,255,255	0,0,0	46355.5	0
+period	nextWeek	I51	=TODAY()+1	255,255,255	0,0,0	46356	0
+period	nextWeek	J51	=TODAY()+6	255,255,255	0,0,0	46361	0
+period	nextWeek	K51	=TODAY()+7	255,0,0	0,0,0	46362	1
+period	nextWeek	L51	=TODAY()+8	255,0,0	0,0,0	46363	1
+period	nextWeek	M51	=TODAY()+40	255,255,255	0,0,0	46395	0
+period	nextWeek	N51	(blank)	255,255,255	0,0,0		0
+period	thisMonth	B52	=TODAY()-40	255,255,255	0,0,0	46315	0
+period	thisMonth	C52	=TODAY()-8	255,0,0	0,0,0	46347	1
+period	thisMonth	D52	=TODAY()-7	255,0,0	0,0,0	46348	1
+period	thisMonth	E52	=TODAY()-6	255,0,0	0,0,0	46349	1
+period	thisMonth	F52	=TODAY()-1	255,0,0	0,0,0	46354	1
+period	thisMonth	G52	=TODAY()+0	255,0,0	0,0,0	46355	1
+period	thisMonth	H52	=TODAY()+0.5	255,0,0	0,0,0	46355.5	1
+period	thisMonth	I52	=TODAY()+1	255,0,0	0,0,0	46356	1
+period	thisMonth	J52	=TODAY()+6	255,255,255	0,0,0	46361	0
+period	thisMonth	K52	=TODAY()+7	255,255,255	0,0,0	46362	0
+period	thisMonth	L52	=TODAY()+8	255,255,255	0,0,0	46363	0
+period	thisMonth	M52	=TODAY()+40	255,255,255	0,0,0	46395	0
+period	thisMonth	N52	(blank)	255,255,255	0,0,0		0
+period	lastMonth	B53	=TODAY()-40	255,0,0	0,0,0	46315	1
+period	lastMonth	C53	=TODAY()-8	255,255,255	0,0,0	46347	0
+period	lastMonth	D53	=TODAY()-7	255,255,255	0,0,0	46348	0
+period	lastMonth	E53	=TODAY()-6	255,255,255	0,0,0	46349	0
+period	lastMonth	F53	=TODAY()-1	255,255,255	0,0,0	46354	0
+period	lastMonth	G53	=TODAY()+0	255,255,255	0,0,0	46355	0
+period	lastMonth	H53	=TODAY()+0.5	255,255,255	0,0,0	46355.5	0
+period	lastMonth	I53	=TODAY()+1	255,255,255	0,0,0	46356	0
+period	lastMonth	J53	=TODAY()+6	255,255,255	0,0,0	46361	0
+period	lastMonth	K53	=TODAY()+7	255,255,255	0,0,0	46362	0
+period	lastMonth	L53	=TODAY()+8	255,255,255	0,0,0	46363	0
+period	lastMonth	M53	=TODAY()+40	255,255,255	0,0,0	46395	0
+period	lastMonth	N53	(blank)	255,255,255	0,0,0		0
+period	nextMonth	B54	=TODAY()-40	255,255,255	0,0,0	46315	0
+period	nextMonth	C54	=TODAY()-8	255,255,255	0,0,0	46347	0
+period	nextMonth	D54	=TODAY()-7	255,255,255	0,0,0	46348	0
+period	nextMonth	E54	=TODAY()-6	255,255,255	0,0,0	46349	0
+period	nextMonth	F54	=TODAY()-1	255,255,255	0,0,0	46354	0
+period	nextMonth	G54	=TODAY()+0	255,255,255	0,0,0	46355	0
+period	nextMonth	H54	=TODAY()+0.5	255,255,255	0,0,0	46355.5	0
+period	nextMonth	I54	=TODAY()+1	255,255,255	0,0,0	46356	0
+period	nextMonth	J54	=TODAY()+6	255,0,0	0,0,0	46361	1
+period	nextMonth	K54	=TODAY()+7	255,0,0	0,0,0	46362	1
+period	nextMonth	L54	=TODAY()+8	255,0,0	0,0,0	46363	1
+period	nextMonth	M54	=TODAY()+40	255,255,255	0,0,0	46395	0
+period	nextMonth	N54	(blank)	255,255,255	0,0,0		0
+period	today, formula FALSE	B55	=TODAY()-40	255,255,255	0,0,0	46315	0
+period	today, formula FALSE	C55	=TODAY()-8	255,255,255	0,0,0	46347	0
+period	today, formula FALSE	D55	=TODAY()-7	255,255,255	0,0,0	46348	0
+period	today, formula FALSE	E55	=TODAY()-6	255,255,255	0,0,0	46349	0
+period	today, formula FALSE	F55	=TODAY()-1	255,255,255	0,0,0	46354	0
+period	today, formula FALSE	G55	=TODAY()+0	255,0,0	0,0,0	46355	1
+period	today, formula FALSE	H55	=TODAY()+0.5	255,0,0	0,0,0	46355.5	1
+period	today, formula FALSE	I55	=TODAY()+1	255,255,255	0,0,0	46356	0
+period	today, formula FALSE	J55	=TODAY()+6	255,255,255	0,0,0	46361	0
+period	today, formula FALSE	K55	=TODAY()+7	255,255,255	0,0,0	46362	0
+period	today, formula FALSE	L55	=TODAY()+8	255,255,255	0,0,0	46363	0
+period	today, formula FALSE	M55	=TODAY()+40	255,255,255	0,0,0	46395	0
+period	today, formula FALSE	N55	(blank)	255,255,255	0,0,0		0
+rank	top 3	B56	5	255,255,255	0,0,0	5	0
+rank	top 3	C56	3	255,255,255	0,0,0	3	0
+rank	top 3	D56	9	255,0,0	0,0,0	9	1
+rank	top 3	E56	1	255,255,255	0,0,0	1	0
+rank	top 3	F56	9	255,0,0	0,0,0	9	1
+rank	top 3	G56	7	255,0,0	0,0,0	7	1
+rank	top 3	H56	'x'	255,255,255	0,0,0	x	0
+rank	top 3	I56	TRUE	255,255,255	0,0,0	TRUE	0
+rank	top 3	J56	(blank)	255,255,255	0,0,0		0
+rank	top 3	K56	=NA()	255,255,255	0,0,0	#N/A	0
+rank	top 3	L56	2	255,255,255	0,0,0	2	0
+rank	bottom 2	B57	5	255,255,255	0,0,0	5	0
+rank	bottom 2	C57	3	255,255,255	0,0,0	3	0
+rank	bottom 2	D57	9	255,255,255	0,0,0	9	0
+rank	bottom 2	E57	1	255,0,0	0,0,0	1	1
+rank	bottom 2	F57	9	255,255,255	0,0,0	9	0
+rank	bottom 2	G57	7	255,255,255	0,0,0	7	0
+rank	bottom 2	H57	'x'	255,255,255	0,0,0	x	0
+rank	bottom 2	I57	TRUE	255,255,255	0,0,0	TRUE	0
+rank	bottom 2	J57	(blank)	255,255,255	0,0,0		0
+rank	bottom 2	K57	=NA()	255,255,255	0,0,0	#N/A	0
+rank	bottom 2	L57	2	255,0,0	0,0,0	2	1
+rank	top 20 percent	B58	5	255,255,255	0,0,0	5	0
+rank	top 20 percent	C58	3	255,255,255	0,0,0	3	0
+rank	top 20 percent	D58	9	255,0,0	0,0,0	9	1
+rank	top 20 percent	E58	1	255,255,255	0,0,0	1	0
+rank	top 20 percent	F58	9	255,0,0	0,0,0	9	1
+rank	top 20 percent	G58	7	255,255,255	0,0,0	7	0
+rank	top 20 percent	H58	'x'	255,255,255	0,0,0	x	0
+rank	top 20 percent	I58	TRUE	255,255,255	0,0,0	TRUE	0
+rank	top 20 percent	J58	(blank)	255,255,255	0,0,0		0
+rank	top 20 percent	K58	=NA()	255,255,255	0,0,0	#N/A	0
+rank	top 20 percent	L58	2	255,255,255	0,0,0	2	0
+rank	bottom 10 percent	B59	5	255,255,255	0,0,0	5	0
+rank	bottom 10 percent	C59	3	255,255,255	0,0,0	3	0
+rank	bottom 10 percent	D59	9	255,255,255	0,0,0	9	0
+rank	bottom 10 percent	E59	1	255,0,0	0,0,0	1	1
+rank	bottom 10 percent	F59	9	255,255,255	0,0,0	9	0
+rank	bottom 10 percent	G59	7	255,255,255	0,0,0	7	0
+rank	bottom 10 percent	H59	'x'	255,255,255	0,0,0	x	0
+rank	bottom 10 percent	I59	TRUE	255,255,255	0,0,0	TRUE	0
+rank	bottom 10 percent	J59	(blank)	255,255,255	0,0,0		0
+rank	bottom 10 percent	K59	=NA()	255,255,255	0,0,0	#N/A	0
+rank	bottom 10 percent	L59	2	255,255,255	0,0,0	2	0
+rank	top 2 over two areas	B60	9	255,0,0	0,0,0	9	1
+rank	top 2 over two areas	C60	1	255,255,255	0,0,0	1	0
+rank	top 2 over two areas	D60	2	255,255,255	0,0,0	2	0
+rank	top 2 over two areas	E60	0	255,255,255	0,0,0	0	0
+rank	top 2 over two areas	F60	8	255,0,0	0,0,0	8	1
+rank	top 2 over two areas	G60	3	255,255,255	0,0,0	3	0
+rank	top 2 over two areas	H60	7	255,255,255	0,0,0	7	0
+rank	above average	B61	1	255,255,255	0,0,0	1	0
+rank	above average	C61	2	255,255,255	0,0,0	2	0
+rank	above average	D61	3	255,255,255	0,0,0	3	0
+rank	above average	E61	4	255,255,255	0,0,0	4	0
+rank	above average	F61	10	255,0,0	0,0,0	10	1
+rank	above average	G61	'x'	255,255,255	0,0,0	x	0
+rank	above average	H61	(blank)	255,255,255	0,0,0		0
+rank	above average	I61	4.0	255,255,255	0,0,0	4	0
+rank	below average	B62	1	255,0,0	0,0,0	1	1
+rank	below average	C62	2	255,0,0	0,0,0	2	1
+rank	below average	D62	3	255,0,0	0,0,0	3	1
+rank	below average	E62	4	255,255,255	0,0,0	4	0
+rank	below average	F62	10	255,255,255	0,0,0	10	0
+rank	below average	G62	'x'	255,255,255	0,0,0	x	0
+rank	below average	H62	(blank)	255,255,255	0,0,0		0
+rank	below average	I62	4.0	255,255,255	0,0,0	4	0
+rank	above or equal	B63	1	255,255,255	0,0,0	1	0
+rank	above or equal	C63	2	255,255,255	0,0,0	2	0
+rank	above or equal	D63	3	255,0,0	0,0,0	3	1
+rank	above or equal	E63	4	255,0,0	0,0,0	4	1
+rank	above or equal	F63	5	255,0,0	0,0,0	5	1
+rank	1 sd above	B64	1	255,255,255	0,0,0	1	0
+rank	1 sd above	C64	2	255,255,255	0,0,0	2	0
+rank	1 sd above	D64	3	255,255,255	0,0,0	3	0
+rank	1 sd above	E64	4	255,255,255	0,0,0	4	0
+rank	1 sd above	F64	10	255,0,0	0,0,0	10	1
+rank	1 sd above	G64	'x'	255,255,255	0,0,0	x	0
+rank	1 sd above	H64	(blank)	255,255,255	0,0,0		0
+rank	1 sd above	I64	4.0	255,255,255	0,0,0	4	0
+rank	1 sd below	B65	1	255,0,0	0,0,0	1	1
+rank	1 sd below	C65	2	255,255,255	0,0,0	2	0
+rank	1 sd below	D65	3	255,255,255	0,0,0	3	0
+rank	1 sd below	E65	4	255,255,255	0,0,0	4	0
+rank	1 sd below	F65	10	255,255,255	0,0,0	10	0
+rank	1 sd below	G65	'x'	255,255,255	0,0,0	x	0
+rank	1 sd below	H65	(blank)	255,255,255	0,0,0		0
+rank	1 sd below	I65	4.0	255,255,255	0,0,0	4	0
+unique	duplicateValues	B66	'a'	255,0,0	0,0,0	a	1
+unique	duplicateValues	C66	'A'	255,0,0	0,0,0	A	1
+unique	duplicateValues	D66	1	255,0,0	0,0,0	1	1
+unique	duplicateValues	E66	'1'	255,0,0	0,0,0	1	1
+unique	duplicateValues	F66	TRUE	255,255,255	0,0,0	TRUE	0
+unique	duplicateValues	G66	'TRUE'	255,255,255	0,0,0	TRUE	0
+unique	duplicateValues	H66	=NA()	255,0,0	0,0,0	#N/A	1
+unique	duplicateValues	I66	=NA()	255,0,0	0,0,0	#N/A	1
+unique	duplicateValues	J66	(blank)	255,255,255	0,0,0		0
+unique	duplicateValues	K66	(blank)	255,255,255	0,0,0		0
+unique	duplicateValues	L66	2.000000000000001	255,0,0	0,0,0	2	1
+unique	duplicateValues	M66	2	255,0,0	0,0,0	2	1
+unique	duplicateValues	N66	2.0000000000001	255,255,255	0,0,0	2	0
+unique	uniqueValues	B67	'a'	255,255,255	0,0,0	a	0
+unique	uniqueValues	C67	'A'	255,255,255	0,0,0	A	0
+unique	uniqueValues	D67	1	255,255,255	0,0,0	1	0
+unique	uniqueValues	E67	'1'	255,255,255	0,0,0	1	0
+unique	uniqueValues	F67	TRUE	255,0,0	0,0,0	TRUE	1
+unique	uniqueValues	G67	'TRUE'	255,0,0	0,0,0	TRUE	1
+unique	uniqueValues	H67	=NA()	255,255,255	0,0,0	#N/A	0
+unique	uniqueValues	I67	=NA()	255,255,255	0,0,0	#N/A	0
+unique	uniqueValues	J67	(blank)	255,255,255	0,0,0		0
+unique	uniqueValues	K67	(blank)	255,255,255	0,0,0		0
+unique	uniqueValues	L67	2.000000000000001	255,255,255	0,0,0	2	0
+unique	uniqueValues	M67	2	255,255,255	0,0,0	2	0
+unique	uniqueValues	N67	2.0000000000001	255,0,0	0,0,0	2	1

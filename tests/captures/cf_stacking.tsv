@@ -1,0 +1,50 @@
+# platform: mac
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# date: 2026-11-29
+# method: display format and string value (AppleScript)
+# group, case: the case (CASES and TABLE_RULES in capture/cf_stacking.py); cell: its cell; the display format's properties as Excel names them, colors as r,g,b; text: the text the cell shows; border_*: Windows only
+# suite: cf_stacking
+group	case	cell	fill	pattern	font_color	bold	italic	underline	strike	font_name	font_size	h_align	text
+priority	fill over fill	B2	255,0,0	pattern solid	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+priority	bold beside a lower fill	B3	0,176,80	pattern solid	0,0,0	true	false	underline style none	false	Calibri	11	horizontal align general	0.5
+priority	false fill over fill	B4	0,176,80	pattern solid	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+priority	color over color	B5	255,255,255	pattern none	0,112,192	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+priority	stop: true	B6	255,0,0	pattern solid	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+priority	stop: false	B7	255,255,255	pattern none	0,0,0	false	true	underline style none	false	Calibri	11	horizontal align general	0.5
+priority	stop in the middle	B8	255,255,255	pattern none	0,0,0	true	true	underline style none	false	Calibri	11	horizontal align general	0.5
+priority	un-bold over bold	B9	255,255,255	pattern none	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+priority	bold over un-bold	B10	255,255,255	pattern none	0,0,0	true	false	underline style none	false	Calibri	11	horizontal align general	0.5
+priority	un-bold over own bold	B11	255,255,255	pattern none	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+own	fill over own fill	B12	255,0,0	pattern solid	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+own	fill over own pattern	B13	255,0,0	pattern checker	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+own	underline beside own bold italic	B14	255,255,255	pattern none	0,0,0	true	true	underline style single	false	Calibri	11	horizontal align general	0.5
+own	no color over own color	B15	255,255,255	pattern none	0,176,80	true	false	underline style none	false	Calibri	11	horizontal align general	0.5
+own	color over own color	B16	255,255,255	pattern none	255,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+own	number format over own	B17	255,255,255	pattern none	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	50%
+own	number format, false	B18	255,255,255	pattern none	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.50
+own	alignment over own	B19	255,255,255	pattern none	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align center	0.5
+own	un-strike over own strike	B20	255,255,255	pattern none	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+own	top side over own sides	B21	255,255,255	pattern none	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+own	sides of two rules	B22	255,255,255	pattern none	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+fills	bgColor alone	B23	255,0,0	pattern solid	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+fills	solid, fgColor only	B24	255,255,255	pattern solid	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+fills	solid, both colors	B25	0,176,80	pattern solid	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+fills	pattern, both colors	B26	255,255,0	pattern grid	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+fills	gradient	B27	0,0,0	pattern linear gradient	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+font	size 16	B28	255,255,255	pattern none	0,0,0	false	false	underline style none	false	Calibri	16	horizontal align general	0.5
+font	name Arial	B29	255,255,255	pattern none	0,0,0	false	false	underline style none	false	Calibri	16	horizontal align general	0.5
+font	superscript	B30	255,255,255	pattern none	0,0,0	false	false	underline style none	false	Calibri	16	horizontal align general	0.5
+font	double underline	B31	255,255,255	pattern none	0,0,0	false	false	underline style double	false	Calibri	11	horizontal align general	0.5
+font	strikethrough	B32	255,255,255	pattern none	0,0,0	false	false	underline style none	true	Calibri	11	horizontal align general	0.5
+font	theme color 5	B33	255,255,255	pattern none	192,80,77	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+font	format color and font color	B34	255,255,255	pattern none	255,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.50
+font	format color alone	B35	255,255,255	pattern none	0,0,255	false	false	underline style none	false	Calibri	11	horizontal align general	0.50
+font	two number formats	B36	255,255,255	pattern none	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	0.5
+table	header fill	B39	255,0,0	pattern solid	255,255,255	true	false	underline style none	false	Calibri	11	horizontal align general	Head1
+table	header un-bold, red	C39	79,129,189	pattern solid	255,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	Head2
+table	data fill	B40	255,255,0	pattern solid	0,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	1
+table	data font color	C40	220,230,241	pattern solid	255,0,0	false	false	underline style none	false	Calibri	11	horizontal align general	2

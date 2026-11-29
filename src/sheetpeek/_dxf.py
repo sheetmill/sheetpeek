@@ -127,8 +127,8 @@ def overlay(style: CellStyle, layer: DifferentialFormat) -> CellStyle:
     Unlike a table style's formats beneath a cell, a conditional format lies over the cell's own
     format (§4.21): its font parts, number format and horizontal alignment replace the cell's;
     its sides replace the cell's one side at a time; a solid fill over an own pattern replaces the
-    pattern's background only, any other fill the whole fill. Unverified (no capture in this
-    repository yet).
+    pattern's background only, any other fill the whole fill (captured, ``cf_stacking``; sides on
+    Windows only, the Mac's display format holding none).
 
     Returns:
         ``style`` itself when the layer sets nothing.

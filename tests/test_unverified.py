@@ -23,13 +23,6 @@ LABELS: dict[str, tuple[str, ...]] = {
     "capture/cf_rules.py": (
         "unverified (no capture in this repository yet of a file Excel saved with them).",
     ),
-    "src/sheetpeek/_pass_conditional.py": (
-        "the rule itself ``cf.formula``. Which rule wins each property is unverified "
-        "(no capture in this",
-    ),
-    "src/sheetpeek/_dxf.py": (
-        "pattern's background only, any other fill the whole fill. Unverified (no capture in this",
-    ),
     "tests/test_recalc.py": (
         "# cell unverified, no capture yet). D1's cached error is the computed one and",
     ),

@@ -810,8 +810,8 @@ Captured so far, in `tests/captures/`: by print (route B) `layout` (§3.6, §4.1
 Excel `theme_colors` and `theme_colors_more` (§3.3), `merge_width` and `error_width` (§4.2, §4.4, no
 deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, `wrap_rows`,
 `wrap_band`, `wrap_steps` and `refit_rows` (§4.7, §4.16, §4.17), `color_kinds` (§3.3), `package`
-and `package_more` (§5.5) and `odd_values` (§4.17, §5); from a copy Excel saves `saved_rows`
-(§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
+and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
+`cf_rules` and `cf_stacking` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
 (§3.7), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
@@ -851,7 +851,8 @@ measure, as on the Mac (§4.7), but under a Courier 10 Normal font, which xlform
 measure on Windows. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
-saves (§4.7).
+saves (§4.7). `windows/cf_rules` and `windows/cf_stacking`: conditional formats, the same as on the
+Mac, borders read on Windows only (§4.21).
 
 ### 4.10 Hyperlinks
 
@@ -1901,8 +1902,22 @@ compute is our choice, since Excel always computes its rules:** lower rules do n
 properties its format sets where it applies, and with `stopIfTrue` none of them draws there; the
 rule is reported `cf.formula`, each property held back `cf.suppressed`. A rule's number format and
 horizontal alignment are part of the displayed style, so they change the cell's text and its
-placement in every output, as the cell's own would. All of this is unverified (no capture in this
-repository yet).
+placement in every output, as the cell's own would.
+
+Captured on both platforms, which agree cell for cell (`cf_rules`, `cf_stacking`, §4.9): the cells
+`cellIs` and `expression` rules mark over numbers, numbers as text, text, logicals, blanks and
+errors, a rule's relative references measured from the top-left of the box around all its areas
+whatever their order (280 cells as sheetpeek marks them but one: Excel's `COUNTIF` with a number
+criterion also counts that number stored as text, xlrecalc's does not); each property taken from
+the highest true rule that sets it, `stopIfTrue` ending the walk only where its rule is true, a
+`<b val="0"/>` un-bolding a lower rule's bold and the cell's own, a rule's font, fill, number
+format, alignment and sides laid over the cell's own and over a table style's, a solid fill over an
+own pattern replacing only the pattern's background, and sides taken one at a time (on Windows; the
+Mac's display format holds no borders). A rule's font name is not drawn: Excel shows the cell's.
+Known deviations: a rule's gradient fill is not drawn, where Excel draws it; a rule's font color
+over its number format's color section is drawn by Excel, the section's color by sheetpeek; and
+Excel gives two cells size 16 whose rules set no size, the size of a rule on the row above (not
+explained yet).
 
 ## 5. Reading
 

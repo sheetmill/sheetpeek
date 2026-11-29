@@ -1,0 +1,59 @@
+{
+ "schema": 1,
+ "job_id": "sheetpeek-20261129-090602-cf-stacking",
+ "package": "sheetpeek",
+ "purpose": "sheetpeek capture group cf_stacking: the format Excel displays, borders included, and the text it shows, in cells under several conditional formatting rules over their own formats and a table style, read from Excel.",
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 600
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "cf_stacking.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_format",
+     "id": "display",
+     "range": "B2:C40",
+     "props": [
+      "interior.color",
+      "interior.pattern",
+      "font.color",
+      "font.bold",
+      "font.italic",
+      "font.underline",
+      "font.strikethrough",
+      "font.name",
+      "font.size",
+      "align.horizontal",
+      "borders.left.line_style",
+      "borders.left.weight",
+      "borders.left.color",
+      "borders.top.line_style",
+      "borders.top.weight",
+      "borders.top.color",
+      "borders.bottom.line_style",
+      "borders.bottom.weight",
+      "borders.bottom.color",
+      "borders.right.line_style",
+      "borders.right.weight",
+      "borders.right.color"
+     ],
+     "display": true
+    },
+    {
+     "op": "read",
+     "id": "text",
+     "range": "B2:C40",
+     "props": [
+      "text"
+     ]
+    }
+   ]
+  }
+ ]
+}

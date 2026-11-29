@@ -7,8 +7,8 @@ that is true there sets each property of its format that no higher true rule has
 function xlrecalc does not compute, a reference it cannot read) is our choice, since Excel
 always computes its rules: lower rules do not draw the properties its format sets there, and
 none of them draws there at all when it has ``stopIfTrue``; both are reported ``cf.suppressed``,
-the rule itself ``cf.formula``. Which rule wins each property is unverified (no capture in this
-repository yet).
+the rule itself ``cf.formula``. Which rule wins each property is captured on both platforms
+(``cf_stacking``).
 """
 
 from __future__ import annotations

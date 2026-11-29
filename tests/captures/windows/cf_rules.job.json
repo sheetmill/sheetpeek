@@ -1,0 +1,39 @@
+{
+ "schema": 1,
+ "job_id": "sheetpeek-20261129-090039-cf-rules",
+ "package": "sheetpeek",
+ "purpose": "sheetpeek capture group cf_rules: the fill and font color Excel displays, and the text it shows, in cells under conditional formatting rules of every rule type, one rule a row drawing a red fill, read from Excel.",
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 600
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "cf_rules.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_format",
+     "id": "display",
+     "range": "B2:N67",
+     "props": [
+      "interior.color",
+      "font.color"
+     ],
+     "display": true
+    },
+    {
+     "op": "read",
+     "id": "text",
+     "range": "B2:N67",
+     "props": [
+      "text"
+     ]
+    }
+   ]
+  }
+ ]
+}
