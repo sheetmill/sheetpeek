@@ -20,6 +20,11 @@ LEFT_OUT = {"ARCHITECTURE.md", "CHANGELOG.md", "tests/test_unverified.py"}
 DATA = (".tsv", ".tsv.gz", ".xlsx")
 
 LABELS: dict[str, tuple[str, ...]] = {
+    "src/sheetpeek/_conditional_model.py": (
+        "either end scaled with the size: both unverified (no capture in this repository yet).",
+        "vertical alignment (``justify`` and ``distributed`` as ``top``, unverified: no capture "
+        "in this",
+    ),
     "capture/cf_rules.py": (
         "unverified (no capture in this repository yet of a file Excel saved with them).",
     ),

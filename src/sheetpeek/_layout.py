@@ -569,10 +569,13 @@ class _Grid:
         characters: bool,
         formatter: _Formatter,
         display: dict[tuple[int, int], CellStyle] | None = None,
+        icons: dict[tuple[int, int], IconDraw | None] | None = None,
     ) -> None:
         self.sheet = sheet
         self.display = display or {}
         """Displayed styles that are not the cells' own (``Draft.display_styles``)."""
+        self.icons = icons or {}
+        """The icon each cell draws (``Draft.icons``): left-aligned text starts after it."""
         self.shown_cells: dict[tuple[int, int], Cell] = {}
         self.rows = rows
         self.columns = columns

@@ -182,3 +182,21 @@ def test_the_known_deviations_are_still_deviations():
             slot.size, slot.vertical, float(record["inside_height"]) + unit, platform
         )
         assert top - unit != _box(record)[1], (platform, cell)
+
+
+@pytest.mark.excel
+def test_left_aligned_text_starts_after_the_icon_where_excel_starts_it(built):
+    # The run's start is its pen position, the capture's its ink: within the digit's side
+    # bearing (under a point). Only the Mac's capture holds the text apart from the icon.
+    from sheetpeek._conditional_model import BAR_UNIT
+
+    captured = _captured("mac")
+    rendered = sheetpeek.read(built, platform="mac").layout("excel")
+    starts = {}
+    for row in rendered.rows:
+        for run in row.runs:
+            starts[run.source] = run.x - rendered.columns[run.source[1] - 3].x_pt
+    for _, slot, cell in suite.cases():
+        if slot.horizontal == "left":
+            want = float(captured[cell]["text_left"]) + BAR_UNIT["mac"]
+            assert abs(starts[_position(cell)] - want) < 1, cell

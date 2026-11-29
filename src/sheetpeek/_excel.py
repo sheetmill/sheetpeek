@@ -20,6 +20,7 @@ from typing import Any
 import xlformat
 
 from sheetpeek import _platform
+from sheetpeek._conditional_model import ICON_TEXT_GAP, icon_box
 from sheetpeek._layout import (
     _UNDRAWN,
     Draft,
@@ -126,6 +127,7 @@ def lay_out(draft: Draft) -> tuple[tuple[RenderedColumn, ...], tuple[RenderedRow
         False,
         _Formatter(sheet, notes, fonts, draft.rule_colors, draft.hidden_values),
         draft.display_styles,
+        draft.icons,
     )
 
     blocks: dict[tuple[int, int], float | None] = {}
@@ -744,7 +746,15 @@ class _Points:
                 x = x0 + 1 + math.ceil((x1 - x0 - 1 - width) / 2)
                 pieces = [(a, b, 1, x, "center")]
             else:
-                pieces = [(a, b, 1, x0 + left_inset + indent, "left")]
+                start = x0 + left_inset
+                icon = self.grid.icons.get((cell.row, cell.column))
+                if icon is not None and single:
+                    # Left-aligned text starts after the icon (captured, cf_icon_size).
+                    platform = self.grid.sheet.platform.name
+                    left, _, side = icon_box(cell_font.size, v_align, bottom - top, platform)
+                    gap = ICON_TEXT_GAP.get(platform, ICON_TEXT_GAP["windows"])
+                    start = max(start, x0 + left + side + gap)
+                pieces = [(a, b, 1, start + indent, "left")]
             if origin.spills and n == 1 and align in ("left", "right", "center"):
                 x = pieces[0][3]
                 low, high = self.spill(origin, x, x + width, align)
