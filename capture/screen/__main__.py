@@ -17,6 +17,7 @@ import sys
 SUITES = (
     "cf_bars",
     "cf_icons",
+    "cf_package",
     "rotation",
     "borders",
     "fills",

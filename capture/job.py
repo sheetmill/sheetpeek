@@ -65,6 +65,7 @@ Groups:
 - ``cf_bars``: the screen suite ``cf_bars``'s window, captured at zoom 100 as ``borders_fills``'
   windows are, measured with the suite's own code; the gray is measured on C2.
 - ``cf_icons``: the screen suite ``cf_icons``'s window, as ``cf_bars``'.
+- ``cf_package``: the screen suite ``cf_package``'s window, as ``cf_bars``'.
 - ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
   and font color (``read_format`` with ``display``) and its text (``read`` of ``text``) read,
   into ``tests/captures/windows/cf_rules.tsv`` (the suite's columns).
@@ -97,6 +98,7 @@ from capture import (
     cell_text,
     cf_bars,
     cf_icons,
+    cf_package,
     cf_rules,
     cf_scales,
     cf_stacking,
@@ -142,6 +144,7 @@ GROUPS = {
     "cf_scales": ("cf_scales",),
     "cf_bars": ("cf_bars",),
     "cf_icons": ("cf_icons",),
+    "cf_package": ("cf_package",),
 }
 FITTED_GROUPS = ("styled", "scripts")
 """``row_height_fitted``'s groups in the job ``fitted_rows``."""
@@ -195,6 +198,9 @@ PURPOSES = {
     "line_budget": "sheetpeek capture group line_budget: window pictures of two-word texts as "
     "wide as the cell less a few pixels, wrapped, justified and distributed, at zoom 100 "
     "(text_style's group line_budget)",
+    "cf_package": "sheetpeek capture group cf_package: a window picture at zoom 100 of "
+    "conditional formats in Excel 2010's extension under other spellings of its URI and of a "
+    "rule's id (suite cf_package)",
     "cf_rules": "sheetpeek capture group cf_rules: the fill and font color Excel displays, and "
     "the text it shows, in cells under conditional formatting rules of every rule type, one "
     "rule a row drawing a red fill, read from Excel.",
@@ -290,6 +296,19 @@ def _text_steps_window(group: str, suite: str = "text_steps") -> Window:
 
 
 WINDOWS_OF = {
+    "cf_package": (
+        Window(
+            "cf_package",
+            cf_package.fill,
+            (*(cell for _, _, cell, _ in cf_package.cases()), "C2"),
+            cf_package.MARKERS,
+            cf_package.ZOOMS,
+            cf_package.measure,
+            cf_package.COLUMNS,
+            "C2",
+            postprocess=cf_package.postprocess,
+        ),
+    ),
     "cf_icons": (
         Window(
             "cf_icons",
