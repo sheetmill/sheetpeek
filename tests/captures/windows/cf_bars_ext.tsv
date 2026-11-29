@@ -1,0 +1,77 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: cf_bars_ext.job.json
+# job_id: sheetpeek-20261129-151758-cf-bars-ext
+# captured: 2026-11-29; method: capture_window (capture job)
+# job_header: {"environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [215.9, 279.4]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"cf_bars_ext.xlsx": {"bytes": 6208, "sha256": "122300062e4cbaba5217c9c57592e5145a9e5a4a929f52c0ef7352aa4b7fd425"}}, "job_id": "sheetpeek-20261129-151758-cf-bars-ext", "manifest_sha256": "d3dd07f8fb337396542ab9b21ef062dcde6e2dc80a6bc35968ab79afaba46b17", "runner_version": "0.1.40"}
+# zooms: 100
+# gridline: E0E0E0 (measured: C2's bottom edge)
+# suite: cf_bars_ext
+zoom	group	case	cell	value	inside_width	inside_height	bar_left	bar_right	bar_top	bar_bottom	runs	color_start	color_end	edge_color	axis_left	axis_right	axis_color	axis_drawn	text_ink
+100	fills	solid	C4	0	188.25	18.75													0
+100	fills	solid	C5	2.5	188.25	18.75	0.75	47.25	0.75	17.25	0.75-47.25	638EC6	638EC6	638EC6					0
+100	fills	solid	C6	5	188.25	18.75	0.75	94.5	0.75	17.25	0.75-94.5	638EC6	638EC6	638EC6					0
+100	fills	solid	C7	7.5	188.25	18.75	0.75	141	0.75	17.25	0.75-141	638EC6	638EC6	638EC6					0
+100	fills	solid	C8	10	188.25	18.75	0.75	187.5	0.75	17.25	0.75-187.5	638EC6	638EC6	638EC6					0
+100	fills	gradient	C10	0	188.25	18.75													0
+100	fills	gradient	C11	2.5	188.25	18.75	0.75	47.25	0.75	17.25	0.75-47.25	658FC6	E2EAF4	638EC6					0
+100	fills	gradient	C12	5	188.25	18.75	0.75	94.5	0.75	17.25	0.75-94.5	648EC6	E4ECF5	638EC6					0
+100	fills	gradient	C13	7.5	188.25	18.75	0.75	141	0.75	17.25	0.75-141	638EC6	E5ECF5	638EC6					0
+100	fills	gradient	C14	10	188.25	18.75	0.75	187.5	0.75	17.25	0.75-187.5	638EC6	E5EDF5	638EC6					0
+100	fills	lengths 20 to 80	C16	0	188.25	18.75	0.75	9.75	0.75	17.25	0.75-9.75	638EC6	638EC6	638EC6					0
+100	fills	lengths 20 to 80	C17	2.5	188.25	18.75	0.75	47.25	0.75	17.25	0.75-47.25	638EC6	638EC6	638EC6					0
+100	fills	lengths 20 to 80	C18	5	188.25	18.75	0.75	84.75	0.75	17.25	0.75-84.75	638EC6	638EC6	638EC6					0
+100	fills	lengths 20 to 80	C19	7.5	188.25	18.75	0.75	122.25	0.75	17.25	0.75-122.25	638EC6	638EC6	638EC6					0
+100	fills	lengths 20 to 80	C20	10	188.25	18.75	0.75	159.75	0.75	17.25	0.75-159.75	638EC6	638EC6	638EC6					0
+100	fills	solid, border	C22	0	188.25	18.75													0
+100	fills	solid, border	C23	2.5	188.25	18.75	0.75	47.25	0.75	17.25	0.75-47.25	638EC6	638EC6	FF0000					164
+100	fills	solid, border	C24	5	188.25	18.75	0.75	94.5	0.75	17.25	0.75-94.5	638EC6	638EC6	FF0000					290
+100	fills	solid, border	C25	7.5	188.25	18.75	0.75	141	0.75	17.25	0.75-141	638EC6	638EC6	FF0000					414
+100	fills	solid, border	C26	10	188.25	18.75	0.75	187.5	0.75	17.25	0.75-187.5	638EC6	638EC6	FF0000					538
+100	fills	gradient, border	C28	0	188.25	18.75													0
+100	fills	gradient, border	C29	2.5	188.25	18.75	0.75	47.25	0.75	17.25	0.75-47.25	658FC6	E2EAF4	FF0000					164
+100	fills	gradient, border	C30	5	188.25	18.75	0.75	94.5	0.75	17.25	0.75-94.5	648EC6	E4ECF5	FF0000					290
+100	fills	gradient, border	C31	7.5	188.25	18.75	0.75	141	0.75	17.25	0.75-141	638EC6	E5ECF5	FF0000					414
+100	fills	gradient, border	C32	10	188.25	18.75	0.75	187.5	0.75	17.25	0.75-187.5	638EC6	E5EDF5	FF0000					538
+100	fills	right to left	F4	0	188.25	18.75													0
+100	fills	right to left	F5	2.5	188.25	18.75	141	187.5	0.75	17.25	141-187.5	638EC6	638EC6	638EC6					0
+100	fills	right to left	F6	5	188.25	18.75	93.75	187.5	0.75	17.25	93.75-187.5	638EC6	638EC6	638EC6					0
+100	fills	right to left	F7	7.5	188.25	18.75	47.25	187.5	0.75	17.25	47.25-187.5	638EC6	638EC6	638EC6					0
+100	fills	right to left	F8	10	188.25	18.75	0.75	187.5	0.75	17.25	0.75-187.5	638EC6	638EC6	638EC6					0
+100	negatives	axis automatic	F10	-10	188.25	18.75	0.75	93.75	0.75	17.25	0.75-94.5	FF0000	FF0000	FF0000	93.75	94.5	000000	0.76	2747
+100	negatives	axis automatic	F11	-5	188.25	18.75	47.25	93.75	0.75	17.25	47.25-94.5	FF0000	FF0000	FF0000	93.75	94.5	000000	0.76	1383
+100	negatives	axis automatic	F12	0	188.25	18.75									93.75	94.5	000000	0.76	19
+100	negatives	axis automatic	F13	5	188.25	18.75	94.5	141	0.75	17.25	93.75-141	638EC6	638EC6	638EC6	93.75	94.5	000000	0.76	19
+100	negatives	axis automatic	F14	10	188.25	18.75	94.5	187.5	0.75	17.25	93.75-187.5	638EC6	638EC6	638EC6	93.75	94.5	000000	0.76	19
+100	negatives	axis middle	F16	-2	188.25	18.75	75	93.75	0.75	17.25	75-94.5	FF0000	FF0000	FF0000	93.75	94.5	000000	0.76	569
+100	negatives	axis middle	F17	0	188.25	18.75									93.75	94.5	000000	0.76	19
+100	negatives	axis middle	F18	5	188.25	18.75	94.5	141	0.75	17.25	93.75-141	638EC6	638EC6	638EC6	93.75	94.5	000000	0.76	19
+100	negatives	axis middle	F19	10	188.25	18.75	94.5	187.5	0.75	17.25	93.75-187.5	638EC6	638EC6	638EC6	93.75	94.5	000000	0.76	19
+100	negatives	axis none	F21	-10	188.25	18.75													0
+100	negatives	axis none	F22	-5	188.25	18.75	0.75	47.25	0.75	17.25	0.75-47.25	FF0000	FF0000	FF0000					1364
+100	negatives	axis none	F23	0	188.25	18.75	0.75	94.5	0.75	17.25	0.75-94.5	638EC6	638EC6	638EC6					0
+100	negatives	axis none	F24	5	188.25	18.75	0.75	141	0.75	17.25	0.75-141	638EC6	638EC6	638EC6					0
+100	negatives	axis none	F25	10	188.25	18.75	0.75	187.5	0.75	17.25	0.75-187.5	638EC6	638EC6	638EC6					0
+100	negatives	negative fill the positive's	F27	-10	188.25	18.75	0.75	93.75	0.75	17.25	0.75-94.5	638EC6	638EC6	638EC6	93.75	94.5	FF0000	0.76	19
+100	negatives	negative fill the positive's	F28	-5	188.25	18.75	47.25	93.75	0.75	17.25	47.25-94.5	638EC6	638EC6	638EC6	93.75	94.5	FF0000	0.76	19
+100	negatives	negative fill the positive's	F29	0	188.25	18.75									93.75	94.5	FF0000	0.76	19
+100	negatives	negative fill the positive's	F30	5	188.25	18.75	94.5	141	0.75	17.25	93.75-141	638EC6	638EC6	638EC6	93.75	94.5	FF0000	0.76	19
+100	negatives	negative fill the positive's	F31	10	188.25	18.75	94.5	187.5	0.75	17.25	93.75-187.5	638EC6	638EC6	638EC6	93.75	94.5	FF0000	0.76	19
+100	negatives	negative border	I4	-10	188.25	18.75	0.75	93.75	0.75	17.25	0.75-94.5	FF0000	FF0000	00B050	93.75	94.5	000000	0.76	2747
+100	negatives	negative border	I5	-5	188.25	18.75	47.25	93.75	0.75	17.25	47.25-94.5	FF0000	FF0000	00B050	93.75	94.5	000000	0.76	1383
+100	negatives	negative border	I6	0	188.25	18.75									93.75	94.5	000000	0.76	19
+100	negatives	negative border	I7	5	188.25	18.75	94.5	141	0.75	17.25	93.75-141	638EC6	638EC6	FF0000	93.75	94.5	000000	0.76	183
+100	negatives	negative border	I8	10	188.25	18.75	94.5	187.5	0.75	17.25	93.75-187.5	638EC6	638EC6	FF0000	93.75	94.5	000000	0.76	307
+100	negatives	all negative	I10	-10	188.25	18.75	0.75	187.5	0.75	17.25	0.75-187.5	FF0000	FF0000	FF0000					5478
+100	negatives	all negative	I11	-6	188.25	18.75	75.75	187.5	0.75	17.25	75.75-187.5	FF0000	FF0000	FF0000					3278
+100	negatives	all negative	I12	-2	188.25	18.75	150	187.5	0.75	17.25	150-187.5	FF0000	FF0000	FF0000					1100
+100	negatives	axis off center	I14	-2	188.25	18.75	0.75	37.5	0.75	17.25	0.75-38.25	FF0000	FF0000	FF0000	37.5	38.25	000000	0.76	1097
+100	negatives	axis off center	I15	0	188.25	18.75									37.5	38.25	000000	0.72	18
+100	negatives	axis off center	I16	4	188.25	18.75	38.25	113.25	0.75	17.25	37.5-113.25	638EC6	638EC6	638EC6	37.5	38.25	000000	0.76	19
+100	negatives	axis off center	I17	8	188.25	18.75	38.25	187.5	0.75	17.25	38.25-187.5	638EC6	638EC6	638EC6	37.5	38.25	000000	0.72	18
+100	shown	showValue 0	I19	1	188.25	18.75	0.75	19.5	0.75	17.25	0.75-19.5	6891C7	DCE6F2	638EC6					0
+100	shown	showValue 0	I20	5	188.25	18.75	0.75	85.5	0.75	17.25	0.75-85.5	648EC6	E4ECF5	638EC6					0
+100	shown	showValue 0	I21	10	188.25	18.75	0.75	168.75	0.75	17.25	0.75-168.75	638EC6	E5EDF5	638EC6					0
+100	shown	value shown	I23	1	188.25	18.75	0.75	185.25			0.75-19.5 183-185.25	6891C7	000000	638EC6					14
+100	shown	value shown	I24	5	188.25	18.75	0.75	186			0.75-85.5 181.5-186	648EC6	000000	638EC6					20
+100	shown	value shown	I25	10	188.25	18.75	0.75	186	0.75	17.25	0.75-168.75 177.75-180 182.25-186	638EC6	000000	638EC6					34
