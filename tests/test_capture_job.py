@@ -769,3 +769,39 @@ def test_the_cf_stacking_job_reads_each_case_with_its_borders(tmp_path):
     assert {(r["fill"], r["bold"], r["border_top_weight"], r["text"]) for r in records} == {
         ("255,0,0", "true", "2", "0.5")
     }
+
+
+def test_the_cf_scales_job_reads_each_value_cell(tmp_path):
+    from capture import cf_scales
+
+    first = job.write("cf_scales", "sheetpeek-test-cf-scales", tmp_path / "a")
+    again = job.write("cf_scales", "sheetpeek-test-cf-scales", tmp_path / "b")
+    for name in ("job.json", "files/cf_scales.xlsx"):
+        assert _sha(first / name) == _sha(again / name), name
+    rows = len(cf_scales.CASES)
+    columns = max(len(c.values) for c in cf_scales.CASES)
+    cells = [[{"interior.color": 0x7BBE63, "interior.pattern": 1}] * columns for _ in range(rows)]
+    texts = [["0"] * columns for _ in range(rows)]
+    steps = [
+        {"op": "open", "status": "ok"},
+        {"op": "read_format", "id": "display", "status": "ok", "result": {"cells": cells}},
+        {"op": "read", "id": "text", "status": "ok", "result": {"text": texts}},
+    ]
+    files = first / "files"
+    outcome = {
+        "status": "ok",
+        "started": "2026-11-29T00:00:00Z",
+        "header": {
+            "manifest_sha256": _sha(first / "job.json"),
+            "inputs": {"cf_scales.xlsx": {"sha256": _sha(files / "cf_scales.xlsx")}},
+            "environment": {"excel": {"build": "16.0.0.0"}},
+        },
+        "workbooks": [{"file": "cf_scales.xlsx", "status": "ok", "steps": steps}],
+    }
+    result = tmp_path / "result"
+    result.mkdir()
+    (result / "result.json").write_text(json.dumps(outcome), encoding="utf-8")
+    (path,) = job.read("cf_scales", first, result, tmp_path / "windows")
+    lines = [x for x in path.read_text(encoding="utf-8").splitlines() if not x.startswith("# ")]
+    assert len(lines) == 1 + len(cf_scales.all_cells())
+    assert {tuple(x.split("\t")[4:6]) for x in lines[1:]} == {("99,190,123", "1")}

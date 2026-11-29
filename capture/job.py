@@ -65,6 +65,8 @@ Groups:
 - ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
   and font color (``read_format`` with ``display``) and its text (``read`` of ``text``) read,
   into ``tests/captures/windows/cf_rules.tsv`` (the suite's columns).
+- ``cf_scales``: the suite ``cf_scales``'s workbook opened, and every value cell's displayed fill
+  and pattern and its text read, into ``tests/captures/windows/cf_scales.tsv``.
 - ``cf_stacking``: the suite ``cf_stacking``'s workbook opened, and every case cell's displayed
   fill, font, horizontal alignment and borders (``read_format`` with ``display``) and its text
   read, into ``tests/captures/windows/cf_stacking.tsv`` (the suite's columns and the borders).
@@ -91,6 +93,7 @@ from capture import (
     borders,
     cell_text,
     cf_rules,
+    cf_scales,
     cf_stacking,
     fills,
     font_cut,
@@ -131,6 +134,7 @@ GROUPS = {
     "wrap_steps": ("wrap_steps",),
     "cf_rules": ("cf_rules",),
     "cf_stacking": ("cf_stacking",),
+    "cf_scales": ("cf_scales",),
 }
 FITTED_GROUPS = ("styled", "scripts")
 """``row_height_fitted``'s groups in the job ``fitted_rows``."""
@@ -187,6 +191,9 @@ PURPOSES = {
     "cf_rules": "sheetpeek capture group cf_rules: the fill and font color Excel displays, and "
     "the text it shows, in cells under conditional formatting rules of every rule type, one "
     "rule a row drawing a red fill, read from Excel.",
+    "cf_scales": "sheetpeek capture group cf_scales: the fill Excel displays, and the text it "
+    "shows, in cells under color scales of two and three colors with every kind of stop, read "
+    "from Excel.",
     "cf_stacking": "sheetpeek capture group cf_stacking: the format Excel displays, borders "
     "included, and the text it shows, in cells under several conditional formatting rules "
     "over their own formats and a table style, read from Excel.",
@@ -449,6 +456,44 @@ def _read_cf_rules(
     _, lines = _job_lines("cf_rules", outcome, manifest_doc, "read_format display (capture job)")
     path = folder / "cf_rules.tsv"
     cf_rules.write_records(path, list(lines), cf_rules.records(found))
+    return [path]
+
+
+def _cf_scales_workbook(files: Path) -> dict[str, Any]:
+    with tempfile.TemporaryDirectory() as tmp:
+        raw = cf_scales.build(Path(tmp) / cf_scales.WORKBOOK)
+        fixed_copy(raw, files / cf_scales.WORKBOOK)
+    span = cf_scales.box()
+    return {
+        "file": cf_scales.WORKBOOK,
+        "steps": [
+            {"op": "open"},
+            {"op": "read_format", "id": "display", "range": span,
+             "props": ["interior.color", "interior.pattern"], "display": True},
+            {"op": "read", "id": "text", "range": span, "props": ["text"]},
+        ],
+    }  # fmt: skip
+
+
+def _read_cf_scales(
+    outcome: dict[str, Any], manifest_doc: dict[str, Any], folder: Path
+) -> list[Path]:
+    """``cf_scales.tsv`` in the Mac suite's columns, from the displayed fill and text."""
+    from openpyxl.utils.cell import get_column_letter
+
+    by_file = {wb["file"]: wb for wb in outcome["workbooks"]}
+    results = _results(by_file[cf_scales.WORKBOOK])
+    cells, texts = results["display"]["cells"], results["text"]["text"]
+    found: dict[tuple[str, str], str] = {}
+    for r, row in enumerate(cells):
+        for c, cell in enumerate(row):
+            name = f"{get_column_letter(cf_scales.FIRST + c)}{cf_scales.TOP + r}"
+            found[(name, "display.fill")] = _shown("interior.color", cell["interior.color"])
+            found[(name, "display.pattern")] = _shown("interior.pattern", cell["interior.pattern"])
+            found[(name, "geometry.text")] = re.sub(r"[\t\r\n]", " ", str(texts[r][c] or ""))
+    _, lines = _job_lines("cf_scales", outcome, manifest_doc, "read_format display (capture job)")
+    path = folder / "cf_scales.tsv"
+    cf_scales.write_records(path, list(lines), cf_scales.records(found))
     return [path]
 
 
@@ -924,6 +969,8 @@ def write(group: str, job_id: str, out: Path) -> Path:
         books = [_cf_rules_workbook(files)]
     elif group == "cf_stacking":
         books = [_cf_stacking_workbook(files)]
+    elif group == "cf_scales":
+        books = [_cf_scales_workbook(files)]
     else:
         books = [_cells_workbook(files)]
     doc = manifest(group, job_id, books)
@@ -1104,6 +1151,7 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         "saved_rows",
         "cf_rules",
         "cf_stacking",
+        "cf_scales",
     ):
         if group == "merge_rows":
             written = _read_merge_rows(outcome, manifest_doc, folder)
@@ -1123,6 +1171,8 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
             written = _read_cf_rules(outcome, manifest_doc, folder)
         elif group == "cf_stacking":
             written = _read_cf_stacking(outcome, manifest_doc, folder)
+        elif group == "cf_scales":
+            written = _read_cf_scales(outcome, manifest_doc, folder)
         else:
             written = _read_windows(group, outcome, manifest_doc, result, folder)
         shutil.copyfile(job / "job.json", folder / f"{group}.job.json")
