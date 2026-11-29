@@ -94,7 +94,8 @@ own limit, capped by `max_width` (`Sheet.layout` takes both). At Calibri 11:
 
 Digits in Calibri are tabular, so a column of width `w` holds `w` digits in both Excel and the
 terminal. Text holds more in Excel, because most letters are narrower than a digit. A Normal font
-xlformat does not measure is measured as Calibri at the same size, with a warning (§6.2).
+xlformat does not measure is measured as Calibri at the same size, with a `font.no_metrics`
+notice (§6.2).
 
 ## 3. The render model
 
@@ -255,7 +256,7 @@ instead (§7.3).
 
 A `RenderedRow` holds its visible cells, the gaps between them and its `height` in lines (more
 than 1 when wrapped text needs it). `RenderedSheet` holds the visible `columns` (with their width
-in characters), the rows, and the sheet's warnings followed by the layout's.
+in characters), the rows, and the sheet's notices followed by the layout's.
 
 ### 3.6 Geometry in `excel` mode
 
@@ -2256,10 +2257,11 @@ above.
 ### 6.2 Failures
 
 - **`FormatError`**: the cell is formatted again with `"General"` at the same width, and the sheet
-  records one warning naming the format. This is what Excel's repair does.
+  records one `format.refused` notice naming the format. This is what Excel's repair does.
 - **A font without a glyph table** (xlformat measures the families `xlformat.measured_fonts`
   lists, 27 on the Mac; others would raise `LookupError`): **decided**, the layout measures it as
-  Calibri at the same size and style, and records one warning per family, only where the font's
+  Calibri at the same size and style, and records one `font.no_metrics` notice per family, only
+  where the font's
   widths decide the layout (the Normal font for column widths; cell fonts in `excel` mode).
   Character mode was rejected because it counts a comma like a digit, which makes HTML disagree
   with Excel on more cells than a proportional approximation does. What it costs, captured
@@ -2281,8 +2283,8 @@ above.
   in the face xlformat substitutes for it (`xlformat.font_substitutes`: on the Mac, MS Sans
   Serif as Times New Roman), with no notice.
 - **`ValueError` / `TypeError`** (a value no format shows, or an unexpected type): shown as
-  `str(value)`, left-aligned, with one warning per format string naming the first cell. When a
-  refused format's `General` retry fails so, the warning names `General`.
+  `str(value)`, left-aligned, with one `value.unshowable` notice per format string naming the
+  first cell. When a refused format's `General` retry fails so, the notice names `General`.
 
 ### 6.3 Error values
 
@@ -2651,9 +2653,9 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
   instead of the used range (not with `--ref` or `--all-sheets`); `--page-breaks` and `--zoom`
   are HTML options (§4.18), refused with another output. Notices (§3.7) go to standard error, one
   line per kind by default (`--notices`); `--strict` exits with status 3 when anything is not shown,
-  and `--suppress` leaves a code and the codes under it out. Warnings go to standard error, and an
-  unreadable or refused file, an unknown sheet or a bad range exits with status 1 and one line of
-  explanation.
+  and `--suppress` leaves a code and the codes under it out. An unreadable or refused file, an
+  unknown sheet or a bad range exits with status 1 and one line of explanation on standard
+  error.
 - `sheetpeek serve DIR [--host 127.0.0.1] [--port 8000]`, with the same `--max-*` options and its
   own defaults (§5.5), and `--recalc-on-load` and `--platform` (`_serve.py`): a standard-library `ThreadingHTTPServer`. `/` lists the
   `.xlsx` files under DIR, under the folder's name and not its path, `/view/<path>` shows a
