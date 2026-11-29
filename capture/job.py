@@ -64,6 +64,8 @@ Groups:
   ``tests/captures/windows/wrap_steps.tsv``.
 - ``cf_bars``: the screen suite ``cf_bars``'s window, captured at zoom 100 as ``borders_fills``'
   windows are, measured with the suite's own code; the gray is measured on C2.
+- ``cf_bars_ext``: the screen suite ``cf_bars_ext``'s window, as ``cf_bars``', its extension
+  written into the workbook before the copy.
 - ``cf_icons``: the screen suite ``cf_icons``'s window, as ``cf_bars``'.
 - ``cf_icon_size``: the screen suite ``cf_icon_size``'s window, as ``cf_bars``'.
 - ``cf_package``: the screen suite ``cf_package``'s window, as ``cf_bars``'.
@@ -98,6 +100,7 @@ from capture import (
     borders,
     cell_text,
     cf_bars,
+    cf_bars_ext,
     cf_icon_size,
     cf_icons,
     cf_package,
@@ -145,6 +148,7 @@ GROUPS = {
     "cf_stacking": ("cf_stacking",),
     "cf_scales": ("cf_scales",),
     "cf_bars": ("cf_bars",),
+    "cf_bars_ext": ("cf_bars_ext",),
     "cf_icons": ("cf_icons",),
     "cf_icon_size": ("cf_icon_size",),
     "cf_package": ("cf_package",),
@@ -209,6 +213,9 @@ PURPOSES = {
     "rule a row drawing a red fill, read from Excel.",
     "cf_bars": "sheetpeek capture group cf_bars: a window picture at zoom 100 of data bars over "
     "values of every kind, with their stops, lengths and colors varied (suite cf_bars)",
+    "cf_bars_ext": "sheetpeek capture group cf_bars_ext: a window picture at zoom 100 of data "
+    "bars with Excel 2010's extension: solid and gradient fills, borders, negative values and "
+    "their axis, and a bar that hides its value (suite cf_bars_ext)",
     "cf_icons": "sheetpeek capture group cf_icons: a window picture at zoom 100 of icon sets, "
     "every 2007 set's icons, their thresholds and the text beside them (suite cf_icons)",
     "cf_icon_size": "sheetpeek capture group cf_icon_size: a window picture at zoom 100 of an "
@@ -355,6 +362,19 @@ WINDOWS_OF = {
             cf_bars.measure,
             cf_bars.COLUMNS,
             "C2",
+        ),
+    ),
+    "cf_bars_ext": (
+        Window(
+            "cf_bars_ext",
+            cf_bars_ext.fill,
+            (*(cell for _, cell, _ in cf_bars_ext.cases()), "C2"),
+            cf_bars_ext.MARKERS,
+            cf_bars_ext.ZOOMS,
+            cf_bars_ext.measure,
+            cf_bars_ext.COLUMNS,
+            "C2",
+            postprocess=cf_bars_ext.postprocess,
         ),
     ),
     "borders_fills": (
