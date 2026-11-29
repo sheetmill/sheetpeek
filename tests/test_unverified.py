@@ -20,6 +20,10 @@ LEFT_OUT = {"ARCHITECTURE.md", "CHANGELOG.md", "tests/test_unverified.py"}
 DATA = (".tsv", ".tsv.gz", ".xlsx")
 
 LABELS: dict[str, tuple[str, ...]] = {
+    "src/sheetpeek/_pass_conditional.py": (
+        "the rule itself ``cf.formula``. Which rule wins each property is unverified "
+        "(no capture in this",
+    ),
     "src/sheetpeek/_dxf.py": (
         "pattern's background only, any other fill the whole fill. Unverified (no capture in this",
     ),

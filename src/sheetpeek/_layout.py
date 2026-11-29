@@ -22,6 +22,7 @@ from sheetpeek._notices import Collector, Notice, visible
 from sheetpeek._package import LimitError
 from sheetpeek._pass_borders import borders_pass
 from sheetpeek._pass_buttons import buttons_pass
+from sheetpeek._pass_conditional import conditional_pass
 from sheetpeek._pass_outline import outline_pass
 from sheetpeek._pass_tables import tables_pass
 from sheetpeek._platform import covers, current, measuring
@@ -209,6 +210,7 @@ _TYPED = frozenset({"outline", "borders"})
 
 PASSES: list[Pass] = [
     tables_pass,
+    conditional_pass,
     _cells,
     borders_pass,
     outline_pass,

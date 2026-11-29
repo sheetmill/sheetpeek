@@ -1883,9 +1883,22 @@ areas (whole columns and rows included), `stopIfTrue`, formulas, `cellIs` operat
 number format and horizontal alignment included. Rules come from xlio, which joins a rule with its
 Excel 2010 (`x14`) half and reads that extension only under the URI Excel reads, compared exactly.
 Only the rules whose areas touch the range read are kept. `status` says whether sheetpeek computes
-the rule: `expression` and `cellIs` rules are computed through xlrecalc's `ConditionalFormula`;
-every other type is "not computed by sheetpeek yet" and reported under `cf`. How a rule's format
-is drawn over the cell's own and which rule wins each property are unverified (no capture in this
+the rule: `expression` and `cellIs` rules are computed through xlrecalc's `ConditionalFormula`
+(`parse` and `cell_is`, then `applies` on each cell, with the platform and regional settings the
+sheet is read with); every other type is "not computed by sheetpeek yet" and reported under `cf`.
+
+The layout's conditional pass (`_pass_conditional`, after the tables pass) takes the rules by
+priority on each cell of their areas in the range laid out. A computed rule that is true there
+sets each property of its format that no higher true rule has set; a true `stopIfTrue` rule ends
+the walk. The properties set are laid over the cell's displayed style (`_dxf.overlay`): font
+parts, sides one at a time, a solid fill over an own pattern replacing only its background, any
+other fill the whole fill. A formula's values come from the sheet read; a reference past the range
+read is blank only when that range holds the sheet's whole used range, and a reference to another
+sheet is not read: either makes the rule not computed on that cell. **A rule sheetpeek does not
+compute is our choice, since Excel always computes its rules:** lower rules do not draw the
+properties its format sets where it applies, and with `stopIfTrue` none of them draws there; the
+rule is reported `cf.formula`, each property held back `cf.suppressed`. A rule's number format and
+alignment are not applied to the cell's text yet. All of this is unverified (no capture in this
 repository yet).
 
 ## 5. Reading

@@ -43,6 +43,8 @@ ELSEWHERE = {
     "grid.color": "only where gridlines are shown, and All hides them; tests/test_theme.py",
     "sheet.hidden": "only on the workbook page, which leaves hidden sheets out; "
     "tests/test_workbook.py",
+    "cf.formula": "only with a rule sheetpeek cannot compute; tests/test_conditional.py",
+    "cf.suppressed": "only below such a rule; tests/test_conditional.py",
 }
 
 DRAWING = (

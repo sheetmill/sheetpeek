@@ -227,6 +227,8 @@ for _code, _name, _level in (
     ("columns.hidden_shown", "hidden columns", "sheet"),
     ("outline.cut", "outline groups cut by the range", "sheet"),
     ("text.stacked_wrapped", "wrapped stacked text", "cells"),
+    ("cf.formula", "conditional format rules not computed", "cells"),
+    ("cf.suppressed", "conditional format properties not drawn", "cells"),
 ):
     _register(_code, _name, _level, "layout")
 

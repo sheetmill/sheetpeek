@@ -1,0 +1,174 @@
+"""The conditional formats pass: each rule's format over the cells where it is true (§4.21).
+
+Rules are taken by priority on each cell of the range laid out. A rule sheetpeek computes
+(``status == "shown"``: ``expression`` and ``cellIs``, through xlrecalc's ``ConditionalFormula``)
+that is true there sets each property of its format that no higher true rule has set; a true
+``stopIfTrue`` rule ends the walk. A rule sheetpeek cannot compute on a cell (another type, a
+function xlrecalc does not compute, a reference it cannot read) is our choice, since Excel
+always computes its rules: lower rules do not draw the properties its format sets there, and
+none of them draws there at all when it has ``stopIfTrue``; both are reported ``cf.suppressed``,
+the rule itself ``cf.formula``. Which rule wins each property is unverified (no capture in this
+repository yet).
+"""
+
+from __future__ import annotations
+
+import dataclasses
+from typing import TYPE_CHECKING, Any, Literal
+
+import xlrecalc
+
+from sheetpeek._conditional_model import SHOWN, ConditionalRule
+from sheetpeek._dxf import overlay
+from sheetpeek._table_model import DifferentialFormat
+
+if TYPE_CHECKING:
+    from sheetpeek._layout import Draft
+    from sheetpeek._model import Sheet
+
+_FIELDS = tuple(f.name for f in dataclasses.fields(DifferentialFormat))
+_NOT_DONE: tuple[Literal["approximated"], Literal["not_implemented"]] = (
+    "approximated",
+    "not_implemented",
+)
+
+
+class _UnreadableError(Exception):
+    """A rule's formula reads what the sheet read does not hold."""
+
+
+def _resolver(sheet: Sheet) -> Any:
+    """The sheet's values for xlrecalc; blank past the range read only if it is the whole sheet."""
+    ref, used = sheet.ref, sheet.used_range
+    whole = used is None or (
+        ref is not None
+        and ref.min_row <= used.min_row
+        and ref.min_col <= used.min_col
+        and used.max_row <= ref.max_row
+        and used.max_col <= ref.max_col
+    )
+
+    def value(row: int, column: int) -> Any:
+        if (
+            ref is not None
+            and ref.min_row <= row <= ref.max_row
+            and ref.min_col <= column <= ref.max_col
+        ):
+            return sheet.cell(row, column).value
+        if whole:
+            return None
+        raise _UnreadableError
+
+    def resolve(reference: xlrecalc.Reference) -> Any:
+        if reference.sheet is not None and reference.sheet != sheet.name:
+            raise _UnreadableError
+        if (reference.first_row, reference.first_col) == (reference.last_row, reference.last_col):
+            return value(reference.first_row, reference.first_col)
+        return tuple(
+            tuple(value(r, c) for c in range(reference.first_col, reference.last_col + 1))
+            for r in range(reference.first_row, reference.last_row + 1)
+        )
+
+    return resolve
+
+
+def _formula(rule: ConditionalRule, sheet: Sheet) -> xlrecalc.ConditionalFormula | None:
+    sqref = " ".join(str(r) for r in rule.ranges)
+    try:
+        if rule.type == "cellIs" and rule.operator:
+            return xlrecalc.ConditionalFormula.cell_is(
+                rule.operator,
+                rule.formulas,
+                sqref=sqref,
+                sheet=sheet.name,
+                platform=sheet.platform,
+                regional_settings=sheet.regional_settings,
+            )
+        if rule.type == "expression" and rule.formulas:
+            return xlrecalc.ConditionalFormula.parse(
+                rule.formulas[0],
+                sqref=sqref,
+                sheet=sheet.name,
+                platform=sheet.platform,
+                regional_settings=sheet.regional_settings,
+            )
+    except (ValueError, xlrecalc.FormulaError):
+        return None
+    return None
+
+
+def _set(layer: DifferentialFormat | None) -> set[str]:
+    """The properties a rule's format sets."""
+    if layer is None:
+        return set()
+    return {name for name in _FIELDS if getattr(layer, name) is not None}
+
+
+def conditional_pass(draft: Draft) -> None:
+    """Lay each true rule's format over ``draft.display_styles`` (or the cell's own style)."""
+    sheet = draft.sheet
+    ref = sheet.ref
+    rules = sheet.conditional_formats
+    if ref is None or not rules:
+        return
+    formulas = {id(r): _formula(r, sheet) if r.status == SHOWN else None for r in rules}
+    resolve = _resolver(sheet)
+    positions = sorted(
+        {
+            (row, column)
+            for rule in rules
+            for area in rule.ranges
+            if area.intersects(ref)
+            for row in range(max(area.min_row, ref.min_row), min(area.max_row, ref.max_row) + 1)
+            for column in range(max(area.min_col, ref.min_col), min(area.max_col, ref.max_col) + 1)
+        }
+    )
+    for row, column in positions:
+        taken: dict[str, Any] = {}
+        blocked: set[str] = set()
+        at = f"{_letters(column)}{row}"
+        for rule in rules:
+            if not rule.applies_to(row, column):
+                continue
+            formula = formulas[id(rule)]
+            true: bool | None = None
+            if formula is not None:
+                try:
+                    true = formula.applies(at, resolver=resolve, date1904=sheet.date1904)
+                except (_UnreadableError, xlrecalc.UnsupportedError, ValueError):
+                    true = None
+            if true is None:
+                detail = f"priority {rule.priority}, {rule.type}"
+                draft.notes.add("cf.formula", *_NOT_DONE, row=row, column=column, detail=detail)
+                if rule.stop_if_true:
+                    blocked = set(_FIELDS)
+                    break
+                blocked |= _set(rule.format)
+                continue
+            if not true:
+                continue
+            for name in _set(rule.format):
+                if name in taken:
+                    continue
+                if name in blocked:
+                    detail = f"priority {rule.priority}, {name}"
+                    draft.notes.add(
+                        "cf.suppressed", *_NOT_DONE, row=row, column=column, detail=detail
+                    )
+                    continue
+                taken[name] = getattr(rule.format, name)
+            if rule.stop_if_true:
+                break
+        if taken:
+            display = draft.display_styles.get((row, column)) or sheet.cell(row, column).style
+            drawn = overlay(display, DifferentialFormat(**taken))
+            if drawn is not display:
+                draft.display_styles[(row, column)] = drawn
+
+
+def _letters(column: int) -> str:
+    letters = ""
+    while column:
+        column, rest = divmod(column - 1, 26)
+        letters = chr(65 + rest) + letters
+    return letters

@@ -93,3 +93,75 @@ def test_a_range_list_reads_as_its_areas(sqref, found):
     got = areas(sqref)
     expected = None if found is None else tuple(sheetpeek.CellRange(*f) for f in found)
     assert got == expected
+
+
+def _shown(path, ref=None):
+    rendered = sheetpeek.read(path, platform="mac", ref=ref).layout("excel")
+    return rendered, lambda r, c: rendered.cell(r, c).display_style
+
+
+def _codes(rendered):
+    return {n.code for n in rendered.notices}
+
+
+def test_a_true_cell_is_rule_draws_its_format(tmp_path):
+    def build(ws):
+        for row in range(1, 5):
+            ws.cell(row, 1, row)
+        ws.conditional_formatting.add(
+            "A1:A4", CellIsRule(operator="greaterThan", formula=["2"], fill=RED, font=Font(b=True))
+        )
+
+    _, style = _shown(_book(tmp_path, build))
+    assert [style(r, 1).fill for r in range(1, 5)] == [None, None, "FF0000", "FF0000"]
+    assert [style(r, 1).font.bold for r in range(1, 5)] == [False, False, True, True]
+
+
+def test_properties_combine_by_priority_and_stop_if_true_stops(tmp_path):
+    def build(ws):
+        for row in range(1, 3):
+            ws.cell(row, 1, row)
+        ws.conditional_formatting.add("A1:A2", FormulaRule(formula=["TRUE"], font=Font(b=True)))
+        ws.conditional_formatting.add(
+            "A1:A2", FormulaRule(formula=["$A1=1"], fill=RED, font=Font(b=False), stopIfTrue=True)
+        )
+        ws.conditional_formatting.add("A1:A2", FormulaRule(formula=["TRUE"], font=Font(i=True)))
+
+    _, style = _shown(_book(tmp_path, build))
+    # A1: p1 bold, p2 fill (its bold=False loses to p1), stop: p3's italic not drawn
+    assert (style(1, 1).font.bold, style(1, 1).fill, style(1, 1).font.italic) == (
+        True, "FF0000", False,
+    )  # fmt: skip
+    # A2: p2 is false, so p3's italic is drawn beside p1's bold
+    assert (style(2, 1).font.bold, style(2, 1).fill, style(2, 1).font.italic) == (
+        True, None, True,
+    )  # fmt: skip
+
+
+def test_a_rule_not_computed_holds_back_what_its_format_sets(tmp_path):
+    def build(ws):
+        ws["A1"] = 1
+        uncomputed = FormulaRule(formula=['INFO("osversion")="x"'], fill=RED)
+        ws.conditional_formatting.add("A1", uncomputed)
+        ws.conditional_formatting.add(
+            "A1",
+            FormulaRule(formula=["TRUE"], fill=PatternFill(bgColor="FF00FF00"), font=Font(b=True)),
+        )
+
+    rendered, style = _shown(_book(tmp_path, build))
+    assert (style(1, 1).fill, style(1, 1).font.bold) == (None, True)
+    assert {"cf.formula", "cf.suppressed"} <= _codes(rendered)
+
+
+def test_a_reference_past_the_range_read_is_not_guessed(tmp_path):
+    def build(ws):
+        ws["A1"] = 1
+        ws["C5"] = 7
+        ws.conditional_formatting.add("A1", FormulaRule(formula=["$C$5=7"], fill=RED))
+
+    path = _book(tmp_path, build)
+    _, whole = _shown(path)
+    assert whole(1, 1).fill == "FF0000"
+    rendered, part = _shown(path, ref="A1:B2")
+    assert part(1, 1).fill is None
+    assert "cf.formula" in _codes(rendered)

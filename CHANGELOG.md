@@ -10,8 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `Sheet.conditional_formats`: the sheet's conditional formatting rules whose ranges touch the range
   read, by priority, each a `ConditionalRule` (priority, type, areas, `stop_if_true`, its format,
-  formulas, `cellIs` operator, and `status`, whether sheetpeek computes the rule). Nothing is drawn
-  from them yet; a sheet with rules still reports them under `cf`.
+  formulas, `cellIs` operator, and `status`, whether sheetpeek computes the rule).
+- Conditional formatting rules of the types `expression` and `cellIs` are drawn: where a rule is
+  true (computed by xlrecalc), its format's font, fill and borders show in the cell's
+  `display_style`, the higher-priority rule winning each property and `stopIfTrue` stopping lower
+  rules, as in Excel. A rule sheetpeek cannot compute (another type, a function xlrecalc does not
+  compute, a reference past the range read or to another sheet) is reported `cf.formula`, and the
+  properties it would hold back from lower rules `cf.suppressed`. A rule's number format and
+  alignment do not change the cell's text yet. Other rule types are still reported under `cf`.
 - `DifferentialFormat.size`, `.vert_align`, `.number_format` and `.h_align`: what a conditional
   format's `<dxf>` may set besides fonts, fills and borders. A table style's leaves them `None`.
 
