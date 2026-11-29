@@ -244,6 +244,9 @@ class Window:
     postprocess: Callable[[Path], None] | None = None
     """An edit of the saved workbook before it is copied into the job (``capture.screen.run``'s
     ``postprocess``)."""
+    refused: Callable[[str], dict[str, str]] | None = None
+    """The record of a window whose workbook Excel refuses, from Excel's message; without it a
+    refusal ends the read."""
 
     @property
     def stem(self) -> str:
@@ -296,18 +299,21 @@ def _text_steps_window(group: str, suite: str = "text_steps") -> Window:
 
 
 WINDOWS_OF = {
-    "cf_package": (
+    "cf_package": tuple(
         Window(
             "cf_package",
-            cf_package.fill,
-            (*(cell for _, _, cell, _ in cf_package.cases()), "C2"),
+            lambda ws, group=group: cf_package.fill(ws, group),
+            (*(cell for _, cell, _ in cf_package.cases(group)), "C2"),
             cf_package.MARKERS,
             cf_package.ZOOMS,
-            cf_package.measure,
+            lambda cap, group=group: cf_package.measure(cap, group),
             cf_package.COLUMNS,
             "C2",
-            postprocess=cf_package.postprocess,
-        ),
+            name=f"cf_package_{group}",
+            postprocess=cf_package.postprocess(group),
+            refused=lambda message, group=group: cf_package.refused(group, message),
+        )
+        for group in cf_package.GROUPS
     ),
     "cf_icons": (
         Window(
@@ -1160,12 +1166,19 @@ def _read_windows(
         records: list[dict[str, str]] = []
         grays, zooms = set(), {}
         for window in windows:
-            steps = _results(by_file[f"{window.stem}.xlsx"])
+            book = by_file[f"{window.stem}.xlsx"]
+            if book.get("status") == "refused" and window.refused is not None:
+                error = book.get("error") or next(
+                    (st.get("error") for st in book["steps"] if st.get("error")), {}
+                )
+                records.append(window.refused(str((error or {}).get("description", "refused"))))
+                continue
+            steps = _results(book)
             for cap in window_captures(window, steps, result / "artifacts"):
                 grays.add("".join(f"{c:02X}" for c in cap.gridline))
                 records += window.measure(cap)
             zooms.update(dict.fromkeys(window.zooms))
-        if len(grays) != 1:
+        if len(grays) > 1 or (not grays and not all(w.refused for w in windows)):
             raise ValueError(f"{suite}: the pictures show different gridline grays {grays}")
         _, lines = _job_lines(group, outcome, manifest_doc, "capture_window (capture job)")
         controls = ", ".join(dict.fromkeys(w.control for w in windows))
@@ -1174,7 +1187,8 @@ def _read_windows(
         with path.open("w", encoding="utf-8", newline="\n") as out:
             out.write("\n".join(lines) + "\n")
             out.write(f"# zooms: {','.join(str(z) for z in zooms)}\n")
-            out.write(f"# gridline: {grays.pop()} (measured: {controls}'s bottom edge)\n")
+            gray = grays.pop() if grays else ""
+            out.write(f"# gridline: {gray} (measured: {controls}'s bottom edge)\n")
             out.write(f"# suite: {suite}\n" + "\t".join(columns) + "\n")
             for record in records:
                 out.write("\t".join(record.get(c, "") for c in columns) + "\n")

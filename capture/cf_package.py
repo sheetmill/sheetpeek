@@ -4,25 +4,28 @@
     uv run --group capture python -m capture.screen read cf_package     # the saved captures again
     uv run --group capture python -m capture.cf_package build PATH      # the workbook only
 
-ARCHITECTURE.md §4.21. One sheet at zoom 100, column C 36 characters wide, rows 20 pt. openpyxl
-writes no ``x14`` rules, so the sheet's ``extLst`` is written into its XML after the save
+ARCHITECTURE.md §4.21. Each group (:data:`GROUPS`) is a workbook of its own, one sheet at zoom
+100, column C 36 characters wide, rows 20 pt, since Excel may refuse a file for what it holds: a
+refusal is the group's answer, kept as its one row (``case`` ``refused:`` and Excel's message).
+openpyxl writes no ``x14`` rules, so each sheet's ``extLst`` is written into its XML after the save
 (``postprocess``). Groups:
 
-- ``uri``: five cells, each under one rule in an ``<ext>`` of its own holding only
-  ``x14:conditionalFormattings``: an ``expression`` rule (``xm:f`` ``TRUE``) whose inline
-  ``x14:dxf`` is a red fill. The ``<ext>``'s ``uri`` is the conditional formatting extension's,
-  ``{78C0D931-6437-407d-A8EE-F0AAD7539E65}``, as Excel writes it; with ``407D`` in upper case;
-  all in lower case; all in upper case; and without its braces. A red cell is a rule Excel read.
-- ``id``: two blocks of three values (0, 5, 10), each under a 2007 ``dataBar`` rule whose
-  ``x14:id`` names an extension ``dataBar`` with ``gradient="0"``, ``minLength="0"`` and
-  ``maxLength="100"``: once with the extension rule's ``id`` written as the base rule's, once with
-  it in lower case where the base rule's is in upper case. A solid bar the cell's full room long at
-  10 is the pair joined; a fading bar 90 % long is the 2007 bar alone.
+- ``uri_exact``, ``uri_407D``, ``uri_lower``, ``uri_upper``, ``uri_braces``: C4 under one rule in
+  an ``<ext>`` holding only ``x14:conditionalFormattings``, an ``expression`` rule (``xm:f``
+  ``TRUE``) whose inline ``x14:dxf`` is a red fill. The ``<ext>``'s ``uri`` is the conditional
+  formatting extension's, ``{78C0D931-6437-407d-A8EE-F0AAD7539E65}``, as Excel writes it; with
+  ``407D`` in upper case; all in lower case; all in upper case; without its braces. A red cell is
+  a rule Excel read.
+- ``id_exact``, ``id_case``: C4 to C6 (0, 5, 10) under a 2007 ``dataBar`` rule whose ``x14:id``
+  names an extension ``dataBar`` with ``gradient="0"``, ``minLength="0"`` and
+  ``maxLength="100"``: with the extension rule's ``id`` as the base rule writes it, and in lower
+  case where the base rule's is upper case. A solid bar the cell's full room long at 10 is the
+  pair joined; a fading bar 90 % long is the 2007 bar alone.
 
 Measured per cell, as ``cf_bars`` measures (inside the cell, past its gridlines): the drawn run
-along the middle row and its colors at both ends; and for the ``uri`` cells the display format's
-fill. ``read`` writes ``tests/captures/cf_package.tsv``. The Windows job group ``cf_package``
-captures the same window.
+along the middle row and its colors at both ends, and the display format's fill. ``read`` writes
+``tests/captures/cf_package.tsv``. The Windows job group ``cf_package`` captures each group's
+window.
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ from __future__ import annotations
 import re
 import sys
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -58,10 +62,16 @@ IDS = (
     ("id in another case", _ID % "B", (_ID % "B").lower()),
 )
 """Each pair: its name, the base rule's ``x14:id`` and the extension rule's ``id``."""
-URI_ROWS = tuple(range(4, 4 + len(URIS)))
-BAR_ROWS = ((10, 11, 12), (14, 15, 16))
+URI_GROUPS = dict(
+    zip(("uri_exact", "uri_407D", "uri_lower", "uri_upper", "uri_braces"), URIS, strict=True)
+)
+ID_GROUPS = dict(zip(("id_exact", "id_case"), IDS, strict=True))
+GROUPS = (*URI_GROUPS, *ID_GROUPS)
+"""Each group is a workbook of its own: Excel may refuse one's file, which is the answer."""
+URI_ROW = 4
+BAR_ROWS = (4, 5, 6)
 BAR_VALUES = (0, 5, 10)
-MARKERS = ("B2", "E18")
+MARKERS = ("B2", "E8")
 COLUMNS = (
     "group", "case", "cell", "value", "inside_width", "display_fill", "drawn_left", "drawn_right",
     "color_start", "color_end",
@@ -70,34 +80,32 @@ _X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
 _XM = "http://schemas.microsoft.com/office/excel/2006/main"
 
 
-def cases() -> list[tuple[str, str, str, Any]]:
-    """Every measured cell: group, case, cell, value."""
-    found: list[tuple[str, str, str, Any]] = [
-        ("uri", name, f"C{row}", "x") for (name, _), row in zip(URIS, URI_ROWS, strict=True)
-    ]
-    for (name, _, _), rows in zip(IDS, BAR_ROWS, strict=True):
-        found += [("id", name, f"C{r}", v) for r, v in zip(rows, BAR_VALUES, strict=True)]
-    return found
+def cases(group: str) -> list[tuple[str, str, Any]]:
+    """A group's measured cells: case, cell, value."""
+    if group in URI_GROUPS:
+        return [(URI_GROUPS[group][0], f"C{URI_ROW}", "x")]
+    name = ID_GROUPS[group][0]
+    return [(name, f"C{r}", v) for r, v in zip(BAR_ROWS, BAR_VALUES, strict=True)]
 
 
-def fill(ws: Any) -> list[str]:
-    """Write the cells and the 2007 bars into ``ws``; ``postprocess`` adds the extensions."""
+def fill(ws: Any, group: str) -> list[str]:
+    """Write a group's cells (and its 2007 bars) into ``ws``; ``postprocess`` adds the rest."""
     ws.column_dimensions["B"].width = 3
     ws.column_dimensions["C"].width = 36
     ws.column_dimensions["D"].width = 3
-    for row in range(URI_ROWS[0], BAR_ROWS[-1][-1] + 1):
+    for row in range(URI_ROW, BAR_ROWS[-1] + 1):
         ws.row_dimensions[row].height = 20
-    for row in URI_ROWS:
-        ws[f"C{row}"] = "x"
-    for rows in BAR_ROWS:
-        for r, v in zip(rows, BAR_VALUES, strict=True):
+    if group in URI_GROUPS:
+        ws[f"C{URI_ROW}"] = "x"
+    else:
+        for r, v in zip(BAR_ROWS, BAR_VALUES, strict=True):
             ws[f"C{r}"] = v
             ws[f"C{r}"].number_format = ";;;"
         ws.conditional_formatting.add(
-            f"C{rows[0]}:C{rows[-1]}",
+            f"C{BAR_ROWS[0]}:C{BAR_ROWS[-1]}",
             DataBarRule(start_type="min", end_type="max", color="FF638EC6"),
         )
-    return [cell for _, _, cell, _ in cases()]
+    return [cell for _, cell, _ in cases(group)]
 
 
 def _uri_ext(uri: str, row: int, priority: int) -> str:
@@ -123,78 +131,86 @@ def _bar_ext(ext_id: str, rows: tuple[int, ...]) -> str:
     )
 
 
-def postprocess(path: Path) -> None:
-    """Add each base bar's ``x14:id`` and the sheet's ``extLst`` to the saved workbook."""
-    with zipfile.ZipFile(path) as archive:
-        items = [(info, archive.read(info.filename)) for info in archive.infolist()]
-    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
-        for info, data in items:
-            if info.filename == "xl/worksheets/sheet1.xml":
-                text = xmlform.standard_form(data.decode("utf-8"))
-                if "<extLst>" in text:
-                    raise ValueError("the sheet already holds an extLst")
-                for (_, base_id, _), rows in zip(IDS, BAR_ROWS, strict=True):
-                    block = re.compile(
-                        rf'(<conditionalFormatting sqref="C{rows[0]}:C{rows[-1]}">.*?</dataBar>)',
-                        re.S,
-                    )
-                    tag = (
-                        f'<extLst><ext uri="{BAR_URI}" xmlns:x14="{_X14}">'
-                        f"<x14:id>{base_id}</x14:id></ext></extLst>"
-                    )
-                    text, count = block.subn(lambda m, tag=tag: m.group(1) + tag, text)
-                    if count != 1:
-                        raise ValueError(f"no data bar rule over C{rows[0]}")
-                bars = "".join(
-                    _bar_ext(ext_id, rows)
-                    for (_, _, ext_id), rows in zip(IDS, BAR_ROWS, strict=True)
-                )
-                exts = [
-                    f'<ext uri="{URI}" xmlns:x14="{_X14}"><x14:conditionalFormattings>'
-                    f"{bars}</x14:conditionalFormattings></ext>"
-                ]
-                exts += [
-                    _uri_ext(uri, row, 11 + k)
-                    for k, ((_, uri), row) in enumerate(zip(URIS, URI_ROWS, strict=True))
-                ]
-                text = text.replace("</worksheet>", f"<extLst>{''.join(exts)}</extLst></worksheet>")
-                data = text.encode("utf-8")
-            archive.writestr(info, data)
+def postprocess(group: str) -> Callable[[Path], None]:
+    """The edit that adds a group's extension (and a bar's ``x14:id``) to its saved workbook."""
+
+    def edit(path: Path) -> None:
+        with zipfile.ZipFile(path) as archive:
+            items = [(info, archive.read(info.filename)) for info in archive.infolist()]
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+            for info, data in items:
+                if info.filename == "xl/worksheets/sheet1.xml":
+                    data = _extended(xmlform.standard_form(data.decode("utf-8")), group)
+                    data = data.encode("utf-8")
+                archive.writestr(info, data)
+
+    return edit
 
 
-def build(path: Path) -> list[str]:
+def _extended(text: str, group: str) -> str:
+    if "<extLst>" in text:
+        raise ValueError("the sheet already holds an extLst")
+    if group in URI_GROUPS:
+        ext = _uri_ext(URI_GROUPS[group][1], URI_ROW, 11)
+    else:
+        _, base_id, ext_id = ID_GROUPS[group]
+        block = re.compile(r'(<conditionalFormatting sqref="C\d+:C\d+">.*?</dataBar>)', re.S)
+        tag = (
+            f'<extLst><ext uri="{BAR_URI}" xmlns:x14="{_X14}">'
+            f"<x14:id>{base_id}</x14:id></ext></extLst>"
+        )
+        text, count = block.subn(lambda m: m.group(1) + tag, text)
+        if count != 1:
+            raise ValueError("no data bar rule")
+        ext = (
+            f'<ext uri="{URI}" xmlns:x14="{_X14}"><x14:conditionalFormattings>'
+            f"{_bar_ext(ext_id, BAR_ROWS)}</x14:conditionalFormattings></ext>"
+        )
+    return text.replace("</worksheet>", f"<extLst>{ext}</extLst></worksheet>")
+
+
+def build(path: Path, group: str = "uri_exact") -> list[str]:
     wb = openpyxl.Workbook()
     wb.active.title = "Package"
-    placed = fill(wb.active)
+    placed = fill(wb.active, group)
     wb.save(path)
-    postprocess(path)
+    postprocess(group)(path)
     return placed
 
 
 def run() -> None:
-    """Capture the window, then write the TSV (needs Excel)."""
+    """Capture each group's window, a refusal kept as its answer, then write the TSV."""
     from capture.screen.run import capture
+    from capture.screen.session import ExcelError
 
-    capture(
-        fill,
-        cells=[cell for _, _, cell, _ in cases()],
-        out=BUILD_DIR,
-        markers=MARKERS,
-        zooms=ZOOMS,
-        name="cf_package",
-        postprocess=postprocess,
-    )
+    for group in GROUPS:
+        try:
+            capture(
+                lambda ws, group=group: fill(ws, group),
+                cells=[cell for _, cell, _ in cases(group)],
+                out=BUILD_DIR / group,
+                markers=MARKERS,
+                zooms=ZOOMS,
+                name=f"cf_package_{group}",
+                postprocess=postprocess(group),
+            )
+        except ExcelError as error:
+            out = BUILD_DIR / group
+            out.mkdir(parents=True, exist_ok=True)
+            reason = str(error).rpartition("execution error: ")[2].strip() or str(error)
+            (out / "refused.txt").write_text(reason + "\n", encoding="utf-8")
+            print(f"{group}: Excel refused the file", file=sys.stderr)
     write()
 
 
-def measure(cap: Any) -> list[dict[str, str]]:
-    """Every cell's record."""
+def measure(cap: Any, group: str) -> list[dict[str, str]]:
+    """A group's records."""
     from capture.cf_bars import _drawn, _hex
     from capture.cf_rules import _value_text
     from capture.screen.ink import content_box, pt
 
     records = []
-    for group, name, cell, value in cases():
+    for name, cell, value in cases(group):
         left, top, right, bottom = content_box(cap, cell)
         record = {
             "group": group,
@@ -217,26 +233,41 @@ def measure(cap: Any) -> list[dict[str, str]]:
     return records
 
 
+def refused(group: str, reason: str) -> dict[str, str]:
+    """A group whose file Excel refused: its one row."""
+    return {"group": group, "case": f"refused: {reason}"}
+
+
 def write() -> None:
     """Measure the saved captures again (no Excel) and write ``cf_package.tsv``."""
     from capture.screen.run import header, load
 
-    first = header(BUILD_DIR)
-    records = [record for cap in load(BUILD_DIR) for record in measure(cap)]
-    with open(OUTPUT, "w", encoding="utf-8", newline="\n") as out:
+    records: list[dict[str, str]] = []
+    first: dict[str, str] = {}
+    for group in GROUPS:
+        out = BUILD_DIR / group
+        if (out / "refused.txt").exists():
+            records.append(
+                refused(group, (out / "refused.txt").read_text(encoding="utf-8").strip())
+            )
+            continue
+        first = first or header(out)
+        records += [record for cap in load(out) for record in measure(cap, group)]
+    with open(OUTPUT, "w", encoding="utf-8", newline="\n") as out_file:
         for key, value in first.items():
             if key not in ("markers", "suite", "workbooks_open_after"):
-                out.write(f"# {key}: {value}\n")
-        out.write("# suite: cf_package\n" + "\t".join(COLUMNS) + "\n")
+                out_file.write(f"# {key}: {value}\n")
+        out_file.write("# suite: cf_package\n" + "\t".join(COLUMNS) + "\n")
         for record in records:
-            out.write("\t".join(record.get(c, "") for c in COLUMNS) + "\n")
+            out_file.write("\t".join(record.get(c, "") for c in COLUMNS) + "\n")
     print(f"{len(records)} rows written to {OUTPUT}")
 
 
 def main(argv: list[str]) -> int:
     if len(argv) == 2 and argv[0] == "build":
-        placed = build(Path(argv[1]))
-        print(f"{len(placed)} cells in {argv[1]}")
+        for group in GROUPS:
+            build(Path(argv[1]) / f"cf_package_{group}.xlsx", group)
+        print(f"{len(GROUPS)} workbooks in {argv[1]}")
         return 0
     if argv == ["run"]:
         run()
