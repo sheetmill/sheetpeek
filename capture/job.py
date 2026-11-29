@@ -64,6 +64,7 @@ Groups:
   ``tests/captures/windows/wrap_steps.tsv``.
 - ``cf_bars``: the screen suite ``cf_bars``'s window, captured at zoom 100 as ``borders_fills``'
   windows are, measured with the suite's own code; the gray is measured on C2.
+- ``cf_icons``: the screen suite ``cf_icons``'s window, as ``cf_bars``'.
 - ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
   and font color (``read_format`` with ``display``) and its text (``read`` of ``text``) read,
   into ``tests/captures/windows/cf_rules.tsv`` (the suite's columns).
@@ -95,6 +96,7 @@ from capture import (
     borders,
     cell_text,
     cf_bars,
+    cf_icons,
     cf_rules,
     cf_scales,
     cf_stacking,
@@ -139,6 +141,7 @@ GROUPS = {
     "cf_stacking": ("cf_stacking",),
     "cf_scales": ("cf_scales",),
     "cf_bars": ("cf_bars",),
+    "cf_icons": ("cf_icons",),
 }
 FITTED_GROUPS = ("styled", "scripts")
 """``row_height_fitted``'s groups in the job ``fitted_rows``."""
@@ -197,6 +200,8 @@ PURPOSES = {
     "rule a row drawing a red fill, read from Excel.",
     "cf_bars": "sheetpeek capture group cf_bars: a window picture at zoom 100 of data bars over "
     "values of every kind, with their stops, lengths and colors varied (suite cf_bars)",
+    "cf_icons": "sheetpeek capture group cf_icons: a window picture at zoom 100 of icon sets, "
+    "every 2007 set's icons, their thresholds and the text beside them (suite cf_icons)",
     "cf_scales": "sheetpeek capture group cf_scales: the fill Excel displays, and the text it "
     "shows, in cells under color scales of two and three colors with every kind of stop, read "
     "from Excel.",
@@ -285,6 +290,18 @@ def _text_steps_window(group: str, suite: str = "text_steps") -> Window:
 
 
 WINDOWS_OF = {
+    "cf_icons": (
+        Window(
+            "cf_icons",
+            cf_icons.fill,
+            (*(cell for _, cell, _ in cf_icons.cases()), "C2"),
+            cf_icons.MARKERS,
+            cf_icons.ZOOMS,
+            cf_icons.measure,
+            cf_icons.COLUMNS,
+            "C2",
+        ),
+    ),
     "cf_bars": (
         Window(
             "cf_bars",
