@@ -1924,7 +1924,8 @@ turning the icons; text, logicals and blanks take none (`cf_icons`, both platfor
 sheetpeek gives them). `RenderedCell.icon` is an `IconDraw` (the set, the icon's index in the
 set's order, the rule's priority); only the highest-priority icon on a cell is drawn. Where the
 rule that draws a cell's bar or icon has `showValue="0"`, the cell shows no text
-(`RenderedCell.value_shown` false) in every output. No output draws icons yet: each reports
+(`RenderedCell.value_shown` false) in every output (captured for an icon set; for a data bar
+unverified: no capture in this repository yet). No output draws icons yet: each reports
 `cf.icon`. Excel for Mac draws its own, shaded artwork, Excel for Windows flat icons in one color
 each. Custom icon mixes and the extension's sets are not computed yet. Every other type is "not
 computed by sheetpeek yet" and reported under `cf`.
