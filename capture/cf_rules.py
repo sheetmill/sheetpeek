@@ -112,6 +112,8 @@ def _text(kind: str, operator: str, text: str, formula: str, values: tuple[Any, 
 TEXTS = ("abc", "xABx", "ab", "AB", "ba", 1, 12, True, None, NA)
 WILD = ("abc", "axc", "a?c", "ac", "a*c", "aXYc", 1)
 BLANKS = (None, EMPTY, "  ", "x", 0, NA, DIV)
+"""``"  "`` is written without ``xml:space="preserve"`` (``_area_order``): Excel reads it as empty
+text, as sheetpeek does."""
 PERIOD_DAYS = (-40, -8, -7, -6, -1, 0, "=TODAY()+0.5", 1, 6, 7, 8, 40, None)
 RANKED = (5, 3, 9, 1, 9, 7, "x", True, None, NA, 2)
 AVERAGED = (1, 2, 3, 4, 10, "x", None, 4.0)
@@ -337,7 +339,13 @@ def build(path: Path) -> Path:
 
 
 def _area_order(path: Path) -> None:
-    """Write each range in the case's order: openpyxl keeps a range's areas as a set."""
+    """Write each range in the case's order: openpyxl keeps a range's areas as a set.
+
+    The sheet is also written in the standard library writer's form whichever writer openpyxl
+    used: that writer stores a text of spaces without ``xml:space="preserve"``, which Excel reads
+    as empty text, and the captures were taken of that form; lxml's writer adds the attribute,
+    and the cell would hold its spaces.
+    """
     orders = {frozenset(_ranges(c).split()): _ranges(c) for c in CASES if " " in _ranges(c)}
     with zipfile.ZipFile(path) as archive:
         items = [(info, archive.read(info.filename)) for info in archive.infolist()]
@@ -349,6 +357,7 @@ def _area_order(path: Path) -> None:
         for info, data in items:
             if info.filename == "xl/worksheets/sheet1.xml":
                 text = xmlform.standard_form(data.decode("utf-8"))
+                text = text.replace('<t xml:space="preserve">', "<t>")
                 data = re.sub(r'sqref="([^"]*)"', ordered, text).encode("utf-8")
             archive.writestr(info, data)
 
