@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   read, by priority, each a `ConditionalRule` (priority, type, areas, `stop_if_true`, its format,
   formulas, `cellIs` operator, `time_period`, `color_scale`, and `status`, whether sheetpeek
   computes the rule), and `ColorScale` and `Cfvo`, a color scale's stops and colors, and
-  `DataBar` and `IconSet`, a data bar's and an icon set's.
+  `DataBar` and `IconSet`, a data bar's and an icon set's stops and settings.
 - Conditional formatting rules of the types `expression`, `cellIs`, `containsText`,
   `notContainsText`, `beginsWith`, `endsWith`, `containsBlanks`, `notContainsBlanks`,
   `containsErrors`, `notContainsErrors` and `timePeriod` are drawn (the text, blank and error types

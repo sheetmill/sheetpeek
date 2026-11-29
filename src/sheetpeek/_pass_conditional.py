@@ -6,12 +6,12 @@ the text, blank and error rules, through xlrecalc's ``ConditionalFormula``; ``ti
 period, ``_cf_period``; ``colorScale`` by its numbers, ``_cf_scale``, its color the fill;
 ``dataBar`` likewise, its bar not style but ``Draft.data_bars``, the highest one drawn)
 that is true there sets each property of its format that no higher true rule has set; a true
-``stopIfTrue`` rule ends the walk. A rule sheetpeek cannot compute on a cell (another type, a
-function xlrecalc does not compute, a reference it cannot read) is our choice, since Excel
-always computes its rules: lower rules do not draw the properties its format sets there, and
-none of them draws there at all when it has ``stopIfTrue``; both are reported ``cf.suppressed``,
-the rule itself ``cf.formula``. Which rule wins each property is captured on both platforms
-(``cf_stacking``).
+``stopIfTrue`` rule ends the walk. How sheetpeek handles a rule it cannot compute on a cell
+(another type, a function xlrecalc does not compute, a reference it cannot read) is its own
+choice, since Excel always computes its rules: lower rules do not draw the properties its
+format sets there, and none of them draws there at all when it has ``stopIfTrue``; both are
+reported ``cf.suppressed``, the rule itself ``cf.formula``. Which rule wins each property is
+captured on both platforms (``cf_stacking``).
 """
 
 from __future__ import annotations
