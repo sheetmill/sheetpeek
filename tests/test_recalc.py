@@ -605,8 +605,7 @@ def test_a_formula_computes_as_the_platform_excel_computes_it(tmp_path):
 
 
 def test_the_loader_gets_the_platform_and_the_regional_settings(tmp_path, monkeypatch):
-    # xlrecalc 0.11 computes en-US settings only, so no value tells them apart yet: the loader is
-    # given what the sheet is read with.
+    # The loader is given the platform and the regional settings the sheet is read with.
     given = []
     original = xlrecalc.Loader
 
