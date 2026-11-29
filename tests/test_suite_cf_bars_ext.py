@@ -41,3 +41,8 @@ def test_the_extension_is_joined_to_each_extended_rule(built):
     assert text.count('<x14:cfRule type="dataBar"') == len(extended)
     assert 'direction="rightToLeft"' in text
     assert '<x14:negativeBorderColor rgb="FF00B050" />' in text
+
+
+def test_the_cases_fit_one_window_on_both_platforms():
+    # Windows' window holds about 40 rows of 20 pt under its ribbon at zoom 100.
+    assert (suite.LAST_ROW - suite.TOP + 1) * 20 < 700

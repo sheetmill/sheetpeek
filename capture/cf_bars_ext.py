@@ -4,8 +4,9 @@
     uv run --group capture python -m capture.screen read cf_bars_ext   # the saved captures again
     uv run --group capture python -m capture.cf_bars_ext build PATH    # the workbook only
 
-ARCHITECTURE.md §4.21. Laid out as ``cf_bars`` (blocks of values down columns C and F, 36
-characters wide, rows 20 pt, an empty row between blocks, the values hidden with ``;;;``). Each
+ARCHITECTURE.md §4.21. Laid out as ``cf_bars`` (blocks of values down columns, 36
+characters wide, rows 20 pt, an empty row between blocks, the values hidden with ``;;;``), in
+three block columns, C, F and I, so that the window holds every row on both platforms. Each
 case's rule is a 2007 ``<dataBar>`` (``min`` to ``max``, blue ``638EC6``) whose ``x14:id`` names an
 extension ``dataBar`` in the sheet's one conditional formatting extension, as Excel writes them;
 openpyxl writes no extension, so each is added to the saved sheet's XML (``postprocess``). The
@@ -51,7 +52,7 @@ from capture.cf_package import _X14, _XM, BAR_URI, URI
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_DIR = ROOT / "capture" / "build" / "cf_bars_ext"
 OUTPUT = ROOT / "tests" / "captures" / "cf_bars_ext.tsv"
-BLOCK_COLUMNS = ("C", "F")
+BLOCK_COLUMNS = ("C", "F", "I")
 TOP = 4
 ZOOMS = (100,)
 BLUE = "FF638EC6"
@@ -105,11 +106,11 @@ GROUPS = ("fills", "negatives", "shown")
 
 
 def _placed() -> list[tuple[str, int]]:
-    """Each case's column and first row."""
-    half = (len(CASES) + 1) // 2
+    """Each case's column and first row: the cases in order, a third of them a column."""
+    share = -(-len(CASES) // len(BLOCK_COLUMNS))
     found, rows = [], dict.fromkeys(BLOCK_COLUMNS, TOP)
     for k, case in enumerate(CASES):
-        column = BLOCK_COLUMNS[0] if k < half else BLOCK_COLUMNS[1]
+        column = BLOCK_COLUMNS[k // share]
         found.append((column, rows[column]))
         rows[column] += len(case.values) + 1
     return found
@@ -117,7 +118,7 @@ def _placed() -> list[tuple[str, int]]:
 
 PLACED = _placed()
 LAST_ROW = max(row + len(case.values) - 1 for case, (_, row) in zip(CASES, PLACED, strict=True))
-MARKERS = ("B2", f"H{LAST_ROW + 2}")
+MARKERS = ("B2", f"K{LAST_ROW + 2}")
 
 
 def cases() -> list[tuple[Case, str, Any]]:
@@ -141,7 +142,7 @@ def _id(k: int) -> str:
 
 def fill(ws: Any) -> list[str]:
     """Write every case into ``ws``; its value cells."""
-    for narrow in ("B", "D", "E", "G"):
+    for narrow in ("B", "D", "E", "G", "H", "J"):
         ws.column_dimensions[narrow].width = 3
     for column in BLOCK_COLUMNS:
         ws.column_dimensions[column].width = 36
