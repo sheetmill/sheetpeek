@@ -11,10 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Sheet.conditional_formats`: the sheet's conditional formatting rules whose ranges touch the range
   read, by priority, each a `ConditionalRule` (priority, type, areas, `stop_if_true`, its format,
   formulas, `cellIs` operator, and `status`, whether sheetpeek computes the rule).
-- Conditional formatting rules of the types `expression` and `cellIs` are drawn: where a rule is
-  true (computed by xlrecalc), its format's font, fill and borders show in the cell's
-  `display_style`, the higher-priority rule winning each property and `stopIfTrue` stopping lower
-  rules, as in Excel. A rule sheetpeek cannot compute (another type, a function xlrecalc does not
+- Conditional formatting rules of the types `expression`, `cellIs`, `containsText`,
+  `notContainsText`, `beginsWith`, `endsWith`, `containsBlanks`, `notContainsBlanks`,
+  `containsErrors` and `notContainsErrors` are drawn (the text, blank and error types by their
+  stored formula, as Excel follows it): where a rule is true (computed by xlrecalc), its format's
+  font, fill (a gradient included) and borders show in the cell's `display_style`, the
+  higher-priority rule winning each property and `stopIfTrue` stopping lower rules, as in Excel. A rule sheetpeek cannot compute (another type, a function xlrecalc does not
   compute, a reference past the range read or to another sheet) is reported `cf.formula`, and the
   properties it would hold back from lower rules `cf.suppressed`. A true rule's number format and
   horizontal alignment change the cell's text and its alignment in every output. Other rule types

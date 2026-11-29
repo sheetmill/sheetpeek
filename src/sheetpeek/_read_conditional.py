@@ -14,7 +14,20 @@ from sheetpeek._style import Context
 
 _MAX_ROW, _MAX_COL = 1_048_576, 16_384
 _AREA = re.compile(r"^\$?([A-Za-z]{1,3})?\$?(\d{1,7})?(?::\$?([A-Za-z]{1,3})?\$?(\d{1,7})?)?$")
-COMPUTED = ("expression", "cellIs")
+FORMULA_TYPES = (
+    "expression",
+    "containsText",
+    "notContainsText",
+    "beginsWith",
+    "endsWith",
+    "containsBlanks",
+    "notContainsBlanks",
+    "containsErrors",
+    "notContainsErrors",
+)
+"""The rule types whose stored formula decides where they apply: Excel follows a text, blank or
+error rule's formula, not its attributes (capture ``windows/cf_rules``)."""
+COMPUTED = ("cellIs", *FORMULA_TYPES)
 """The rule types sheetpeek computes, through xlrecalc."""
 NOT_COMPUTED = "not computed by sheetpeek yet"
 """The status of every other rule type."""

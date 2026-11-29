@@ -27,6 +27,12 @@ KNOWN = {
     for cell, reason in {
         "D28": 'COUNTIF($B28:$K28,D28) with D28 the number 3 counts the text "3" in G28 in '
         "Excel (two, so the cell is marked); xlrecalc's COUNTIF counts the number only",
+        **{
+            cell: f"notContainsBlanks marks the error in {cell} in Excel, where its formula "
+            "LEN(TRIM(c))>0 gives an error: the rule's own semantics, not its formula's (asked "
+            "of xlrecalc)"
+            for cell in ("G42", "H42")
+        },
     }.items()
 }
 """Known deviations: (platform, cell) and the reason."""
@@ -87,8 +93,8 @@ def test_sheetpeek_marks_the_cells_excel_marks(built, platform):
     }
     assert set(wrong) == {cell for (p, cell) in KNOWN if p == platform}, wrong
     computed = sum(m is not None for m in marks.values())
-    # cellIs 128, expression 137 (INFO's row not), base 15
-    assert computed == 280
+    # cellIs 128, expression 137 (INFO's row not), base 15, text 64, blanks 28
+    assert computed == 372
 
 
 @pytest.mark.excel

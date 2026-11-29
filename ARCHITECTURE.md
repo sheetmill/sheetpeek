@@ -1884,9 +1884,13 @@ areas (whole columns and rows included), `stopIfTrue`, formulas, `cellIs` operat
 number format and horizontal alignment included. Rules come from xlio, which joins a rule with its
 Excel 2010 (`x14`) half and reads that extension only under the URI Excel reads, compared exactly.
 Only the rules whose areas touch the range read are kept. `status` says whether sheetpeek computes
-the rule: `expression` and `cellIs` rules are computed through xlrecalc's `ConditionalFormula`
-(`parse` and `cell_is`, then `applies` on each cell, with the platform and regional settings the
-sheet is read with); every other type is "not computed by sheetpeek yet" and reported under `cf`.
+the rule: `cellIs` rules are computed through xlrecalc's `ConditionalFormula.cell_is`, and the
+types whose stored formula decides where they apply through `ConditionalFormula.parse` of that
+formula: `expression`, and the text (`containsText`, `notContainsText`, `beginsWith`, `endsWith`),
+blank and error rules, whose attributes Excel does not follow (a `containsText` rule whose formula
+is `TRUE` marks every cell); then `applies` on each cell, with the platform and regional settings
+the sheet is read with. Every other type is "not computed by sheetpeek yet" and reported under
+`cf`.
 
 The layout's conditional pass (`_pass_conditional`, after the tables pass) takes the rules by
 priority on each cell of their areas in the range laid out. A computed rule that is true there
@@ -1908,7 +1912,9 @@ Captured on both platforms, which agree cell for cell (`cf_rules`, `cf_stacking`
 `cellIs` and `expression` rules mark over numbers, numbers as text, text, logicals, blanks and
 errors, a rule's relative references measured from the top-left of the box around all its areas
 whatever their order (280 cells as sheetpeek marks them but one: Excel's `COUNTIF` with a number
-criterion also counts that number stored as text, xlrecalc's does not); each property taken from
+criterion also counts that number stored as text, xlrecalc's does not), and the cells the text,
+blank and error rules mark (92 cells as sheetpeek marks them but two: `notContainsBlanks` marks an
+error cell, where its formula `LEN(TRIM(c))>0` gives an error); each property taken from
 the highest true rule that sets it, `stopIfTrue` ending the walk only where its rule is true, a
 `<b val="0"/>` un-bolding a lower rule's bold and the cell's own, a rule's font, fill, number
 format, alignment and sides laid over the cell's own and over a table style's, a solid fill over an

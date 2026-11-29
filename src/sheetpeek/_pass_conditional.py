@@ -1,7 +1,8 @@
 """The conditional formats pass: each rule's format over the cells where it is true (§4.21).
 
 Rules are taken by priority on each cell of the range laid out. A rule sheetpeek computes
-(``status == "shown"``: ``expression`` and ``cellIs``, through xlrecalc's ``ConditionalFormula``)
+(``status == "shown"``: ``cellIs``, and the types whose stored formula decides, ``expression`` and
+the text, blank and error rules, through xlrecalc's ``ConditionalFormula``)
 that is true there sets each property of its format that no higher true rule has set; a true
 ``stopIfTrue`` rule ends the walk. A rule sheetpeek cannot compute on a cell (another type, a
 function xlrecalc does not compute, a reference it cannot read) is our choice, since Excel
@@ -20,6 +21,7 @@ import xlrecalc
 
 from sheetpeek._conditional_model import SHOWN, ConditionalRule
 from sheetpeek._dxf import overlay
+from sheetpeek._read_conditional import FORMULA_TYPES
 from sheetpeek._table_model import DifferentialFormat
 
 if TYPE_CHECKING:
@@ -94,7 +96,7 @@ def _formula(rule: ConditionalRule, sheet: Sheet) -> xlrecalc.ConditionalFormula
                 platform=sheet.platform,
                 regional_settings=sheet.regional_settings,
             )
-        if rule.type == "expression" and rule.formulas:
+        if rule.type in FORMULA_TYPES and rule.formulas:
             return xlrecalc.ConditionalFormula.parse(
                 rule.formulas[0],
                 sqref=sqref,
