@@ -412,8 +412,12 @@ def _sheet_views(context: SheetContext, child: ET.Element) -> None:
 
 @rule("conditionalFormatting")
 def _conditional(context: SheetContext, child: ET.Element) -> None:
-    if rules := sum(1 for _ in child.iter(f"{{{_MAIN}}}cfRule")):
-        _report(context.collector, "cf", count=rules)
+    # The types the layout draws are reported there, where one cannot be computed (§4.21).
+    from sheetpeek._read_conditional import COMPUTED
+
+    rules = child.iter(f"{{{_MAIN}}}cfRule")
+    if count := sum(1 for r in rules if r.get("type") not in COMPUTED):
+        _report(context.collector, "cf", count=count)
 
 
 @rule("oleObjects", "controls")

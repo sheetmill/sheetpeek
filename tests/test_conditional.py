@@ -165,3 +165,18 @@ def test_a_reference_past_the_range_read_is_not_guessed(tmp_path):
     rendered, part = _shown(path, ref="A1:B2")
     assert part(1, 1).fill is None
     assert "cf.formula" in _codes(rendered)
+
+
+def test_cf_counts_only_the_rules_not_drawn(tmp_path):
+    def build(ws):
+        ws["A1"] = 1
+        ws.conditional_formatting.add("A1", CellIsRule(operator="equal", formula=["1"], fill=RED))
+        ws.conditional_formatting.add(
+            "A1",
+            ColorScaleRule(
+                start_type="min", start_color="FF0000", end_type="max", end_color="00FF00"
+            ),
+        )
+
+    notices = sheetpeek.read(_book(tmp_path, build), platform="mac").notices
+    assert [n.count for n in notices if n.code == "cf"] == [1]
