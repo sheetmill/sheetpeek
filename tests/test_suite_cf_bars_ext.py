@@ -46,3 +46,41 @@ def test_the_extension_is_joined_to_each_extended_rule(built):
 def test_the_cases_fit_one_window_on_both_platforms():
     # Windows' window holds about 40 rows of 20 pt under its ribbon at zoom 100.
     assert (suite.LAST_ROW - suite.TOP + 1) * 20 < 700
+
+
+CAPTURES = {
+    "mac": suite.OUTPUT,
+    "windows": suite.ROOT / "tests" / "captures" / "windows" / "cf_bars_ext.tsv",
+}
+
+
+def _captured(platform):
+    lines = [
+        line
+        for line in CAPTURES[platform].read_text(encoding="utf-8").splitlines()
+        if not line.startswith("#")
+    ]
+    names = lines[0].split("\t")
+    records = (dict(zip(names, line.split("\t"), strict=True)) for line in lines[1:])
+    return {r["cell"]: r for r in records}
+
+
+def _position(cell):
+    letters = cell.rstrip("0123456789")
+    return int(cell[len(letters) :]), ord(letters) - 64
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(CAPTURES))
+def test_a_data_bar_with_show_value_0_hides_the_value_as_excel_does(built, platform):
+    captured = _captured(platform)
+    rendered = sheetpeek.read(built, platform=platform).layout("excel")
+    checked = 0
+    for case, cell, _ in suite.cases():
+        if case.group != "shown":
+            continue
+        drawn_text = int(captured[cell]["text_ink"]) > 0
+        assert drawn_text == case.show_value, cell
+        assert rendered.cell(*_position(cell)).value_shown == drawn_text, cell
+        checked += 1
+    assert checked == 6

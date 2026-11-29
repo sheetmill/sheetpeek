@@ -1924,8 +1924,8 @@ turning the icons; text, logicals and blanks take none (`cf_icons`, both platfor
 sheetpeek gives them). `RenderedCell.icon` is an `IconDraw` (the set, the icon's index in the
 set's order, the rule's priority); only the highest-priority icon on a cell is drawn. Where the
 rule that draws a cell's bar or icon has `showValue="0"`, the cell shows no text
-(`RenderedCell.value_shown` false) in every output (captured for an icon set; for a data bar
-unverified: no capture in this repository yet). The HTML output draws icons
+(`RenderedCell.value_shown` false) in every output (captured for an icon set, `cf_icons`, and for
+a data bar, `cf_bars_ext`, both platforms). The HTML output draws icons
 (`backends/html/_icons.py`), as an SVG background layer over the data bar and beneath the text,
 in sheetpeek's own artwork in the colors Excel draws (`cf_icons`: Windows' flat colors as
 measured, each Mac icon's median color for its shading); the other outputs report `cf.icon`.
