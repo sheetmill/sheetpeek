@@ -10,12 +10,14 @@ refusal is the group's answer, kept as its one row (``case`` ``refused:`` and Ex
 openpyxl writes no ``x14`` rules, so each sheet's ``extLst`` is written into its XML after the save
 (``postprocess``). Groups:
 
-- ``uri_exact``, ``uri_407D``, ``uri_lower``, ``uri_upper``, ``uri_braces``: C4 under one rule in
+- ``uri_exact``, ``uri_407D``, ``uri_lower``, ``uri_braces``: C4 under one rule in
   an ``<ext>`` holding only ``x14:conditionalFormattings``, an ``expression`` rule (``xm:f``
   ``TRUE``) whose inline ``x14:dxf`` is a red fill. The ``<ext>``'s ``uri`` is the conditional
   formatting extension's, ``{78C0D931-6437-407d-A8EE-F0AAD7539E65}``, as Excel writes it; with
-  ``407D`` in upper case; all in lower case; all in upper case; without its braces. A red cell is
-  a rule Excel read.
+  ``407D`` in upper case (its only lower-case letter, so also the URI all in upper case); all in
+  lower case; without its braces. A red cell is a rule Excel read. (The Windows job of the
+  committed capture also ran a group ``uri_upper``, the URI all in upper case: the same workbook
+  as ``uri_407D``, byte for byte. Its rows are left out of both captures.)
 - ``id_exact``, ``id_case``: C4 to C6 (0, 5, 10) under a 2007 ``dataBar`` rule whose ``x14:id``
   names an extension ``dataBar`` with ``gradient="0"``, ``minLength="0"`` and
   ``maxLength="100"``: with the extension rule's ``id`` as the base rule writes it, and in lower
@@ -51,7 +53,6 @@ URIS = (
     ("as Excel writes it", URI),
     ("407D upper case", URI.replace("407d", "407D")),
     ("lower case", URI.lower()),
-    ("upper case", URI.upper()),
     ("no braces", URI.strip("{}")),
 )
 BAR_URI = "{B025F937-C7B1-47D3-B67F-A62EFF666E3E}"
@@ -62,9 +63,7 @@ IDS = (
     ("id in another case", _ID % "B", (_ID % "B").lower()),
 )
 """Each pair: its name, the base rule's ``x14:id`` and the extension rule's ``id``."""
-URI_GROUPS = dict(
-    zip(("uri_exact", "uri_407D", "uri_lower", "uri_upper", "uri_braces"), URIS, strict=True)
-)
+URI_GROUPS = dict(zip(("uri_exact", "uri_407D", "uri_lower", "uri_braces"), URIS, strict=True))
 ID_GROUPS = dict(zip(("id_exact", "id_case"), IDS, strict=True))
 GROUPS = (*URI_GROUPS, *ID_GROUPS)
 """Each group is a workbook of its own: Excel may refuse one's file, which is the answer."""

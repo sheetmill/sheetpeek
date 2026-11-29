@@ -11,7 +11,6 @@ group	case	cell	value	inside_width	display_fill	drawn_left	drawn_right	color_sta
 uri_exact	as Excel writes it	C4	'x'	188.25	255,0,0	0	188.25	FF0000	FF0000
 uri_407D	407D upper case	C4	'x'	188.25	255,255,255				
 uri_lower	lower case	C4	'x'	188.25	255,255,255				
-uri_upper	upper case	C4	'x'	188.25	255,255,255				
 uri_braces	no braces	C4	'x'	188.25	255,255,255				
 id_exact	id as written	C4	0	188.25	255,255,255				
 id_exact	id as written	C5	5	188.25	255,255,255	0.75	94.5	638EC6	638EC6
