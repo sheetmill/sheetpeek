@@ -133,3 +133,52 @@ def test_the_icon_follows_the_vertical_alignment_and_stays_left(platform):
                 tops[slot.vertical] = top
     assert tops["top"] < tops["center"] < tops["bottom"]
     assert len(lefts) == 1
+
+
+FACE = (
+    "Times New Roman and Arial at 20 pt draw the icon one unit higher than Calibri does: the face "
+    "moves the icon, not its size, and three faces give no rule"
+)
+KNOWN = {("mac", "E27"): FACE, ("mac", "G27"): FACE, ("windows", "G27"): FACE}
+"""Known deviations of ``icon_box``: (platform, cell) and the reason."""
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(CAPTURES))
+def test_icon_box_places_every_captured_icon(platform):
+    from sheetpeek._conditional_model import BAR_UNIT, icon_box
+
+    unit = BAR_UNIT[platform]
+    captured = _captured(platform)
+    wrong = []
+    for case, slot, cell in suite.cases():
+        record = captured[cell]
+        if (platform, cell) in KNOWN:
+            continue
+        if slot.horizontal == "left" and not record["text_left"]:
+            continue  # the text starts under 2 pt after the icon: one run, not measured apart
+        height = float(record["inside_height"]) + unit  # the cell, its gridline included
+        left, top, side = icon_box(slot.size, slot.vertical, height, platform)
+        got = (left - unit, top - unit, side)
+        want = _box(record)
+        tolerance = unit if slot.vertical == "center" else 0
+        if abs(got[0] - want[0]) > 0 or abs(got[2] - want[2]) > 0:
+            wrong.append((cell, "left or side", got, want))
+        if abs(got[1] + got[2] - (want[1] + want[3])) > tolerance:  # the bottom
+            wrong.append((cell, "bottom", got, want))
+        if not case.spacer and abs(got[1] - want[1]) > tolerance:  # a short row's top is cut
+            wrong.append((cell, "top", got, want))
+    assert wrong == [], "\n".join(map(str, wrong))
+
+
+def test_the_known_deviations_are_still_deviations():
+    from sheetpeek._conditional_model import BAR_UNIT, icon_box
+
+    for platform, cell in KNOWN:
+        slot = next(s for _, s, c in suite.cases() if c == cell)
+        record = _captured(platform)[cell]
+        unit = BAR_UNIT[platform]
+        _, top, _ = icon_box(
+            slot.size, slot.vertical, float(record["inside_height"]) + unit, platform
+        )
+        assert top - unit != _box(record)[1], (platform, cell)

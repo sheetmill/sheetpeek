@@ -340,3 +340,17 @@ def test_a_bar_length_past_0_or_100_percent_is_held_there():
     assert _cf_scale.bar_length(5, [0, 10], -50, 300) == 0.5
     assert _cf_scale.bar_length(10, [0, 10], 10, 1000) == 1.0
     assert _cf_scale.bar_length(7, [7, 7], 10, 90) == 0.5  # equal stops: half way
+
+
+def test_an_icon_between_captured_sizes_is_interpolated_and_past_them_scaled():
+    from sheetpeek._conditional_model import icon_box, icon_size
+
+    assert icon_size(11, "mac") == (1, 11.5, 1.5)
+    assert icon_size(13, "mac") == (1, 13.0, 1.5)  # halfway from 12 (11.5) to 14 (14.5)
+    assert icon_size(96, "mac") == (12, 94, 2)  # twice 48's left and side
+    assert icon_size(3, "windows") == (0.375, 3.375, 2.25)  # half 6's
+    assert icon_size(11, "linux") == icon_size(11, "windows")
+    # a 20 pt row: one unit of gridline, then the room
+    assert icon_box(11, "bottom", 20, "mac") == (2, 20 - 1.5 - 11.5, 11.5)
+    assert icon_box(11, "top", 20, "mac") == (2, 2, 11.5)
+    assert icon_box(11, "center", 20, "mac") == (2, 1 + (19 - 11.5) / 2, 11.5)

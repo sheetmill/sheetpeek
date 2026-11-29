@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass
 
 from sheetpeek._model import CellRange
@@ -132,6 +133,74 @@ def bar_box(
     if length <= 0 or tall <= 0:
         return None
     return 2 * unit, 2 * unit, length, tall
+
+
+ICON_SIZES: dict[str, tuple[tuple[float, float, float, float], ...]] = {
+    "mac": (
+        (6, 0, 6.5, 2.5), (8, 0, 8.5, 2.5), (9, 1, 9.5, 2.5), (10, 1, 10.5, 1.5),
+        (11, 1, 11.5, 1.5), (12, 1, 11.5, 1.5), (14, 1, 14.5, 1.5), (16, 1, 15.5, 1.5),
+        (18, 2, 18.5, 1.5), (20, 2, 20.5, 1.5), (24, 2.5, 23, 1.5), (28, 3.5, 28, 1.5),
+        (36, 4, 35.5, 2.5), (48, 6, 47, 2),
+    ),
+    "windows": (
+        (6, 0.75, 6.75, 2.25), (8, 0.75, 9, 1.5), (9, 0.75, 9, 1.5), (10, 0.75, 9, 1.5),
+        (11, 0.75, 12, 0.75), (12, 0.75, 12, 0.75), (14, 1.5, 15, 0.75), (16, 1.5, 16.5, 0.75),
+        (18, 2.25, 16.5, 1.5), (20, 3, 19.5, 1.5), (24, 3.75, 21, 2.25), (28, 4.5, 25.5, 2.25),
+        (36, 6, 31.5, 3), (48, 8.25, 42.75, 3.75),
+    ),
+}  # fmt: skip
+"""Each captured font size's icon: its left inset, its side and its gap above the cell's bottom,
+in points inside the cell's gridlines (captures ``cf_icon_size`` and ``windows/cf_icon_size``)."""
+ICON_TOP = {"mac": 1.0, "windows": 1.5}
+"""A top-aligned icon's gap below the cell's top gridline (11 pt, the same captures)."""
+ICON_TEXT_GAP = {"mac": 2.0, "windows": 0.75}
+"""How far after the icon left-aligned text starts (11 pt, the same captures)."""
+
+
+def icon_size(size: float, platform: str) -> tuple[float, float, float]:
+    """The icon's left inset, side and bottom gap for a font of ``size`` points on ``platform``.
+
+    Captured sizes are exact (``ICON_SIZES``); between them each figure is interpolated, and past
+    either end scaled with the size: both unverified (no capture in this repository yet).
+    """
+    table = ICON_SIZES.get(platform, ICON_SIZES["windows"])
+    if size <= table[0][0]:
+        scale = size / table[0][0]
+        return table[0][1] * scale, table[0][2] * scale, table[0][3]
+    if size >= table[-1][0]:
+        scale = size / table[-1][0]
+        return table[-1][1] * scale, table[-1][2] * scale, table[-1][3]
+    for low, high in itertools.pairwise(table):
+        if low[0] <= size <= high[0]:
+            t = (size - low[0]) / (high[0] - low[0])
+            left, side, gap = (a + (b - a) * t for a, b in zip(low[1:], high[1:], strict=True))
+            return left, side, gap
+    raise AssertionError(size)  # pragma: no cover
+
+
+def icon_box(size: float, v_align: str, height: float, platform: str) -> tuple[float, float, float]:
+    """Where an icon lies in a cell: left, top and side, in points from its top left.
+
+    The cell is ``height`` points tall, gridlines included, and its font ``size`` points. As Excel
+    draws it on ``platform`` (captures ``cf_icon_size`` and ``windows/cf_icon_size``): a square at
+    the cell's left, one unit (``BAR_UNIT``) in past the gridline, sized by the font whatever the
+    row's height or the face; at the bottom, the top or the middle of the room by the cell's
+    vertical alignment (``justify`` and ``distributed`` as ``top``, unverified: no capture in this
+    repository yet). A centered icon is placed at the room's middle, within one unit of where Excel
+    puts it. Every output that draws geometry places an icon with this; one that cannot draw past a
+    row (Windows clips there, the Mac does not) keeps the box as it is. A face other than Calibri
+    can move the icon by a unit (Times New Roman and Arial at 20 pt draw it a unit higher).
+    """
+    unit = BAR_UNIT.get(platform, BAR_UNIT["windows"])
+    left, side, gap = icon_size(size, platform)
+    room = height - unit
+    if v_align == "bottom":
+        top = room - gap - side
+    elif v_align == "center":
+        top = (room - side) / 2
+    else:
+        top = ICON_TOP.get(platform, ICON_TOP["windows"])
+    return unit + left, unit + top, side
 
 
 @dataclass(frozen=True, slots=True)
