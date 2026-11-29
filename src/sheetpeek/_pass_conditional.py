@@ -2,8 +2,9 @@
 
 Rules are taken by priority on each cell of the range laid out. A rule sheetpeek computes
 (``status == "shown"``: ``cellIs``, and the types whose stored formula decides, ``expression`` and
-the text, blank and error rules, through xlrecalc's ``ConditionalFormula``; ``timePeriod`` by
-its period, ``_cf_period``; ``colorScale`` by its numbers, ``_cf_scale``, its color the fill)
+the text, blank and error rules, through xlrecalc's ``ConditionalFormula``; ``timePeriod`` by its
+period, ``_cf_period``; ``colorScale`` by its numbers, ``_cf_scale``, its color the fill;
+``dataBar`` likewise, its bar not style but ``Draft.data_bars``, the highest one drawn)
 that is true there sets each property of its format that no higher true rule has set; a true
 ``stopIfTrue`` rule ends the walk. A rule sheetpeek cannot compute on a cell (another type, a
 function xlrecalc does not compute, a reference it cannot read) is our choice, since Excel
@@ -21,7 +22,7 @@ from typing import TYPE_CHECKING, Any, Literal
 import xlrecalc
 
 from sheetpeek import _cf_period, _cf_scale
-from sheetpeek._conditional_model import SHOWN, ConditionalRule
+from sheetpeek._conditional_model import SHOWN, ColorScale, ConditionalRule, DataBarDraw
 from sheetpeek._dxf import overlay
 from sheetpeek._fill_border_model import Pattern
 from sheetpeek._read_conditional import FORMULA_TYPES
@@ -120,9 +121,11 @@ def _formula(rule: ConditionalRule, sheet: Sheet) -> xlrecalc.ConditionalFormula
 
 def _scale_colors(
     rule: ConditionalRule, sheet: Sheet, resolve: Any
-) -> dict[tuple[int, int], str] | None:
-    """Each number's color under a ``colorScale`` rule, or ``None`` when it cannot be computed."""
-    ref, scale = sheet.ref, rule.color_scale
+) -> dict[tuple[int, int], Any] | None:
+    """Each number's color or ``DataBarDraw`` under a scale or bar rule; ``None``: not computed."""
+    ref = sheet.ref
+    bar = rule.data_bar
+    scale = rule.color_scale or (ColorScale(bar.cfvos) if bar is not None else None)
     if ref is None or scale is None:
         return None
     if not _whole(sheet) and any(
@@ -169,10 +172,15 @@ def _scale_colors(
     at = _cf_scale.stops(scale, found, value_of)
     if at is None:
         return None
-    colors = {}
+    colors: dict[tuple[int, int], Any] = {}
     for position, value in cells.items():
         number = _cf_scale.numbers([value])
-        if number:
+        if not number:
+            continue
+        if bar is not None:
+            length = _cf_scale.bar_length(number[0], at, bar.min_length, bar.max_length)
+            colors[position] = DataBarDraw(length, bar.color, bar.gradient, rule.priority)
+        else:
             colors[position] = _cf_scale.color_at(number[0], at, scale.colors)
     return colors
 
@@ -196,7 +204,7 @@ def conditional_pass(draft: Draft) -> None:
     scales = {
         id(r): _scale_colors(r, sheet, resolve)
         for r in rules
-        if r.type == "colorScale" and r.status == SHOWN
+        if r.type in ("colorScale", "dataBar") and r.status == SHOWN
     }
     now = _cf_period.today()
     positions = sorted(
@@ -224,7 +232,11 @@ def conditional_pass(draft: Draft) -> None:
                 if colors is not None:
                     color = colors.get((row, column))
                     true = color is not None
-                    layer = DifferentialFormat(fill=Pattern("solid", color)) if color else None
+                    if isinstance(color, DataBarDraw):  # not style: only the highest is drawn
+                        draft.data_bars.setdefault((row, column), color)
+                        layer = None
+                    else:
+                        layer = DifferentialFormat(fill=Pattern("solid", color)) if color else None
             elif rule.type == "timePeriod" and rule.status == SHOWN:
                 value = sheet.cell(row, column).value
                 true = _cf_period.applies(rule.time_period or "", value, now, sheet.date1904)
@@ -240,6 +252,8 @@ def conditional_pass(draft: Draft) -> None:
                     blocked = set(_FIELDS)
                     break
                 blocked |= {"fill"} if rule.type == "colorScale" else _set(rule.format)
+                if rule.type == "dataBar":
+                    draft.data_bars.setdefault((row, column), None)  # held back, not guessed
                 continue
             if not true:
                 continue
@@ -270,3 +284,21 @@ def _letters(column: int) -> str:
         column, rest = divmod(column - 1, 26)
         letters = chr(65 + rest) + letters
     return letters
+
+
+def bars_pass(draft: Draft) -> None:
+    """Put each cell's data bar (``Draft.data_bars``) on its ``RenderedCell``."""
+    if not any(draft.data_bars.values()):
+        return
+    rows = list(draft.rows)
+    for i, rendered_row in enumerate(rows):
+        if not any(draft.data_bars.get((c.row, c.column)) for c in rendered_row.cells):
+            continue
+        cells = tuple(
+            dataclasses.replace(c, data_bar=draft.data_bars[(c.row, c.column)])
+            if draft.data_bars.get((c.row, c.column)) is not None
+            else c
+            for c in rendered_row.cells
+        )
+        rows[i] = dataclasses.replace(rendered_row, cells=cells)
+    draft.rows = tuple(rows)

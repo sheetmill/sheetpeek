@@ -813,7 +813,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars` (§4.21), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -851,8 +851,8 @@ measure, as on the Mac (§4.7), but under a Courier 10 Normal font, which xlform
 measure on Windows. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
-saves (§4.7). `windows/cf_rules`, `windows/cf_stacking` and `windows/cf_scales`: conditional formats, the
-same as on the Mac, borders read on Windows only (§4.21).
+saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales` and `windows/cf_bars`: conditional
+formats, the same as on the Mac, borders read on Windows only (§4.21).
 
 ### 4.10 Hyperlinks
 
@@ -1904,8 +1904,19 @@ stops each channel `a + trunc((b − a)·t)`, `t` the share of the segment taken
 share of the whole scale, in floating point (`cf_scales`: 0.6 of a three-color scale's way gives
 `t` = 0.19999999999999996, and a channel stepping by 45 moves 8). The color is the cell's fill
 property, competing with a format's fill by priority. A scale whose areas reach past the range read
-is not computed unless the range read holds the used range. Every other type is "not computed by
-sheetpeek yet" and reported under `cf`.
+is not computed unless the range read holds the used range. A `dataBar` rule
+(`ConditionalRule.data_bar`, a `DataBar`) of Excel 2007's form, without the extension's half, is
+computed the same way, its two stops as a scale's: a number's place between them, clipped to them
+and half way when they are equal, takes the bar from `min_length` to `max_length` percent of the
+cell's bar room (`RenderedCell.data_bar`, a `DataBarDraw` of that share, its color, gradient and
+priority); text, logicals and blanks take none, and only the highest-priority bar on a cell is
+drawn. `_conditional_model.bar_box` places a bar as Excel does on each platform (`cf_bars`, both
+platforms): two units in from the cell's left and top edges, a unit a point on the Mac and a device
+pixel on Windows, in a room the cell's width less three units, its length rounded to a whole unit
+(a half rounded up), the cell's height less four units tall. HTML draws it with that box, fading
+toward white; the outputs that draw no bar report `cf.data_bar`. A bar with the extension's half
+(solid fills, borders, negative bars, an axis) is not computed yet. Every other type is "not
+computed by sheetpeek yet" and reported under `cf`.
 
 The layout's conditional pass (`_pass_conditional`, after the tables pass) takes the rules by
 priority on each cell of their areas in the range laid out. A computed rule that is true there

@@ -332,3 +332,11 @@ def test_a_scale_measures_finite_numbers_only():
     from sheetpeek import _cf_scale
 
     assert _cf_scale.numbers([math.inf, -math.inf, math.nan, True, "1", None, 2, 0.5]) == [2, 0.5]
+
+
+def test_a_bar_length_past_0_or_100_percent_is_held_there():
+    from sheetpeek import _cf_scale
+
+    assert _cf_scale.bar_length(5, [0, 10], -50, 300) == 0.5
+    assert _cf_scale.bar_length(10, [0, 10], 10, 1000) == 1.0
+    assert _cf_scale.bar_length(7, [7, 7], 10, 90) == 0.5  # equal stops: half way

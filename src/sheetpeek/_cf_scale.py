@@ -1,4 +1,4 @@
-"""Color scales: the color a ``colorScale`` rule gives each number of its range (§4.21).
+"""Color scales and data bars: what a ``colorScale`` or ``dataBar`` rule gives each number (§4.21).
 
 As Excel draws them (capture ``cf_scales``, both platforms): only numbers take a color (text,
 logicals, blanks and errors in the range are left out and change nothing); the stops are
@@ -87,3 +87,17 @@ def color_at(value: float, at: list[float], colors: tuple[str, ...]) -> str:
             a, b = _channels(colors[k]), _channels(colors[k + 1])
             return "".join(f"{x + math.trunc((y - x) * t):02X}" for x, y in zip(a, b, strict=True))
     return colors[-1]
+
+
+def bar_length(value: float, at: list[float], min_length: int, max_length: int) -> float:
+    """A data bar's share of its room for ``value`` on stops ``at`` (capture ``cf_bars``).
+
+    The number's place between the two stops, clipped to them (half way when they are equal),
+    takes the bar from ``min_length`` to ``max_length`` percent; lengths past 0 or 100 are held
+    there.
+    """
+    low = min(max(min_length, 0), 100)
+    high = min(max(max_length, 0), 100)
+    lo, hi = at[0], at[-1]
+    place = 0.5 if hi == lo else min(max((value - lo) / (hi - lo), 0.0), 1.0)
+    return (low + (high - low) * place) / 100

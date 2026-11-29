@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Sheet.conditional_formats`: the sheet's conditional formatting rules whose ranges touch the range
   read, by priority, each a `ConditionalRule` (priority, type, areas, `stop_if_true`, its format,
   formulas, `cellIs` operator, `time_period`, `color_scale`, and `status`, whether sheetpeek
-  computes the rule), and `ColorScale` and `Cfvo`, a color scale's stops and colors.
+  computes the rule), and `ColorScale` and `Cfvo`, a color scale's stops and colors, and
+  `DataBar`, a data bar's.
 - Conditional formatting rules of the types `expression`, `cellIs`, `containsText`,
   `notContainsText`, `beginsWith`, `endsWith`, `containsBlanks`, `notContainsBlanks`,
   `containsErrors`, `notContainsErrors` and `timePeriod` are drawn (the text, blank and error types
@@ -28,6 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its fill, from stops at the minimum, maximum, a number, a percent, a percentile or a formula, as
   Excel computes them (to the unit of each channel), the fill competing with other rules' fills
   by priority.
+- Data bars (`dataBar` rules of Excel 2007's form) are drawn in HTML, placed and sized as Excel
+  draws them on the sheet's platform: `RenderedCell.data_bar` is a `DataBarDraw` (the share of the
+  cell's bar room, the color, the gradient and the rule's priority). The other outputs report the
+  bars they leave out as `cf.data_bar`.
 - `DifferentialFormat.size`, `.vert_align`, `.number_format` and `.h_align`: what a conditional
   format's `<dxf>` may set besides fonts, fills and borders. A table style's leaves them `None`.
 

@@ -14,7 +14,10 @@ import pytest
 from openpyxl.cell.rich_text import CellRichText, TextBlock
 from openpyxl.cell.text import InlineFont
 from openpyxl.comments import Comment
-from openpyxl.formatting.rule import CellIsRule
+from openpyxl.formatting.rule import (
+    CellIsRule,
+    DataBarRule,
+)
 from openpyxl.styles import Alignment, Border, Font, GradientFill, PatternFill, Side
 from openpyxl.worksheet.hyperlink import Hyperlink
 from openpyxl.worksheet.pagebreak import Break
@@ -137,6 +140,10 @@ def build_every_feature(path: Path) -> Path:
     ws["B3"].border = Border(diagonal=Side("thin"), diagonalUp=True)
     ws["B4"].fill = PatternFill("gray125", fgColor="000000")
     ws["B5"].fill = GradientFill(stop=("FFFFFF", "0000FF"))
+    ws["N2"], ws["N3"] = 1, 2
+    ws.conditional_formatting.add(
+        "N2:N3", DataBarRule(start_type="min", end_type="max", color="FF638EC6")
+    )
     ws["M2"].border = Border(bottom=Side("slantDashDot"))
     ws["B6"] = "superscript"
     ws["B6"].font = Font(vertAlign="superscript")

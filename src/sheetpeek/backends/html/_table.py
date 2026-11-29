@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, TextIO, overload
 from sheetpeek._model import CellRange
 from sheetpeek._rendered import RenderedCell, RenderedSheet, TextRun
 from sheetpeek.backends.html import (
+    _bars,
     _borders,
     _buttons,
     _headings,
@@ -291,6 +292,8 @@ class Page:
                 style.append(f"border-left-color:#{left_fill}")
             if above_fill:
                 style.append(f"border-top-color:#{above_fill}")
+        if cell.data_bar is not None:  # over the fill, beneath the text
+            style += _bars.style(self, rows[i], self.sheet.columns[p], cell.data_bar)
         attrs = ""
         found = self.ids.get((i, p)) if self.ids and not self.copy else None
         if found is not None:

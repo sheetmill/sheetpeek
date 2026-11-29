@@ -11,7 +11,6 @@ them: a side is compared with the cell's own and the neighbor's facing one.
 
 import pytest
 from capture import cf_stacking as suite
-from openpyxl.utils.cell import column_index_from_string, coordinate_from_string
 
 import sheetpeek
 
@@ -47,6 +46,15 @@ KNOWN = {
 """Known deviations: (platform, cell, property) and the reason."""
 
 
+def _position(cell):
+    """``"F12"`` as (12, 6)."""
+    letters = cell.rstrip("0123456789")
+    column = 0
+    for letter in letters:
+        column = column * 26 + ord(letter) - 64
+    return int(cell[len(letters) :]), column
+
+
 def _rgb(color):
     return ",".join(str(int(color[i : i + 2], 16)) for i in (0, 2, 4)) if color else None
 
@@ -76,8 +84,7 @@ def _side(rendered, row, column, edge):
 
 
 def _ours(rendered, cell):
-    letters, row = coordinate_from_string(cell)
-    column = column_index_from_string(letters)
+    row, column = _position(cell)
     shown = rendered.cell(row, column)
     style, font = shown.display_style, shown.display_style.font
     spec = style.fill_spec

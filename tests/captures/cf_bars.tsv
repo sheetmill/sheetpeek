@@ -1,0 +1,57 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-11-29
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# zooms: 100
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: cf_bars
+zoom	group	case	cell	value	inside_width	inside_height	bar_left	bar_right	bar_top	bar_bottom	color_start	color_end
+100	stops	min to max	C4	0	215	19	1	22	1	17	6791C7	E2EAF4
+100	stops	min to max	C5	2	215	19	1	56	1	17	658FC6	E5ECF5
+100	stops	min to max	C6	5	215	19	1	108	1	17	648EC6	E6EEF6
+100	stops	min to max	C7	8	215	19	1	159	1	17	638EC6	E7EEF6
+100	stops	min to max	C8	10	215	19	1	193	1	17	638EC6	E7EEF6
+100	stops	all equal	C10	5	215	19	1	108	1	17	648EC6	E6EEF6
+100	stops	all equal	C11	5	215	19	1	108	1	17	648EC6	E6EEF6
+100	stops	all equal	C12	5	215	19	1	108	1	17	648EC6	E6EEF6
+100	stops	negatives	C14	-10	215	19	1	22	1	17	6791C8	E2EAF4
+100	stops	negatives	C15	-5	215	19	1	65	1	17	648FC6	E6EDF5
+100	stops	negatives	C16	0	215	19	1	108	1	17	648EC6	E6EEF6
+100	stops	negatives	C17	5	215	19	1	150	1	17	638EC6	E6EDF5
+100	stops	negatives	C18	10	215	19	1	193	1	17	638EC6	E7EEF6
+100	stops	num 0 to 100	C20	-20	215	19	1	22	1	17	6791C7	E2EAF4
+100	stops	num 0 to 100	C21	0	215	19	1	22	1	17	6791C7	E2EAF4
+100	stops	num 0 to 100	C22	50	215	19	1	108	1	17	648EC6	E6EEF6
+100	stops	num 0 to 100	C23	100	215	19	1	193	1	17	638EC6	E7EEF6
+100	stops	num 0 to 100	C24	120	215	19	1	193	1	17	638EC6	E7EEF6
+100	stops	percent 25 to 75	C26	0	215	19	1	22	1	17	6791C7	E2EAF4
+100	stops	percent 25 to 75	C27	25	215	19	1	22	1	17	6791C7	E3EBF5
+100	stops	percent 25 to 75	C28	50	215	19	1	108	1	17	648EC6	E6EEF6
+100	stops	percent 25 to 75	C29	75	215	19	1	193	1	17	638EC6	E7EEF6
+100	stops	percent 25 to 75	C30	100	215	19	1	193	1	17	638EC6	E7EEF6
+100	stops	percentile 20 to 80	C32	0	215	19	1	22	1	17	6791C7	E2EAF4
+100	stops	percentile 20 to 80	C33	1	215	19	1	24	1	17	6791C7	E2EBF4
+100	stops	percentile 20 to 80	C34	2	215	19	1	32	1	17	6690C7	E3EBF4
+100	stops	percentile 20 to 80	C35	3	215	19	1	40	1	17	6590C7	E4ECF5
+100	stops	percentile 20 to 80	C36	100	215	19	1	193	1	17	638EC6	E7EEF6
+100	lengths	lengths 0 to 100	F4	0	215	19						
+100	lengths	lengths 0 to 100	F5	5	215	19	1	108	1	17	648EC6	E6EEF6
+100	lengths	lengths 0 to 100	F6	10	215	19	1	214	1	17	638EC6	E6EDF5
+100	lengths	lengths 20 to 80	F8	0	215	19	1	44	1	17	658FC7	E5EDF6
+100	lengths	lengths 20 to 80	F9	5	215	19	1	108	1	17	648EC6	E6EEF6
+100	lengths	lengths 20 to 80	F10	10	215	19	1	171	1	17	638EC6	E6EEF6
+100	values	text and a blank	F12	1	215	19	1	22	1	17	6791C7	E2EAF4
+100	values	text and a blank	F13	'x'	215	19						
+100	values	text and a blank	F14	(blank)	215	19						
+100	values	text and a blank	F15	10	215	19	1	193	1	17	638EC6	E6EDF5
+100	values	one number	F17	7	215	19	1	108	1	17	648EC6	E6EEF6
+100	color	red	F19	0	215	19	1	22	1	17	FF0707	FFD0D0
+100	color	red	F20	5	215	19	1	108	1	17	FF0101	FFD7D7
+100	color	red	F21	10	215	19	1	193	1	17	FF0101	FFD7D7

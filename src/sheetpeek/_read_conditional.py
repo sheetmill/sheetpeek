@@ -9,7 +9,7 @@ import xlio
 
 from sheetpeek._cf_period import PERIODS
 from sheetpeek._cf_scale import STOPS
-from sheetpeek._conditional_model import SHOWN, Cfvo, ColorScale, ConditionalRule
+from sheetpeek._conditional_model import SHOWN, Cfvo, ColorScale, ConditionalRule, DataBar
 from sheetpeek._model import CellRange
 from sheetpeek._read_tables import differential
 from sheetpeek._style import Context
@@ -30,7 +30,7 @@ FORMULA_TYPES = (
 )
 """The rule types whose stored formula decides where they apply: Excel follows a text, blank or
 error rule's formula, not its attributes (capture ``windows/cf_rules``)."""
-COMPUTED = ("cellIs", "timePeriod", "colorScale", *FORMULA_TYPES)
+COMPUTED = ("cellIs", "timePeriod", "colorScale", "dataBar", *FORMULA_TYPES)
 """The rule types sheetpeek computes, through xlrecalc."""
 NOT_COMPUTED = "not computed by sheetpeek yet"
 """The status of every other rule type."""
@@ -100,6 +100,7 @@ def _rule(rule: Any, ranges: tuple[CellRange, ...], context: Context) -> Conditi
         operator=rule.operator,
         time_period=rule.time_period,
         color_scale=_scale(rule.color_scale, context),
+        data_bar=_bar(rule.data_bar, context),
         status=SHOWN if _computed(rule) else NOT_COMPUTED,
     )
 
@@ -115,6 +116,15 @@ def _computed(rule: Any) -> bool:
             and len(scale.colors) == len(scale.cfvos)
             and all(c.type in STOPS for c in scale.cfvos)
         )
+    if rule.type == "dataBar":  # Excel 2007's bar; an extension's is not captured yet
+        bar = rule.data_bar
+        return (
+            bar is not None
+            and rule.x14 is None
+            and not rule.extension
+            and len(bar.cfvos) == 2
+            and all(c.type in STOPS for c in bar.cfvos)
+        )
     return rule.type in COMPUTED
 
 
@@ -124,4 +134,17 @@ def _scale(scale: Any, context: Context) -> ColorScale | None:
     return ColorScale(
         cfvos=tuple(Cfvo(c.type, c.value, c.gte) for c in scale.cfvos),
         colors=tuple(color(c, context) or "000000" for c in scale.colors),
+    )
+
+
+def _bar(bar: Any, context: Context) -> DataBar | None:
+    if bar is None:
+        return None
+    return DataBar(
+        cfvos=tuple(Cfvo(c.type, c.value, c.gte) for c in bar.cfvos),
+        color=(color(bar.color, context) if bar.color is not None else None) or "638EC6",
+        min_length=bar.min_length,
+        max_length=bar.max_length,
+        show_value=bool(bar.show_value),
+        gradient=bool(bar.gradient),
     )

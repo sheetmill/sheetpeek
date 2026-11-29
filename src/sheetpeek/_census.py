@@ -62,6 +62,8 @@ def census(
             row, column = cell.row, cell.column
             for code in fill_border_codes(sheet, rendered_cell):
                 add(code, row, column)
+            if rendered_cell.data_bar is not None and rendered_cell.data_bar.length > 0:
+                add("cf.data_bar", row, column)
             if cell.kind == "empty":
                 continue
             if cell.hyperlink is not None and cell.value != "":

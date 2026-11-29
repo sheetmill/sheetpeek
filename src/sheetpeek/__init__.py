@@ -7,7 +7,7 @@ column widths, row heights and merged ranges of one worksheet. See ``ARCHITECTUR
 from __future__ import annotations
 
 from sheetpeek._census import Presence
-from sheetpeek._conditional_model import Cfvo, ColorScale, ConditionalRule
+from sheetpeek._conditional_model import Cfvo, ColorScale, ConditionalRule, DataBar, DataBarDraw
 from sheetpeek._fill_border_model import (
     Borders,
     BorderStyle,
@@ -102,6 +102,8 @@ __all__ = [
     "ColorScale",
     "Column",
     "ConditionalRule",
+    "DataBar",
+    "DataBarDraw",
     "Diagonal",
     "DifferentialFormat",
     "Feature",

@@ -1,0 +1,52 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: cf_bars.job.json
+# job_id: sheetpeek-20261129-104914-cf-bars
+# captured: 2026-11-29; method: capture_window (capture job)
+# job_header: {"environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [215.9, 279.4]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"cf_bars.xlsx": {"bytes": 5578, "sha256": "af76f87a9a7aa917c8743c36c462ac9c4852d7a09382f02f48dcc01a8cd50b6c"}}, "job_id": "sheetpeek-20261129-104914-cf-bars", "manifest_sha256": "bdc9a847cea7b984a45c9b801278a5a8e39a0681240671ee2ff8eba68149ea0d", "runner_version": "0.1.40"}
+# zooms: 100
+# gridline: E0E0E0 (measured: C2's bottom edge)
+# suite: cf_bars
+zoom	group	case	cell	value	inside_width	inside_height	bar_left	bar_right	bar_top	bar_bottom	color_start	color_end
+100	stops	min to max	C4	0	188.25	18.75	0.75	19.5	0.75	17.25	6891C7	DCE6F2
+100	stops	min to max	C5	2	188.25	18.75	0.75	49.5	0.75	17.25	658FC6	E2EBF4
+100	stops	min to max	C6	5	188.25	18.75	0.75	94.5	0.75	17.25	648EC6	E4ECF5
+100	stops	min to max	C7	8	188.25	18.75	0.75	138.75	0.75	17.25	638EC6	E5ECF5
+100	stops	min to max	C8	10	188.25	18.75	0.75	168.75	0.75	17.25	638EC6	E5EDF5
+100	stops	all equal	C10	5	188.25	18.75	0.75	94.5	0.75	17.25	648EC6	E4ECF5
+100	stops	all equal	C11	5	188.25	18.75	0.75	94.5	0.75	17.25	648EC6	E4ECF5
+100	stops	all equal	C12	5	188.25	18.75	0.75	94.5	0.75	17.25	648EC6	E4ECF5
+100	stops	negatives	C14	-10	188.25	18.75	0.75	19.5	0.75	17.25	6891C7	DCE6F2
+100	stops	negatives	C15	-5	188.25	18.75	0.75	57	0.75	17.25	648FC6	E3EBF4
+100	stops	negatives	C16	0	188.25	18.75	0.75	94.5	0.75	17.25	648EC6	E4ECF5
+100	stops	negatives	C17	5	188.25	18.75	0.75	131.25	0.75	17.25	638EC6	E5ECF5
+100	stops	negatives	C18	10	188.25	18.75	0.75	168.75	0.75	17.25	638EC6	E5EDF5
+100	stops	num 0 to 100	C20	-20	188.25	18.75	0.75	19.5	0.75	17.25	6891C7	DCE6F2
+100	stops	num 0 to 100	C21	0	188.25	18.75	0.75	19.5	0.75	17.25	6891C7	DCE6F2
+100	stops	num 0 to 100	C22	50	188.25	18.75	0.75	94.5	0.75	17.25	648EC6	E4ECF5
+100	stops	num 0 to 100	C23	100	188.25	18.75	0.75	168.75	0.75	17.25	638EC6	E5EDF5
+100	stops	num 0 to 100	C24	120	188.25	18.75	0.75	168.75	0.75	17.25	638EC6	E5EDF5
+100	stops	percent 25 to 75	C26	0	188.25	18.75	0.75	19.5	0.75	17.25	6891C7	DCE6F2
+100	stops	percent 25 to 75	C27	25	188.25	18.75	0.75	19.5	0.75	17.25	6891C7	DCE6F2
+100	stops	percent 25 to 75	C28	50	188.25	18.75	0.75	94.5	0.75	17.25	648EC6	E4ECF5
+100	stops	percent 25 to 75	C29	75	188.25	18.75	0.75	168.75	0.75	17.25	638EC6	E5EDF5
+100	stops	percent 25 to 75	C30	100	188.25	18.75	0.75	168.75	0.75	17.25	638EC6	E5EDF5
+100	stops	percentile 20 to 80	C32	0	188.25	18.75	0.75	19.5	0.75	17.25	6891C7	DCE6F2
+100	stops	percentile 20 to 80	C33	1	188.25	18.75	0.75	21	0.75	17.25	6791C7	DDE6F2
+100	stops	percentile 20 to 80	C34	2	188.25	18.75	0.75	27.75	0.75	17.25	6690C7	DFE8F3
+100	stops	percentile 20 to 80	C35	3	188.25	18.75	0.75	34.5	0.75	17.25	6590C7	E1E9F3
+100	stops	percentile 20 to 80	C36	100	188.25	18.75	0.75	168.75	0.75	17.25	638EC6	E5EDF5
+100	lengths	lengths 0 to 100	F4	0	188.25	18.75						
+100	lengths	lengths 0 to 100	F5	5	188.25	18.75	0.75	94.5	0.75	17.25	648EC6	E4ECF5
+100	lengths	lengths 0 to 100	F6	10	188.25	18.75	0.75	187.5	0.75	17.25	638EC6	E5EDF5
+100	lengths	lengths 20 to 80	F8	0	188.25	18.75	0.75	38.25	0.75	17.25	658FC6	E1EAF4
+100	lengths	lengths 20 to 80	F9	5	188.25	18.75	0.75	94.5	0.75	17.25	648EC6	E4ECF5
+100	lengths	lengths 20 to 80	F10	10	188.25	18.75	0.75	150	0.75	17.25	638EC6	E5EDF5
+100	values	text and a blank	F12	1	188.25	18.75	0.75	19.5	0.75	17.25	6891C7	DCE6F2
+100	values	text and a blank	F13	'x'	188.25	18.75						
+100	values	text and a blank	F14	(blank)	188.25	18.75						
+100	values	text and a blank	F15	10	188.25	18.75	0.75	168.75	0.75	17.25	638EC6	E5EDF5
+100	values	one number	F17	7	188.25	18.75	0.75	94.5	0.75	17.25	648EC6	E4ECF5
+100	color	red	F19	0	188.25	18.75	0.75	19.5	0.75	17.25	FF0808	FFC6C6
+100	color	red	F20	5	188.25	18.75	0.75	94.5	0.75	17.25	FF0101	FFD4D4
+100	color	red	F21	10	188.25	18.75	0.75	168.75	0.75	17.25	FF0000	FFD6D6

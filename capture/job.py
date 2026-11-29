@@ -63,7 +63,7 @@ Groups:
 - ``wrap_steps``: the suite ``wrap_steps`` as ``wrap_band``, into
   ``tests/captures/windows/wrap_steps.tsv``.
 - ``cf_bars``: the screen suite ``cf_bars``'s window, captured at zoom 100 as ``borders_fills``'
-  windows are, measured with the suite's own code; the gray is measured on G4.
+  windows are, measured with the suite's own code; the gray is measured on C2.
 - ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
   and font color (``read_format`` with ``display``) and its text (``read`` of ``text``) read,
   into ``tests/captures/windows/cf_rules.tsv`` (the suite's columns).
@@ -289,12 +289,12 @@ WINDOWS_OF = {
         Window(
             "cf_bars",
             cf_bars.fill,
-            (*(cell for _, cell, _ in cf_bars.cases()), "G4"),
+            (*(cell for _, cell, _ in cf_bars.cases()), "C2"),
             cf_bars.MARKERS,
             cf_bars.ZOOMS,
             cf_bars.measure,
             cf_bars.COLUMNS,
-            "G4",
+            "C2",
         ),
     ),
     "borders_fills": (

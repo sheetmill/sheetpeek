@@ -17,12 +17,13 @@ from typing import Any
 
 import xlformat
 
+from sheetpeek._conditional_model import DataBarDraw
 from sheetpeek._model import Cell, CellRange, CellStyle, Column, Font, Row, Sheet
 from sheetpeek._notices import Collector, Notice, visible
 from sheetpeek._package import LimitError
 from sheetpeek._pass_borders import borders_pass
 from sheetpeek._pass_buttons import buttons_pass
-from sheetpeek._pass_conditional import conditional_pass
+from sheetpeek._pass_conditional import bars_pass, conditional_pass
 from sheetpeek._pass_outline import outline_pass
 from sheetpeek._pass_tables import tables_pass
 from sheetpeek._platform import covers, current, measuring
@@ -153,6 +154,9 @@ class Draft:
     display_styles: dict[tuple[int, int], CellStyle] = field(default_factory=dict)
     """The style a cell is displayed in where it is not its own (``RenderedCell.display_style``),
     by (row, column): a table's, stacked beneath the cell's own."""
+    data_bars: dict[tuple[int, int], DataBarDraw | None] = field(default_factory=dict)
+    """The data bar each cell draws, by (row, column): the highest-priority bar rule's, ``None``
+    where a bar rule sheetpeek cannot compute is highest (§4.21)."""
     rule_colors: set[tuple[int, int]] = field(default_factory=set)
     """The cells whose font color a conditional format sets: drawn over the color a number
     format's section gives (§4.21)."""
@@ -218,6 +222,7 @@ PASSES: list[Pass] = [
     borders_pass,
     outline_pass,
     buttons_pass,
+    bars_pass,
 ]
 """The layout's passes, in order. A feature adds its own here: borders after the cells (they
 depend on spill), chrome such as outline symbols after the geometry. Tables come first: their
