@@ -62,6 +62,8 @@ Groups:
   ``height`` and ``top`` read, into ``tests/captures/windows/stored_rows.tsv``.
 - ``wrap_steps``: the suite ``wrap_steps`` as ``wrap_band``, into
   ``tests/captures/windows/wrap_steps.tsv``.
+- ``cf_bars``: the screen suite ``cf_bars``'s window, captured at zoom 100 as ``borders_fills``'
+  windows are, measured with the suite's own code; the gray is measured on G4.
 - ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
   and font color (``read_format`` with ``display``) and its text (``read`` of ``text``) read,
   into ``tests/captures/windows/cf_rules.tsv`` (the suite's columns).
@@ -92,6 +94,7 @@ from typing import Any
 from capture import (
     borders,
     cell_text,
+    cf_bars,
     cf_rules,
     cf_scales,
     cf_stacking,
@@ -135,6 +138,7 @@ GROUPS = {
     "cf_rules": ("cf_rules",),
     "cf_stacking": ("cf_stacking",),
     "cf_scales": ("cf_scales",),
+    "cf_bars": ("cf_bars",),
 }
 FITTED_GROUPS = ("styled", "scripts")
 """``row_height_fitted``'s groups in the job ``fitted_rows``."""
@@ -191,6 +195,8 @@ PURPOSES = {
     "cf_rules": "sheetpeek capture group cf_rules: the fill and font color Excel displays, and "
     "the text it shows, in cells under conditional formatting rules of every rule type, one "
     "rule a row drawing a red fill, read from Excel.",
+    "cf_bars": "sheetpeek capture group cf_bars: a window picture at zoom 100 of data bars over "
+    "values of every kind, with their stops, lengths and colors varied (suite cf_bars)",
     "cf_scales": "sheetpeek capture group cf_scales: the fill Excel displays, and the text it "
     "shows, in cells under color scales of two and three colors with every kind of stop, read "
     "from Excel.",
@@ -279,6 +285,18 @@ def _text_steps_window(group: str, suite: str = "text_steps") -> Window:
 
 
 WINDOWS_OF = {
+    "cf_bars": (
+        Window(
+            "cf_bars",
+            cf_bars.fill,
+            (*(cell for _, cell, _ in cf_bars.cases()), "G4"),
+            cf_bars.MARKERS,
+            cf_bars.ZOOMS,
+            cf_bars.measure,
+            cf_bars.COLUMNS,
+            "G4",
+        ),
+    ),
     "borders_fills": (
         Window(
             "borders",

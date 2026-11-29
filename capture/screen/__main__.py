@@ -15,6 +15,7 @@ import importlib
 import sys
 
 SUITES = (
+    "cf_bars",
     "rotation",
     "borders",
     "fills",
