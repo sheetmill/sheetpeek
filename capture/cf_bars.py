@@ -106,7 +106,6 @@ def cases() -> list[tuple[Case, str, Any]]:
 
 def fill(ws: Any) -> list[str]:
     """Write every case into ``ws``; its value cells."""
-    ws.title = "Bars"
     for narrow in ("B", "D", "E", "G"):
         ws.column_dimensions[narrow].width = 3
     for column in BLOCK_COLUMNS:
@@ -136,6 +135,7 @@ def fill(ws: Any) -> list[str]:
 
 def build(path: Path) -> list[str]:
     wb = openpyxl.Workbook()
+    wb.active.title = "Bars"
     placed = fill(wb.active)
     wb.save(path)
     return placed
