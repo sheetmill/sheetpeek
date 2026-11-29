@@ -39,7 +39,8 @@ FORMULA_TYPES = (
 """The rule types whose stored formula decides where they apply: Excel follows a text, blank or
 error rule's formula, not its attributes (capture ``windows/cf_rules``)."""
 COMPUTED = ("cellIs", "timePeriod", "colorScale", "dataBar", "iconSet", *FORMULA_TYPES)
-"""The rule types sheetpeek computes, through xlrecalc."""
+"""The rule types sheetpeek computes: ``cellIs`` and the formula types through xlrecalc's
+``ConditionalFormula``; ``timePeriod``, color scales, data bars and icon sets in sheetpeek."""
 NOT_COMPUTED = "not computed by sheetpeek yet"
 """The status of every other rule type."""
 

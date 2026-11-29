@@ -2,7 +2,8 @@
 §4.21), without Excel.
 
 The workbook is built and laid out with sheetpeek. Where sheetpeek computes a rule (``cellIs``,
-``expression`` and the text, blank and error types, and no ``cf.formula`` notice on the cell),
+``expression``, the text, blank and error types and ``timePeriod``, and no ``cf.formula`` notice
+on the cell),
 the cells it marks must be the ones Excel marks in ``tests/captures/cf_rules.tsv`` (Excel for
 Mac) and ``tests/captures/windows/cf_rules.tsv``, but for :data:`KNOWN`; the two platforms mark
 the same cells. The other rule types are reported, not drawn; what Excel marks for them is the
@@ -33,8 +34,8 @@ KNOWN = {
         "Excel (two, so the cell is marked); xlrecalc's COUNTIF counts the number only",
         **{
             cell: f"notContainsBlanks marks the error in {cell} in Excel, where its formula "
-            "LEN(TRIM(c))>0 gives an error: the rule's own semantics, not its formula's (asked "
-            "of xlrecalc)"
+            "LEN(TRIM(c))>0 gives an error: the rule's own semantics, not its formula's, which "
+            "the released xlrecalc's ConditionalFormula does not apply"
             for cell in ("G42", "H42")
         },
     }.items()

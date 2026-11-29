@@ -144,7 +144,7 @@ def build(path: Path) -> list[str]:
 
 
 def run() -> None:
-    """Capture the window at both zooms, then write the TSV (needs Excel)."""
+    """Capture the window at zoom 100, then write the TSV (needs Excel)."""
     from capture.screen.run import capture
 
     capture(

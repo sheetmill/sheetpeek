@@ -4,8 +4,8 @@
     uv run --group capture python -m capture.screen read cf_icons     # the saved captures again
     uv run --group capture python -m capture.cf_icons build PATH      # the workbook only
 
-ARCHITECTURE.md §4.21. One sheet at zoom 100, rows 20 pt, columns C to G 14 characters wide with
-narrow empty columns between. Groups:
+ARCHITECTURE.md §4.21. One sheet at zoom 100, rows 20 pt, columns C, E, G, I, K, M and O 14
+characters wide, the columns between them 2. Groups:
 
 - ``sets``: each of Excel 2007's 17 icon sets in a row (:data:`SETS`), one cell per icon in C, E,
   G, I and K: the values 1 to n under ``num`` thresholds at 2 to n, so that cell k shows icon k;
