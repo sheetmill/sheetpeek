@@ -79,7 +79,7 @@ def _rule(rule: Any, ranges: tuple[CellRange, ...], context: Context) -> Conditi
         type=rule.type,
         ranges=ranges,
         stop_if_true=bool(rule.stop_if_true),
-        format=differential(rule.dxf, context) if rule.dxf is not None else None,
+        format=differential(rule.dxf, context, gradients=True) if rule.dxf is not None else None,
         formulas=tuple(rule.formulas),
         operator=rule.operator,
         status=SHOWN if rule.type in COMPUTED else NOT_COMPUTED,

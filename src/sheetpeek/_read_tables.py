@@ -14,11 +14,11 @@ from typing import Any, cast
 
 import xlio
 
-from sheetpeek._fill_border_model import TILES, Pattern, PatternKind
+from sheetpeek._fill_border_model import TILES, Fill, Pattern, PatternKind
 from sheetpeek._model import CellRange
 from sheetpeek._style import Context
 from sheetpeek._style.border import side
-from sheetpeek._style.fill import color
+from sheetpeek._style.fill import color, to_fill
 from sheetpeek._table_model import (
     ELEMENT_ORDER,
     DifferentialFormat,
@@ -88,8 +88,12 @@ def _style(found: Any, context: Context) -> TableStyle:
     return TableStyle(found.name, tuple(elements))
 
 
-def differential(dxf: Any, context: Context) -> DifferentialFormat:
-    """An ``xlio.DifferentialFormat`` as the model's, with only what the ``<dxf>`` sets."""
+def differential(dxf: Any, context: Context, *, gradients: bool = False) -> DifferentialFormat:
+    """An ``xlio.DifferentialFormat`` as the model's, with only what the ``<dxf>`` sets.
+
+    A gradient fill is kept with ``gradients`` (a conditional format's, which Excel displays:
+    capture ``windows/cf_stacking``), and left out otherwise (a table style's, not drawn yet).
+    """
     font: dict[str, Any] = {}
     if dxf.font is not None:
         given = _children(dxf.font.source)
@@ -118,12 +122,14 @@ def differential(dxf: Any, context: Context) -> DifferentialFormat:
             found = side(getattr(dxf.border, name, None), context)
             if found is not None:
                 sides[name] = found
-    return DifferentialFormat(**font, fill=_fill(dxf.fill, context), **sides)
+    return DifferentialFormat(**font, fill=_fill(dxf.fill, context, gradients), **sides)
 
 
-def _fill(part: Any, context: Context) -> Pattern | None:
-    if part is None or not hasattr(part, "pattern"):
-        return None  # a gradient in a differential format: not drawn yet
+def _fill(part: Any, context: Context, gradients: bool) -> Fill | None:
+    if part is None:
+        return None
+    if not hasattr(part, "pattern"):  # a gradient, read as a cell's
+        return to_fill(part, context) if gradients else None
     kind = part.pattern or "solid"
     if kind == "solid":
         found = color(part.background, context, background=True)

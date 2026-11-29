@@ -39,8 +39,6 @@ KNOWN = {
     (platform, cell, key): reason
     for platform in ("mac", "windows")
     for (cell, key), reason in {
-        ("B27", "fill"): "a rule's gradient fill is not drawn by sheetpeek; Excel displays it (a "
-        "linear gradient)",
         ("B29", "font_size"): "Excel gives size 16 for a rule of only a font name, the size of the "
         "rule on the row above, on both platforms: not explained yet",
         ("B30", "font_size"): "as B29, for a rule of only superscript",
