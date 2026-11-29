@@ -183,6 +183,54 @@ def _drawn(cap: Any, rgb: tuple[int, int, int]) -> bool:
     return nearest(rgb, palette, 12.0) == "?"
 
 
+def ink_runs(cap: Any, box: tuple[int, int, int, int]) -> dict[str, str]:
+    """The icon's and the text's fields of a cell's record, from its inside ``box`` (pixels).
+
+    The columns of pixels that are neither white nor gridline gray, grouped into runs with gaps
+    of under 2 points joined: the first run is the icon, the rest the text.
+    """
+    from capture.screen.ink import pt
+
+    left, top, right, bottom = box
+    record: dict[str, str] = {}
+    inked = [
+        x for x in range(left, right)
+        if any(_drawn(cap, cap.image.pixel(x, y)) for y in range(top, bottom))
+    ]  # fmt: skip
+    runs: list[list[int]] = []
+    for x in inked:
+        if runs and x - runs[-1][1] <= 2 * cap.scale:
+            runs[-1][1] = x
+        else:
+            runs.append([x, x])
+    if runs:
+        x0, x1 = runs[0]
+        cx = (x0 + x1) // 2
+        ys = [y for y in range(top, bottom) if _drawn(cap, cap.image.pixel(cx, y))]
+        colors = Counter(
+            cap.image.pixel(x, y)
+            for x in range(x0, x1 + 1)
+            for y in range(top, bottom)
+            if _drawn(cap, cap.image.pixel(x, y))
+        )
+        total = sum(colors.values())
+        record.update(
+            icon_left=pt(cap, x0 - left),
+            icon_right=pt(cap, x1 + 1 - left),
+            icon_top=pt(cap, ys[0] - top) if ys else "",
+            icon_bottom=pt(cap, ys[-1] + 1 - top) if ys else "",
+            icon_colors=" ".join(
+                f"{''.join(f'{c:02X}' for c in rgb)}:{n / total:.2f}"
+                for rgb, n in colors.most_common(3)
+            ),
+        )
+    if len(runs) > 1:
+        record.update(
+            text_left=pt(cap, runs[1][0] - left), text_right=pt(cap, runs[-1][1] + 1 - left)
+        )
+    return record
+
+
 def measure(cap: Any) -> list[dict[str, str]]:
     """Every value cell's record."""
     from capture.cf_rules import _value_text
@@ -199,41 +247,7 @@ def measure(cap: Any) -> list[dict[str, str]]:
             "inside_width": pt(cap, right - left),
             "inside_height": pt(cap, bottom - top),
         }
-        inked = [
-            x for x in range(left, right)
-            if any(_drawn(cap, cap.image.pixel(x, y)) for y in range(top, bottom))
-        ]  # fmt: skip
-        runs: list[list[int]] = []
-        for x in inked:
-            if runs and x - runs[-1][1] <= 2 * cap.scale:
-                runs[-1][1] = x
-            else:
-                runs.append([x, x])
-        if runs:
-            x0, x1 = runs[0]
-            cx = (x0 + x1) // 2
-            ys = [y for y in range(top, bottom) if _drawn(cap, cap.image.pixel(cx, y))]
-            colors = Counter(
-                cap.image.pixel(x, y)
-                for x in range(x0, x1 + 1)
-                for y in range(top, bottom)
-                if _drawn(cap, cap.image.pixel(x, y))
-            )
-            total = sum(colors.values())
-            record.update(
-                icon_left=pt(cap, x0 - left),
-                icon_right=pt(cap, x1 + 1 - left),
-                icon_top=pt(cap, ys[0] - top) if ys else "",
-                icon_bottom=pt(cap, ys[-1] + 1 - top) if ys else "",
-                icon_colors=" ".join(
-                    f"{''.join(f'{c:02X}' for c in rgb)}:{n / total:.2f}"
-                    for rgb, n in colors.most_common(3)
-                ),
-            )
-        if len(runs) > 1:
-            record.update(
-                text_left=pt(cap, runs[1][0] - left), text_right=pt(cap, runs[-1][1] + 1 - left)
-            )
+        record.update(ink_runs(cap, (left, top, right, bottom)))
         records.append(record)
     return records
 

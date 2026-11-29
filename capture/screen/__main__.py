@@ -19,6 +19,7 @@ from capture import cli
 SUITES = (
     "cf_bars",
     "cf_icons",
+    "cf_icon_size",
     "cf_package",
     "rotation",
     "borders",

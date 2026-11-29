@@ -65,6 +65,7 @@ Groups:
 - ``cf_bars``: the screen suite ``cf_bars``'s window, captured at zoom 100 as ``borders_fills``'
   windows are, measured with the suite's own code; the gray is measured on C2.
 - ``cf_icons``: the screen suite ``cf_icons``'s window, as ``cf_bars``'.
+- ``cf_icon_size``: the screen suite ``cf_icon_size``'s window, as ``cf_bars``'.
 - ``cf_package``: the screen suite ``cf_package``'s window, as ``cf_bars``'.
 - ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
   and font color (``read_format`` with ``display``) and its text (``read`` of ``text``) read,
@@ -97,6 +98,7 @@ from capture import (
     borders,
     cell_text,
     cf_bars,
+    cf_icon_size,
     cf_icons,
     cf_package,
     cf_rules,
@@ -144,6 +146,7 @@ GROUPS = {
     "cf_scales": ("cf_scales",),
     "cf_bars": ("cf_bars",),
     "cf_icons": ("cf_icons",),
+    "cf_icon_size": ("cf_icon_size",),
     "cf_package": ("cf_package",),
 }
 FITTED_GROUPS = ("styled", "scripts")
@@ -208,6 +211,9 @@ PURPOSES = {
     "values of every kind, with their stops, lengths and colors varied (suite cf_bars)",
     "cf_icons": "sheetpeek capture group cf_icons: a window picture at zoom 100 of icon sets, "
     "every 2007 set's icons, their thresholds and the text beside them (suite cf_icons)",
+    "cf_icon_size": "sheetpeek capture group cf_icon_size: a window picture at zoom 100 of an "
+    "icon beside a number in fonts of 6 to 48 pt, rows of 12 to 60 pt, three faces and each "
+    "alignment (suite cf_icon_size)",
     "cf_scales": "sheetpeek capture group cf_scales: the fill Excel displays, and the text it "
     "shows, in cells under color scales of two and three colors with every kind of stop, read "
     "from Excel.",
@@ -324,6 +330,18 @@ WINDOWS_OF = {
             cf_icons.ZOOMS,
             cf_icons.measure,
             cf_icons.COLUMNS,
+            "C2",
+        ),
+    ),
+    "cf_icon_size": (
+        Window(
+            "cf_icon_size",
+            cf_icon_size.fill,
+            (*(cell for _, _, cell in cf_icon_size.cases()), "C2"),
+            cf_icon_size.MARKERS,
+            cf_icon_size.ZOOMS,
+            cf_icon_size.measure,
+            cf_icon_size.COLUMNS,
             "C2",
         ),
     ),
