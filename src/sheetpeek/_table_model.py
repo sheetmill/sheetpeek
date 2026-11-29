@@ -95,7 +95,7 @@ class DifferentialFormat:
     vertical: Side | None = None
     """The lines between its columns."""
     size: float | None = None
-    """The font size, in points: a conditional format's may set it (a table style's does not)."""
+    """The font size in points, which a conditional format's may set (a table style's does not)."""
     vert_align: str | None = None
     """``superscript``, ``subscript`` or ``baseline``."""
     number_format: str | None = None

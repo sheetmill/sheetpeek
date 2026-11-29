@@ -16,7 +16,7 @@ class Cfvo:
     """A threshold of a color scale, data bar or icon set, as the file states it."""
 
     type: str | None
-    """How the value is taken: ``min``, ``max``, ``num``, ``percent``, ``percentile``,
+    """How the value is taken, one of ``min``, ``max``, ``num``, ``percent``, ``percentile``,
     ``formula`` (and the extension's ``autoMin`` and ``autoMax``); ``None`` for another."""
     value: str | None = None
     """The value or formula as written, or ``None``."""
@@ -49,7 +49,7 @@ class ConditionalRule:
     stop_if_true: bool = False
     """Where it is true, lower-priority rules are not applied."""
     format: DifferentialFormat | None = None
-    """What it draws: only the properties its format sets."""
+    """What it draws, holding only the properties its format sets."""
     formulas: tuple[str, ...] = ()
     """Its formulas as written, without ``=``: an expression rule's, a ``cellIs`` rule's bounds,
     the standard formulas of text, blank and error rules."""
