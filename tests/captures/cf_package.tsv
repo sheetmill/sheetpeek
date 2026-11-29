@@ -1,0 +1,26 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-11-29
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# zooms: 100
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: cf_package
+group	case	cell	value	inside_width	display_fill	drawn_left	drawn_right	color_start	color_end
+uri_exact	as Excel writes it	C4	'x'	215	255,0,0	0	215	FF0000	FF0000
+uri_407D	407D upper case	C4	'x'	215	255,255,255				
+uri_lower	lower case	C4	'x'	215	255,255,255				
+uri_upper	upper case	C4	'x'	215	255,255,255				
+uri_braces	no braces	C4	'x'	215	255,255,255				
+id_exact	id as written	C4	0	215	255,255,255				
+id_exact	id as written	C5	5	215	255,255,255	1	108	638EC6	638EC6
+id_exact	id as written	C6	10	215	255,255,255	1	214	638EC6	638EC6
+id_case	id in another case	C4	0	215	255,255,255				
+id_case	id in another case	C5	5	215	255,255,255	1	108	638EC6	638EC6
+id_case	id in another case	C6	10	215	255,255,255	1	214	638EC6	638EC6

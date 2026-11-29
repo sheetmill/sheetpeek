@@ -813,7 +813,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars` and `cf_icons` (§4.21), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_icons` and `cf_package` (§4.21), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -851,8 +851,8 @@ measure, as on the Mac (§4.7), but under a Courier 10 Normal font, which xlform
 measure on Windows. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
-saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars` and
-`windows/cf_icons`: conditional formats, the same as on the Mac, borders read on Windows only
+saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
+`windows/cf_icons` and `windows/cf_package`: conditional formats, the same as on the Mac, borders read on Windows only
 (§4.21).
 
 ### 4.10 Hyperlinks
@@ -1927,7 +1927,11 @@ rule that draws a cell's bar or icon has `showValue="0"`, the cell shows no text
 (`RenderedCell.value_shown` false) in every output (captured for an icon set; for a data bar
 unverified: no capture in this repository yet). No output draws icons yet: each reports
 `cf.icon`. Excel for Mac draws its own, shaded artwork, Excel for Windows flat icons in one color
-each. Custom icon mixes and the extension's sets are not computed yet. Every other type is "not
+each. Custom icon mixes and the extension's sets are not computed yet. Excel reads a sheet's
+conditional formatting extension only under its URI exactly as Excel writes it (another case, or
+no braces, and its rules are not read), as xlio reads it; and it joins a base rule with its
+extension rule by `x14:id` whatever the ids' case, where xlio joins them only when they match
+exactly, so such a bar is drawn as its 2007 half alone (`cf_package`, both platforms). Every other type is "not
 computed by sheetpeek yet" and reported under `cf`.
 
 The layout's conditional pass (`_pass_conditional`, after the tables pass) takes the rules by
