@@ -53,3 +53,83 @@ def test_every_cell_the_measuring_places_has_its_geometry_read():
     assert len(spacers) == 2
     assert spacers <= set(suite.measured())
     assert {cell for _, _, cell in suite.cases()} <= set(suite.measured())
+
+
+CAPTURES = {
+    "mac": suite.OUTPUT,
+    "windows": suite.ROOT / "tests" / "captures" / "windows" / "cf_icon_size.tsv",
+}
+
+
+def _captured(platform):
+    lines = [
+        line
+        for line in CAPTURES[platform].read_text(encoding="utf-8").splitlines()
+        if not line.startswith("#")
+    ]
+    names = lines[0].split("\t")
+    return {
+        r["cell"]: r
+        for r in (dict(zip(names, line.split("\t"), strict=True)) for line in lines[1:])
+    }
+
+
+def _box(record):
+    left, right = float(record["icon_left"]), float(record["icon_right"])
+    top, bottom = float(record["icon_top"]), float(record["icon_bottom"])
+    return left, top, right - left, bottom - top
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(CAPTURES))
+def test_the_icon_is_square_and_grows_with_the_font_size(platform):
+    captured = _captured(platform)
+    sides = []
+    for case, _, cell in suite.cases():
+        if case.group == "sizes":
+            _, _, width, height = _box(captured[cell])
+            assert width == height, cell
+            sides.append(width)
+    assert sides == sorted(sides)
+    assert sides[0] < 8
+    assert sides[-1] > 40
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(CAPTURES))
+def test_the_row_height_and_the_face_leave_the_icon_s_size_alone(platform):
+    captured = _captured(platform)
+    by_case = {}
+    for case, slot, cell in suite.cases():
+        by_case.setdefault((case.group, case.name), []).append((slot, captured[cell]))
+    at_11 = [_box(r)[2] for (group, name), cells in by_case.items() for _, r in cells
+             if group == "rows" and name.startswith("11 pt") and "12 pt" not in name]  # fmt: skip
+    faces = [_box(r)[2] for _, r in by_case[("faces", "20 pt")]]
+    assert len(set(at_11)) == 1
+    assert len(set(faces)) == 1
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(CAPTURES))
+def test_a_row_too_short_clips_the_icon_on_windows_and_not_on_the_mac(platform):
+    captured = _captured(platform)
+    for case, _, cell in suite.cases():
+        if case.spacer:
+            overflow = float(captured[cell]["overflow_above"])
+            assert (overflow > 0) == (platform == "mac"), cell
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(CAPTURES))
+def test_the_icon_follows_the_vertical_alignment_and_stays_left(platform):
+    captured = _captured(platform)
+    tops = {}
+    lefts = set()
+    for case, slot, cell in suite.cases():
+        if case.group == "aligned":
+            left, top, _, _ = _box(captured[cell])
+            lefts.add(left)
+            if case.name == "vertical":
+                tops[slot.vertical] = top
+    assert tops["top"] < tops["center"] < tops["bottom"]
+    assert len(lefts) == 1

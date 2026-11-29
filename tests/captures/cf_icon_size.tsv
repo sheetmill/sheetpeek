@@ -1,0 +1,44 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-11-29
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# zooms: 100
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: cf_icon_size
+group	case	cell	font	size	row_height	vertical	horizontal	inside_width	inside_height	icon_left	icon_right	icon_top	icon_bottom	icon_colors	text_left	text_right	overflow_above
+sizes	6 pt	C4	Calibri	6	20	bottom	general	143	19	0	6.5	10	16.5	60BD7A:0.04 65BF7D:0.03 5BBB76:0.03	136.5	142	
+sizes	8 pt	C5	Calibri	8	20	bottom	general	143	19	0	8.5	8	16.5	60BD7A:0.03 6BC282:0.03 56B971:0.02	134.5	142	
+sizes	9 pt	C6	Calibri	9	20	bottom	general	143	19	1	10.5	7	16.5	70C487:0.02 60BD7A:0.02 D9E3D7:0.01	131.5	140.5	
+sizes	10 pt	C7	Calibri	10	20	bottom	general	143	19	1	11.5	7	17.5	ABC0A6:0.02 60BD7A:0.02 F2F6F2:0.02	131.5	141	
+sizes	11 pt	C8	Calibri	11	20	bottom	general	143	19	1	12.5	6	17.5	6BC282:0.02 60BD7A:0.02 F6F8F6:0.02	129.5	140.5	
+sizes	12 pt	C9	Calibri	12	20	bottom	general	143	19	1	12.5	6	17.5	6BC282:0.02 60BD7A:0.02 F6F8F6:0.02	129.5	141	
+sizes	14 pt	C10	Calibri	14	20	bottom	general	143	19	1	15.5	3	17.5	6BC282:0.02 60BD7A:0.02 56B971:0.02	128	141	
+sizes	16 pt	C11	Calibri	16	22	bottom	general	143	21	1	16.5	4	19.5	73C589:0.02 6BC283:0.02 64BF7D:0.02	126	141	
+sizes	18 pt	C12	Calibri	18	25	bottom	general	143	24	2	20.5	4	22.5	63BE7C:0.01 5DBC77:0.01 73C589:0.01	123	140	
+sizes	20 pt	C13	Calibri	20	28	bottom	general	143	27	2	22.5	5	25.5	77C68C:0.02 52B76E:0.01 73C589:0.01	121.5	140	
+sizes	24 pt	C14	Calibri	24	34	bottom	general	143	33	2.5	25.5	8.5	31.5	68C180:0.02 5EBC78:0.02 5BBB76:0.02	117.5	139.5	
+sizes	28 pt	C15	Calibri	28	39	bottom	general	143	38	3.5	31.5	8.5	36.5	68C180:0.02 5BBB76:0.02 56B971:0.02	113	138.5	
+sizes	36 pt	C16	Calibri	36	50	bottom	general	143	49	4	39.5	11	46.5	70C487:0.01 6BC283:0.01 66C07E:0.01	104.5	137.5	
+sizes	48 pt	C17	Calibri	48	67	bottom	general	143	66	6	53	17	64	68C180:0.02 5EBC78:0.01 5BBB76:0.01	92.5	136	
+rows	11 pt, row 12 pt	C19	Calibri	11	12	bottom	general	143	11	1	12.5	0	9.5	6BC282:0.03 60BD7A:0.03 70C487:0.02	129.5	140.5	1
+rows	11 pt, row 20 pt	C20	Calibri	11	20	bottom	general	143	19	1	12.5	6	17.5	6BC282:0.02 60BD7A:0.02 F6F8F6:0.02	129.5	140.5	
+rows	11 pt, row 40 pt	C21	Calibri	11	40	bottom	general	143	39	1	12.5	26	37.5	6BC282:0.02 60BD7A:0.02 F6F8F6:0.02	129.5	140.5	
+rows	11 pt, row 60 pt	C22	Calibri	11	60	bottom	general	143	59	1	12.5	46	57.5	6BC282:0.02 60BD7A:0.02 F6F8F6:0.02	129.5	140.5	
+rows	20 pt, row 15 pt	C24	Calibri	20	15	bottom	general	143	14	2	22.5	0	12.5	52B76E:0.02 59BA74:0.02 4EB66B:0.02	121.5	140	7
+aligned	vertical	C25	Calibri	11	60	top	general	143	59	1	12.5	1	12.5	6BC282:0.02 60BD7A:0.02 F6F8F6:0.02	129.5	140.5	
+aligned	vertical	E25	Calibri	11	60	center	general	143	59	1	12.5	23	34.5	6BC282:0.02 60BD7A:0.02 F6F8F6:0.02	129.5	140.5	
+aligned	vertical	G25	Calibri	11	60	bottom	general	143	59	1	12.5	46	57.5	6BC282:0.02 60BD7A:0.02 F6F8F6:0.02	129.5	140.5	
+aligned	horizontal	C26	Calibri	11	20	bottom	left	143	19	1	12.5	6	17.5	6BC282:0.02 60BD7A:0.02 F6F8F6:0.02	14.5	25.5	
+aligned	horizontal	E26	Calibri	11	20	bottom	center	143	19	1	12.5	6	17.5	6BC282:0.02 60BD7A:0.02 F6F8F6:0.02	66.5	77.5	
+aligned	horizontal	G26	Calibri	11	20	bottom	right	143	19	1	12.5	6	17.5	6BC282:0.02 60BD7A:0.02 F6F8F6:0.02	129.5	140.5	
+aligned	horizontal	I26	Calibri	11	20	bottom	general	143	19	1	12.5	6	17.5	6BC282:0.02 60BD7A:0.02 F6F8F6:0.02	129.5	140.5	
+faces	20 pt	C27	Calibri	20	30	bottom	general	143	29	2	22.5	7	27.5	77C68C:0.02 52B76E:0.01 73C589:0.01	121.5	140	
+faces	20 pt	E27	Times New Roman	20	30	bottom	general	143	29	2	22.5	6	26.5	77C68C:0.02 52B76E:0.01 73C589:0.01	122	139.5	
+faces	20 pt	G27	Arial	20	30	bottom	general	143	29	2	22.5	6	26.5	77C68C:0.02 52B76E:0.01 73C589:0.01	120	139.5	
