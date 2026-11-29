@@ -30,8 +30,13 @@ def fails():
 
 
 def test_a_command_past_the_limit_is_killed():
-    touch = "b = bytearray(1 << 30); b[::4096] = b'x' * len(b[::4096])"
-    code = f"import time; {touch}; time.sleep(60); print('done')"
+    # 1 GiB in steps of 64 MiB, so the watchdog's samples land between steps even on a busy
+    # machine (one allocation of 1 GiB once finished before a sample, with checks running beside).
+    code = (
+        "import time\nheld = []\nfor _ in range(16):\n"
+        "    b = bytearray(64 << 20); b[::4096] = b'x' * len(b[::4096]); held.append(b)\n"
+        "    time.sleep(0.05)\ntime.sleep(60)\nprint('done')"
+    )
     result = run([sys.executable, "-c", code], limit=GIB // 8)
     assert result.killed.startswith("used")
     assert "done" not in result.output
