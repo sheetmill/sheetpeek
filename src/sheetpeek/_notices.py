@@ -157,6 +157,7 @@ for _code, _name, _level in (
     ("fill.pattern", "pattern fills", "cells"),
     ("fill.gradient", "gradient fills", "cells"),
     ("cf.data_bar", "data bars", "cells"),
+    ("cf.icon", "icon sets", "cells"),
     ("border", "borders", "cells"),
     ("border.diagonal", "diagonal borders", "cells"),
     ("border.slant_dash_dot", "slanted dash-dot borders", "cells"),

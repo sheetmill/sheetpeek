@@ -14,7 +14,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Literal, TypeAlias
 
-from sheetpeek._conditional_model import DataBarDraw
+from sheetpeek._conditional_model import DataBarDraw, IconDraw
 from sheetpeek._fill_border_model import RenderedBorders
 from sheetpeek._filter_model import FilterButtonState
 from sheetpeek._model import Cell, CellRange, CellStyle, Font, Row, column_letter
@@ -103,6 +103,11 @@ class RenderedCell:
     data_bar: DataBarDraw | None = None
     """The data bar a conditional format draws in this cell, else ``None`` (§4.21): its length
     as a share of the cell's bar room, which the output places on its platform."""
+    icon: IconDraw | None = None
+    """The icon a conditional format draws in this cell, else ``None`` (§4.21)."""
+    value_shown: bool = True
+    """False where a conditional format hides the value (``showValue="0"``): ``text`` is then
+    empty, and only its bar or icon is drawn."""
 
     @property
     def row(self) -> int:

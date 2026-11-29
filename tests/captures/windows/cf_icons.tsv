@@ -1,0 +1,112 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: cf_icons.job.json
+# job_id: sheetpeek-20261129-112131-cf-icons
+# captured: 2026-11-29; method: capture_window (capture job)
+# job_header: {"environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [215.9, 279.4]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"cf_icons.xlsx": {"bytes": 6149, "sha256": "20ace1b7d9eed3a5cc7b4bbb6c28c95b8188a85fa5691468d7d49de8d3f19a9d"}}, "job_id": "sheetpeek-20261129-112131-cf-icons", "manifest_sha256": "c5c960a36fa156c9e7a504767b0a6ade75f18b198b3f2196f2ec39ba5c01b95b", "runner_version": "0.1.40"}
+# zooms: 100
+# gridline: E0E0E0 (measured: C2's bottom edge)
+# suite: cf_icons
+group	case	cell	value	inside_width	inside_height	icon_left	icon_right	icon_top	icon_bottom	icon_colors	text_left	text_right
+sets	3Arrows	C4	1	72.75	18.75	1.5	11.25	6	18	D65532:0.38 9E381C:0.21 CF512F:0.04		
+sets	3Arrows	E4	2	72.75	18.75	0.75	12.75	6.75	16.5	EAC282:0.38 A4802B:0.21 E1BA77:0.04		
+sets	3Arrows	G4	3	72.75	18.75	1.5	11.25	6	18	68A490:0.38 326F5B:0.21 397662:0.04		
+sets	3ArrowsGray	C5	1	72.75	18.75	1.5	11.25	6	18	808080:0.38 646262:0.21 686666:0.04		
+sets	3ArrowsGray	E5	2	72.75	18.75	0.75	12.75	6.75	16.5	808080:0.38 646262:0.21 686666:0.04		
+sets	3ArrowsGray	G5	3	72.75	18.75	1.5	11.25	6	18	808080:0.38 646262:0.21 7C7C7C:0.05		
+sets	3Flags	C6	1	72.75	18.75	2.25	12.75	6.75	12.75	727272:0.31 D65532:0.19 9E381C:0.10		
+sets	3Flags	E6	2	72.75	18.75	2.25	12.75	6.75	12.75	727272:0.31 EAC282:0.19 A4802B:0.10		
+sets	3Flags	G6	3	72.75	18.75	2.25	12.75	6.75	12.75	727272:0.32 68A490:0.19 326F5B:0.11		
+sets	3TrafficLights1	C7	1	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04		
+sets	3TrafficLights1	E7	2	72.75	18.75	0.75	12.75	6	18	EAC282:0.57 E6BE7D:0.04 BB9547:0.03		
+sets	3TrafficLights1	G7	3	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03		
+sets	3TrafficLights2	C8	1	72.75	18.75	0.75	12.75	6	18	505050:0.38 D65532:0.21 303030:0.16		
+sets	3TrafficLights2	E8	2	72.75	18.75	0.75	12.75	6	18	505050:0.38 EAC282:0.21 303030:0.16		
+sets	3TrafficLights2	G8	3	72.75	18.75	0.75	12.75	6	18	505050:0.38 68A490:0.22 303030:0.16		
+sets	3Signs	C9	1	72.75	18.75	0.75	12.75	6	18	D65532:0.49 A93E20:0.14 D25331:0.10		
+sets	3Signs	E9	2	72.75	18.75	0.75	12.75	6	18	EAC282:0.54 A4802B:0.07 AD8836:0.01		
+sets	3Signs	G9	3	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03		
+sets	3Symbols	C10	1	72.75	18.75	0.75	12.75	6	18	D65532:0.33 DB6A4C:0.07 FAEAE5:0.06		
+sets	3Symbols	E10	2	72.75	18.75	0.75	12.75	6	18	EAC282:0.50 BB9547:0.03 E6BE7D:0.03		
+sets	3Symbols	G10	3	72.75	18.75	0.75	12.75	6	18	68A490:0.44 44806C:0.04 65A18D:0.04		
+sets	3Symbols2	C11	1	72.75	18.75	0.75	12.75	8.25	15.75	FBF7F6:0.17 B4482B:0.17 D76244:0.17		
+sets	3Symbols2	E11	2	72.75	18.75	4.5	9	6	18	EDC87E:0.24 A4802B:0.07 D4C39B:0.03		
+sets	3Symbols2	G11	3	72.75	18.75	1.5	12	10.5	16.5	76A797:0.16 487E6D:0.03 3A7561:0.02		
+sets	4Arrows	C12	1	72.75	18.75	1.5	11.25	6	18	D65532:0.38 9E381C:0.21 CF512F:0.04		
+sets	4Arrows	E12	2	72.75	18.75	1.5	12	8.25	17.25	EAC282:0.39 A4802B:0.18 E8C07F:0.04		
+sets	4Arrows	G12	3	72.75	18.75	1.5	12	6.75	15.75	EAC282:0.39 A4802B:0.18 C3AC74:0.05		
+sets	4Arrows	I12	4	72.75	18.75	1.5	11.25	6	18	68A490:0.38 326F5B:0.21 397662:0.04		
+sets	4ArrowsGray	C13	1	72.75	18.75	1.5	11.25	6	18	808080:0.38 646262:0.21 686666:0.04		
+sets	4ArrowsGray	E13	2	72.75	18.75	1.5	12	8.25	17.25	808080:0.39 646262:0.18 6C6A6A:0.04		
+sets	4ArrowsGray	G13	3	72.75	18.75	1.5	12	6.75	15.75	808080:0.39 646262:0.18 9A9898:0.05		
+sets	4ArrowsGray	I13	4	72.75	18.75	1.5	11.25	6	18	808080:0.38 646262:0.21 7C7C7C:0.05		
+sets	4RedToBlack	C14	1	72.75	18.75	0.75	12.75	6	18	505050:0.61 4E4E4E:0.04 343434:0.04		
+sets	4RedToBlack	E14	2	72.75	18.75	0.75	12.75	6	18	B1B1B1:0.58 AFAFAF:0.05 787878:0.05		
+sets	4RedToBlack	G14	3	72.75	18.75	0.75	12.75	6	18	EDB2A3:0.57 F1E9E7:0.03 D2B8B1:0.03		
+sets	4RedToBlack	I14	4	72.75	18.75	0.75	12.75	6	18	D86344:0.57 B14629:0.03 BC4F31:0.03		
+sets	4Rating	C15	1	72.75	18.75	1.5	11.25	8.25	18	B3B3B3:0.43 727272:0.39 335F8C:0.12		
+sets	4Rating	E15	2	72.75	18.75	1.5	11.25	8.25	18	B3B3B3:0.32 727272:0.28 335F8C:0.23		
+sets	4Rating	G15	3	72.75	18.75	1.5	11.25	8.25	18	335F8C:0.36 4A7DB1:0.31 B3B3B3:0.18		
+sets	4Rating	I15	4	72.75	18.75	1.5	11.25	8.25	18	335F8C:0.51 4A7DB1:0.49		
+sets	4TrafficLights	C16	1	72.75	18.75	0.75	12.75	6	18	505050:0.61 4E4E4E:0.04 343434:0.04		
+sets	4TrafficLights	E16	2	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04		
+sets	4TrafficLights	G16	3	72.75	18.75	0.75	12.75	6	18	EAC282:0.57 E6BE7D:0.04 BB9547:0.03		
+sets	4TrafficLights	I16	4	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03		
+sets	5Arrows	C17	1	72.75	18.75	1.5	11.25	6	18	D65532:0.38 9E381C:0.21 CF512F:0.04		
+sets	5Arrows	E17	2	72.75	18.75	1.5	12	8.25	17.25	EAC282:0.39 A4802B:0.18 E8C07F:0.04		
+sets	5Arrows	G17	3	72.75	18.75	0.75	12.75	6.75	16.5	EAC282:0.38 A4802B:0.21 E1BA77:0.04		
+sets	5Arrows	I17	4	72.75	18.75	1.5	12	6.75	15.75	EAC282:0.39 A4802B:0.18 C3AC74:0.05		
+sets	5Arrows	K17	5	72.75	18.75	1.5	11.25	6	18	68A490:0.38 326F5B:0.21 397662:0.04		
+sets	5ArrowsGray	C18	1	72.75	18.75	1.5	11.25	6	18	808080:0.38 646262:0.21 686666:0.04		
+sets	5ArrowsGray	E18	2	72.75	18.75	1.5	12	8.25	17.25	808080:0.39 646262:0.18 6C6A6A:0.04		
+sets	5ArrowsGray	G18	3	72.75	18.75	0.75	12.75	6.75	16.5	808080:0.38 646262:0.21 686666:0.04		
+sets	5ArrowsGray	I18	4	72.75	18.75	1.5	12	6.75	15.75	808080:0.39 646262:0.18 9A9898:0.05		
+sets	5ArrowsGray	K18	5	72.75	18.75	1.5	11.25	6	18	808080:0.38 646262:0.21 7C7C7C:0.05		
+sets	5Rating	C19	1	72.75	18.75	1.5	11.25	8.25	18	727272:0.51 B3B3B3:0.49		
+sets	5Rating	E19	2	72.75	18.75	1.5	11.25	8.25	18	B3B3B3:0.43 727272:0.39 335F8C:0.12		
+sets	5Rating	G19	3	72.75	18.75	1.5	11.25	8.25	18	B3B3B3:0.32 727272:0.28 335F8C:0.23		
+sets	5Rating	I19	4	72.75	18.75	1.5	11.25	8.25	18	335F8C:0.36 4A7DB1:0.31 B3B3B3:0.18		
+sets	5Rating	K19	5	72.75	18.75	1.5	11.25	8.25	18	335F8C:0.51 4A7DB1:0.49		
+sets	5Quarters	C20	1	72.75	18.75	0.75	12.75	6	18	5F5F5F:0.11 F5F5F5:0.11 9C9C9C:0.08		
+sets	5Quarters	E20	2	72.75	18.75	0.75	12.75	6	18	505050:0.33 8A8A8A:0.06 868686:0.06		
+sets	5Quarters	G20	3	72.75	18.75	0.75	12.75	6	18	505050:0.47 8A8A8A:0.04 343434:0.04		
+sets	5Quarters	I20	4	72.75	18.75	0.75	12.75	6	18	505050:0.55 343434:0.04 4E4E4E:0.04		
+sets	5Quarters	K20	5	72.75	18.75	0.75	12.75	6	18	505050:0.61 4E4E4E:0.04 343434:0.04		
+thresholds	default percent	C21	0	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04		
+thresholds	default percent	E21	3	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04		
+thresholds	default percent	G21	4	72.75	18.75	0.75	12.75	6	18	EAC282:0.57 E6BE7D:0.04 BB9547:0.03		
+thresholds	default percent	I21	6	72.75	18.75	0.75	12.75	6	18	EAC282:0.57 E6BE7D:0.04 BB9547:0.03		
+thresholds	default percent	K21	7	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03		
+thresholds	default percent	M21	10	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03		
+thresholds	num 4 and 7, gte 0	C22	3	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04		
+thresholds	num 4 and 7, gte 0	E22	4	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04		
+thresholds	num 4 and 7, gte 0	G22	5	72.75	18.75	0.75	12.75	6	18	EAC282:0.57 E6BE7D:0.04 BB9547:0.03		
+thresholds	num 4 and 7, gte 0	I22	7	72.75	18.75	0.75	12.75	6	18	EAC282:0.57 E6BE7D:0.04 BB9547:0.03		
+thresholds	num 4 and 7, gte 0	K22	8	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03		
+thresholds	percentile 25 and 75	C23	1	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04		
+thresholds	percentile 25 and 75	E23	2	72.75	18.75	0.75	12.75	6	18	EAC282:0.57 E6BE7D:0.04 BB9547:0.03		
+thresholds	percentile 25 and 75	G23	3	72.75	18.75	0.75	12.75	6	18	EAC282:0.57 E6BE7D:0.04 BB9547:0.03		
+thresholds	percentile 25 and 75	I23	4	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03		
+thresholds	percentile 25 and 75	K23	100	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03		
+thresholds	reverse	C24	0	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03		
+thresholds	reverse	E24	3	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03		
+thresholds	reverse	G24	4	72.75	18.75	0.75	12.75	6	18	EAC282:0.57 E6BE7D:0.04 BB9547:0.03		
+thresholds	reverse	I24	6	72.75	18.75	0.75	12.75	6	18	EAC282:0.57 E6BE7D:0.04 BB9547:0.03		
+thresholds	reverse	K24	7	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04		
+thresholds	reverse	M24	10	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04		
+thresholds	text and a blank	C25	0	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04		
+thresholds	text and a blank	E25	'x'	72.75	18.75							
+thresholds	text and a blank	G25	(blank)	72.75	18.75							
+thresholds	text and a blank	I25	10	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03		
+text	number, 11 pt	C26	1	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04	66	71.25
+text	number, 11 pt	E26	5	72.75	18.75	0.75	12.75	6	18	EAC282:0.57 E6BE7D:0.04 BB9547:0.03	66	71.25
+text	number, 11 pt	G26	10	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03	60.75	71.25
+text	text, 11 pt	C27	'ab'	72.75	18.75	1.5	12.75	8.25	15.75	FFFFDB:0.11 000000:0.10 B6FFFF:0.10		
+text	text, 11 pt	E27	5	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04	66	71.25
+text	text, 11 pt	G27	10	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03	60.75	71.25
+text	number, 20 pt	C28	1	72.75	27	3	22.5	6	25.5	D65532:0.66 B04123:0.02 CF512F:0.01	60.75	69
+text	number, 20 pt	E28	5	72.75	27	3	22.5	6	25.5	EAC282:0.66 BC9749:0.02 BB9648:0.01	60	69
+text	number, 20 pt	G28	10	72.75	27	3	22.5	6	25.5	68A490:0.66 43806C:0.02 619D89:0.01	50.25	69
+text	showValue 0	C29	1	72.75	18.75	0.75	12.75	6	18	D65532:0.57 CC502E:0.04 B04123:0.04		
+text	showValue 0	E29	5	72.75	18.75	0.75	12.75	6	18	EAC282:0.57 E6BE7D:0.04 BB9547:0.03		
+text	showValue 0	G29	10	72.75	18.75	0.75	12.75	6	18	68A490:0.60 65A18D:0.04 67A38F:0.03		

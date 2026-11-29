@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Any, Literal
 import xlrecalc
 
 from sheetpeek import _cf_period, _cf_scale
-from sheetpeek._conditional_model import SHOWN, ColorScale, ConditionalRule, DataBarDraw
+from sheetpeek._conditional_model import SHOWN, ColorScale, ConditionalRule, DataBarDraw, IconDraw
 from sheetpeek._dxf import overlay
 from sheetpeek._fill_border_model import Pattern
 from sheetpeek._read_conditional import FORMULA_TYPES
@@ -124,8 +124,10 @@ def _scale_colors(
 ) -> dict[tuple[int, int], Any] | None:
     """Each number's color or ``DataBarDraw`` under a scale or bar rule; ``None``: not computed."""
     ref = sheet.ref
-    bar = rule.data_bar
+    bar, icons = rule.data_bar, rule.icon_set
     scale = rule.color_scale or (ColorScale(bar.cfvos) if bar is not None else None)
+    if icons is not None:
+        scale = ColorScale(icons.cfvos)
     if ref is None or scale is None:
         return None
     if not _whole(sheet) and any(
@@ -169,6 +171,20 @@ def _scale_colors(
         numbers = _cf_scale.numbers([got])
         return numbers[0] if numbers else None
 
+    if icons is not None:
+        limits = _cf_scale.thresholds(icons.cfvos, found, value_of)
+        if limits is None:
+            return None
+        gte = [c.gte for c in icons.cfvos]
+        return {
+            position: IconDraw(
+                icons.icon_set,
+                _cf_scale.icon_index(number[0], limits, gte, icons.reverse),
+                rule.priority,
+            )
+            for position, value in cells.items()
+            if (number := _cf_scale.numbers([value]))
+        }
     at = _cf_scale.stops(scale, found, value_of)
     if at is None:
         return None
@@ -204,7 +220,7 @@ def conditional_pass(draft: Draft) -> None:
     scales = {
         id(r): _scale_colors(r, sheet, resolve)
         for r in rules
-        if r.type in ("colorScale", "dataBar") and r.status == SHOWN
+        if r.type in ("colorScale", "dataBar", "iconSet") and r.status == SHOWN
     }
     now = _cf_period.today()
     positions = sorted(
@@ -232,8 +248,15 @@ def conditional_pass(draft: Draft) -> None:
                 if colors is not None:
                     color = colors.get((row, column))
                     true = color is not None
-                    if isinstance(color, DataBarDraw):  # not style: only the highest is drawn
-                        draft.data_bars.setdefault((row, column), color)
+                    if isinstance(color, DataBarDraw | IconDraw):  # not style: the highest
+                        drawn_by = (
+                            draft.data_bars if isinstance(color, DataBarDraw) else draft.icons
+                        )
+                        if (row, column) not in drawn_by:
+                            drawn_by[(row, column)] = color  # type: ignore[assignment]
+                            show = rule.data_bar or rule.icon_set
+                            if show is not None and not show.show_value:
+                                draft.hidden_values.add((row, column))
                         layer = None
                     else:
                         layer = DifferentialFormat(fill=Pattern("solid", color)) if color else None
@@ -254,6 +277,8 @@ def conditional_pass(draft: Draft) -> None:
                 blocked |= {"fill"} if rule.type == "colorScale" else _set(rule.format)
                 if rule.type == "dataBar":
                     draft.data_bars.setdefault((row, column), None)  # held back, not guessed
+                if rule.type == "iconSet":
+                    draft.icons.setdefault((row, column), None)
                 continue
             if not true:
                 continue
@@ -287,18 +312,24 @@ def _letters(column: int) -> str:
 
 
 def bars_pass(draft: Draft) -> None:
-    """Put each cell's data bar (``Draft.data_bars``) on its ``RenderedCell``."""
-    if not any(draft.data_bars.values()):
+    """Put each cell's data bar, icon and hidden value (``Draft``) on its ``RenderedCell``."""
+    bars, icons, hidden = draft.data_bars, draft.icons, draft.hidden_values
+    if not any(bars.values()) and not any(icons.values()) and not hidden:
         return
     rows = list(draft.rows)
     for i, rendered_row in enumerate(rows):
-        if not any(draft.data_bars.get((c.row, c.column)) for c in rendered_row.cells):
-            continue
-        cells = tuple(
-            dataclasses.replace(c, data_bar=draft.data_bars[(c.row, c.column)])
-            if draft.data_bars.get((c.row, c.column)) is not None
-            else c
-            for c in rendered_row.cells
-        )
-        rows[i] = dataclasses.replace(rendered_row, cells=cells)
+        cells = []
+        changed = False
+        for c in rendered_row.cells:
+            where = (c.row, c.column)
+            bar, icon = bars.get(where), icons.get(where)
+            if bar is None and icon is None and where not in hidden:
+                cells.append(c)
+                continue
+            changed = True
+            cells.append(
+                dataclasses.replace(c, data_bar=bar, icon=icon, value_shown=where not in hidden)
+            )
+        if changed:
+            rows[i] = dataclasses.replace(rendered_row, cells=tuple(cells))
     draft.rows = tuple(rows)

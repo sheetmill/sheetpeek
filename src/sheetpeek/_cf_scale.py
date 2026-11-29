@@ -17,7 +17,7 @@ import math
 from collections.abc import Callable, Iterable
 from typing import Any
 
-from sheetpeek._conditional_model import ColorScale
+from sheetpeek._conditional_model import Cfvo, ColorScale
 
 STOPS = ("min", "max", "num", "percent", "percentile", "formula")
 """The stop types sheetpeek computes."""
@@ -43,13 +43,21 @@ def _percentile(found: list[float], share: float) -> float:
 def stops(
     scale: ColorScale, found: list[float], value_of: Callable[[str], float | None]
 ) -> list[float] | None:
-    """Each stop's value over the numbers ``found``, or ``None`` when one cannot be had.
+    """Each stop's value over the numbers ``found``, sorted, or ``None`` when one cannot be had.
 
     ``value_of`` gives a ``num`` or ``formula`` stop's text as a number, or ``None``.
     """
+    values = thresholds(scale.cfvos, found, value_of)
+    return None if values is None else sorted(values)
+
+
+def thresholds(
+    cfvos: tuple[Cfvo, ...], found: list[float], value_of: Callable[[str], float | None]
+) -> list[float] | None:
+    """Each threshold's value over the numbers ``found``, in order, or ``None`` (as ``stops``)."""
     low, high = min(found), max(found)
     out = []
-    for cfvo in scale.cfvos:
+    for cfvo in cfvos:
         if cfvo.type == "min":
             out.append(low)
         elif cfvo.type == "max":
@@ -65,7 +73,7 @@ def stops(
             out.append(number)
         else:
             return None
-    return sorted(out)
+    return out
 
 
 def _channels(color: str) -> tuple[int, int, int]:
@@ -101,3 +109,16 @@ def bar_length(value: float, at: list[float], min_length: int, max_length: int) 
     lo, hi = at[0], at[-1]
     place = 0.5 if hi == lo else min(max((value - lo) / (hi - lo), 0.0), 1.0)
     return (low + (high - low) * place) / 100
+
+
+def icon_index(value: float, at: list[float], gte: list[bool], reverse: bool) -> int:
+    """The icon a number takes in a set of ``len(at)`` icons (capture ``cf_icons``).
+
+    The highest threshold the number reaches, the first counting always: at or past it, or past it
+    where ``gte`` is false; ``reverse`` turns the order. 0 is the icon the set lists first.
+    """
+    index = 0
+    for k in range(1, len(at)):
+        if value > at[k] or (gte[k] and value == at[k]):
+            index = k
+    return len(at) - 1 - index if reverse else index

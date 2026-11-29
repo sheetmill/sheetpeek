@@ -17,7 +17,7 @@ from typing import Any
 
 import xlformat
 
-from sheetpeek._conditional_model import DataBarDraw
+from sheetpeek._conditional_model import DataBarDraw, IconDraw
 from sheetpeek._model import Cell, CellRange, CellStyle, Column, Font, Row, Sheet
 from sheetpeek._notices import Collector, Notice, visible
 from sheetpeek._package import LimitError
@@ -157,6 +157,10 @@ class Draft:
     data_bars: dict[tuple[int, int], DataBarDraw | None] = field(default_factory=dict)
     """The data bar each cell draws, by (row, column): the highest-priority bar rule's, ``None``
     where a bar rule sheetpeek cannot compute is highest (§4.21)."""
+    icons: dict[tuple[int, int], IconDraw | None] = field(default_factory=dict)
+    """The icon each cell draws, as ``data_bars``."""
+    hidden_values: set[tuple[int, int]] = field(default_factory=set)
+    """The cells whose value a bar or icon rule hides (``showValue="0"``): shown as no text."""
     rule_colors: set[tuple[int, int]] = field(default_factory=set)
     """The cells whose font color a conditional format sets: drawn over the color a number
     format's section gives (§4.21)."""
@@ -202,7 +206,7 @@ def _cells(draft: Draft) -> None:
         added,
         gap,
         characters,
-        _Formatter(sheet, draft.notes, draft.fonts, draft.rule_colors),
+        _Formatter(sheet, draft.notes, draft.fonts, draft.rule_colors, draft.hidden_values),
         draft.display_styles,
     )
     draft.rows, kept = grid.render()
@@ -454,8 +458,10 @@ class _Formatter:
         notes: Collector,
         fonts: _Fonts,
         rule_colors: set[tuple[int, int]] | None = None,
+        hidden: set[tuple[int, int]] | None = None,
     ) -> None:
         self._rule_colors = rule_colors or set()
+        self._hidden = hidden or set()
         self._date1904 = sheet.date1904
         self._show_zeros = sheet.view.show_zeros
         self._notes = notes
@@ -471,7 +477,7 @@ class _Formatter:
         measure give a warning.
         """
         explicit = _EXPLICIT.get(cell.style.h_align)
-        if cell.kind == "empty":
+        if cell.kind == "empty" or (cell.row, cell.column) in self._hidden:
             return _Shown(align=explicit or "left")
         fmt = cell.number_format or "General"
         measured = column_width is not None

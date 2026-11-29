@@ -13,6 +13,10 @@ _approx = Support.approximated
 _omit = Support.omitted
 
 
+def _no_icons() -> Support:
+    return _omit("not_implemented", "icon sets are not drawn yet")
+
+
 def _no_bars() -> Support:
     return _omit("not_implemented", "data bars are drawn only in HTML so far")
 
@@ -109,6 +113,7 @@ def html(
         "outline": _outline_html(buttons, level_buttons),
         "filter.buttons": _filter_buttons(buttons),
         "cf.data_bar": SHOWN,
+        "cf.icon": _no_icons(),
     }
 
 
@@ -153,6 +158,7 @@ def rich(
         "fill.pattern": _approx("one color, the blend of its two by the pattern's share"),
         "fill.gradient": _approx("one color, the gradient's at its midpoint"),
         "cf.data_bar": _no_bars(),
+        "cf.icon": _no_icons(),
         "border": _no_borders(),
         "border.diagonal": _no_borders(),
         "border.slant_dash_dot": _no_borders(),
@@ -191,6 +197,7 @@ def text(*, headings: bool, buttons: str = "static") -> dict[str, Support]:
         "fill.pattern": plain,
         "fill.gradient": plain,
         "cf.data_bar": _no_bars(),
+        "cf.icon": _no_icons(),
         "border": _no_borders(),
         "border.diagonal": _no_borders(),
         "border.slant_dash_dot": _no_borders(),
@@ -230,6 +237,7 @@ def markdown(*, emphasis: bool, letters: bool, local_links: bool = False) -> dic
         "fill.pattern": plain,
         "fill.gradient": plain,
         "cf.data_bar": _no_bars(),
+        "cf.icon": _no_icons(),
         "border": plain,
         "border.diagonal": plain,
         "border.slant_dash_dot": plain,
@@ -276,6 +284,7 @@ def delimited() -> dict[str, Support]:
         "fill.pattern": plain,
         "fill.gradient": plain,
         "cf.data_bar": _no_bars(),
+        "cf.icon": _no_icons(),
         "border": plain,
         "border.diagonal": plain,
         "border.slant_dash_dot": plain,

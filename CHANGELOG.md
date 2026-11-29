@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   read, by priority, each a `ConditionalRule` (priority, type, areas, `stop_if_true`, its format,
   formulas, `cellIs` operator, `time_period`, `color_scale`, and `status`, whether sheetpeek
   computes the rule), and `ColorScale` and `Cfvo`, a color scale's stops and colors, and
-  `DataBar`, a data bar's.
+  `DataBar` and `IconSet`, a data bar's and an icon set's.
 - Conditional formatting rules of the types `expression`, `cellIs`, `containsText`,
   `notContainsText`, `beginsWith`, `endsWith`, `containsBlanks`, `notContainsBlanks`,
   `containsErrors`, `notContainsErrors` and `timePeriod` are drawn (the text, blank and error types
@@ -33,6 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   draws them on the sheet's platform: `RenderedCell.data_bar` is a `DataBarDraw` (the share of the
   cell's bar room, the color, the gradient and the rule's priority). The other outputs report the
   bars they leave out as `cf.data_bar`.
+- Icon sets (`iconSet` rules of Excel 2007's 17 sets) are computed: `RenderedCell.icon` is an
+  `IconDraw` (the set and the icon's index), the icon Excel draws for each number. No output draws
+  icons yet; each reports `cf.icon`. `RenderedCell.value_shown` is false where a bar or icon rule
+  hides the value (`showValue="0"`), and the cell then shows no text in any output.
 - `DifferentialFormat.size`, `.vert_align`, `.number_format` and `.h_align`: what a conditional
   format's `<dxf>` may set besides fonts, fills and borders. A table style's leaves them `None`.
 

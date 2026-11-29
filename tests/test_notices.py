@@ -17,6 +17,7 @@ from openpyxl.comments import Comment
 from openpyxl.formatting.rule import (
     CellIsRule,
     DataBarRule,
+    IconSetRule,
 )
 from openpyxl.styles import Alignment, Border, Font, GradientFill, PatternFill, Side
 from openpyxl.worksheet.hyperlink import Hyperlink
@@ -144,6 +145,8 @@ def build_every_feature(path: Path) -> Path:
     ws.conditional_formatting.add(
         "N2:N3", DataBarRule(start_type="min", end_type="max", color="FF638EC6")
     )
+    ws["O2"], ws["O3"] = 1, 2
+    ws.conditional_formatting.add("O2:O3", IconSetRule("3TrafficLights1", "percent", [0, 33, 67]))
     ws["M2"].border = Border(bottom=Side("slantDashDot"))
     ws["B6"] = "superscript"
     ws["B6"].font = Font(vertAlign="superscript")

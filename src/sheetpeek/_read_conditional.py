@@ -9,7 +9,15 @@ import xlio
 
 from sheetpeek._cf_period import PERIODS
 from sheetpeek._cf_scale import STOPS
-from sheetpeek._conditional_model import SHOWN, Cfvo, ColorScale, ConditionalRule, DataBar
+from sheetpeek._conditional_model import (
+    ICON_SETS,
+    SHOWN,
+    Cfvo,
+    ColorScale,
+    ConditionalRule,
+    DataBar,
+    IconSet,
+)
 from sheetpeek._model import CellRange
 from sheetpeek._read_tables import differential
 from sheetpeek._style import Context
@@ -30,7 +38,7 @@ FORMULA_TYPES = (
 )
 """The rule types whose stored formula decides where they apply: Excel follows a text, blank or
 error rule's formula, not its attributes (capture ``windows/cf_rules``)."""
-COMPUTED = ("cellIs", "timePeriod", "colorScale", "dataBar", *FORMULA_TYPES)
+COMPUTED = ("cellIs", "timePeriod", "colorScale", "dataBar", "iconSet", *FORMULA_TYPES)
 """The rule types sheetpeek computes, through xlrecalc."""
 NOT_COMPUTED = "not computed by sheetpeek yet"
 """The status of every other rule type."""
@@ -101,6 +109,7 @@ def _rule(rule: Any, ranges: tuple[CellRange, ...], context: Context) -> Conditi
         time_period=rule.time_period,
         color_scale=_scale(rule.color_scale, context),
         data_bar=_bar(rule.data_bar, context),
+        icon_set=_icons(rule.icon_set),
         status=SHOWN if _computed(rule) else NOT_COMPUTED,
     )
 
@@ -125,6 +134,14 @@ def _computed(rule: Any) -> bool:
             and len(bar.cfvos) == 2
             and all(c.type in STOPS for c in bar.cfvos)
         )
+    if rule.type == "iconSet":  # Excel 2007's sets; custom icons are an extension's
+        icons = rule.icon_set
+        return (
+            icons is not None
+            and not icons.custom
+            and ICON_SETS.get(icons.icon_set) == len(icons.cfvos)
+            and all(c.type in STOPS for c in icons.cfvos)
+        )
     return rule.type in COMPUTED
 
 
@@ -147,4 +164,17 @@ def _bar(bar: Any, context: Context) -> DataBar | None:
         max_length=bar.max_length,
         show_value=bool(bar.show_value),
         gradient=bool(bar.gradient),
+    )
+
+
+def _icons(icons: Any) -> IconSet | None:
+    if icons is None:
+        return None
+    return IconSet(
+        icon_set=icons.icon_set,
+        cfvos=tuple(Cfvo(c.type, c.value, c.gte) for c in icons.cfvos),
+        show_value=bool(icons.show_value),
+        percent=bool(icons.percent),
+        reverse=bool(icons.reverse),
+        custom=bool(icons.custom),
     )

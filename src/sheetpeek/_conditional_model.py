@@ -68,6 +68,45 @@ class DataBarDraw:
     """The priority of the rule that draws it."""
 
 
+ICON_SETS = {
+    "3Arrows": 3, "3ArrowsGray": 3, "3Flags": 3, "3TrafficLights1": 3, "3TrafficLights2": 3,
+    "3Signs": 3, "3Symbols": 3, "3Symbols2": 3, "4Arrows": 4, "4ArrowsGray": 4,
+    "4RedToBlack": 4, "4Rating": 4, "4TrafficLights": 4, "5Arrows": 5, "5ArrowsGray": 5,
+    "5Rating": 5, "5Quarters": 5,
+}  # fmt: skip
+"""Excel 2007's icon sets and how many icons each holds."""
+
+
+@dataclass(frozen=True, slots=True)
+class IconSet:
+    """An icon set: its icons, thresholds and options, as the file states them."""
+
+    icon_set: str = "3TrafficLights1"
+    """The set's name, as written."""
+    cfvos: tuple[Cfvo, ...] = ()
+    """The thresholds, one an icon, the first counting always."""
+    show_value: bool = True
+    """The cell's value is shown beside the icon."""
+    percent: bool = True
+    """Thresholds are percentages."""
+    reverse: bool = False
+    """The icons are in reverse order."""
+    custom: bool = False
+    """The icons are chosen one by one (an extension's)."""
+
+
+@dataclass(frozen=True, slots=True)
+class IconDraw:
+    """The icon drawn in a cell, for an output to draw (§4.21)."""
+
+    icon_set: str
+    """The set's name."""
+    index: int
+    """Which of the set's icons, 0 the one it lists first (the lowest values' unless reversed)."""
+    priority: int
+    """The priority of the rule that draws it."""
+
+
 BAR_UNIT = {"mac": 1.0, "windows": 0.75}
 """A platform's unit of data bar geometry, in points: a point on the Mac, a device pixel on
 Windows."""
@@ -125,6 +164,8 @@ class ConditionalRule:
     """A ``colorScale`` rule's scale, or ``None``."""
     data_bar: DataBar | None = None
     """A ``dataBar`` rule's bar, or ``None``."""
+    icon_set: IconSet | None = None
+    """An ``iconSet`` rule's set, or ``None``."""
     status: str = SHOWN
     """``"shown"`` when sheetpeek computes the rule, else why it does not."""
 
