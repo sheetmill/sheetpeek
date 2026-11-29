@@ -1,0 +1,110 @@
+"""``tools/reader_snapshot.py``: digests of what values are, and the sweep's chunks."""
+
+import dataclasses
+import json
+import sys
+from pathlib import Path
+
+import pytest
+import xlformat
+
+import sheetpeek
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import reader_snapshot  # noqa: E402
+
+
+def test_an_error_is_digested_by_its_pair():
+    value = reader_snapshot._value
+    assert value(xlformat.ExcelError("#CALC!", 15)) == ("error", "#CALC!", 15)
+    assert value(xlformat.ExcelError("#CALC!")) != value(xlformat.ExcelError("#CALC!", 15))
+    assert value(xlformat.ExcelError.NA) != value("#N/A")
+    assert value(xlformat.ExcelError("#NEWCODE!")) == ("error", "#NEWCODE!", None)
+    # every other value as Python prints it, so earlier snapshots of them stay comparable
+    assert [value(v) for v in (None, True, 3, 0.5, "x")] == ["None", "True", "3", "0.5", "'x'"]
+
+
+def _book(tmp_path):
+    """A workbook with an error, rich text, a link, a merge, an outline and a filter."""
+    openpyxl = pytest.importorskip("openpyxl")
+    from openpyxl.cell.rich_text import CellRichText, TextBlock
+    from openpyxl.cell.text import InlineFont
+
+    from tests.workbooks import rewrite, save
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws["A1"] = CellRichText("plain ", TextBlock(InlineFont(b=True, color="FF0000"), "bold"))
+    ws["B1"] = "=1/0"
+    ws["C1"] = 45000.5
+    ws["C1"].number_format = "yyyy-mm-dd hh:mm"
+    ws["D1"] = "link"
+    ws["D1"].hyperlink = "https://example.com/"
+    ws.merge_cells("A3:B3")
+    ws.row_dimensions[4].outline_level = 1
+    ws.auto_filter.ref = "A1:D2"
+    path = save(wb, tmp_path / "book.xlsx")
+    return rewrite(path, "xl/worksheets/sheet1.xml", lambda x: x.replace(
+        "<f>1/0</f><v></v>", "<f>1/0</f><v>#DIV/0!</v>").replace(
+        '<c r="B1"><f>1/0</f>', '<c r="B1" t="e"><f>1/0</f>'))  # fmt: skip
+
+
+def _walk(item, found):
+    found.add(type(item))
+    if dataclasses.is_dataclass(item) and not isinstance(item, type):
+        for field in dataclasses.fields(item):
+            _walk(getattr(item, field.name), found)
+    elif isinstance(item, (tuple, list, set, frozenset)):
+        for part in item:
+            _walk(part, found)
+    elif isinstance(item, dict):
+        for key, part in item.items():
+            _walk(key, found)
+            _walk(part, found)
+
+
+def test_a_digested_item_holds_only_builtins_sheetpeek_types_and_errors(tmp_path):
+    # A provider type other than an error (digested by its pair) would print as its provider
+    # prints it, so a change of that print would move the digest.
+    sheet = sheetpeek.read(_book(tmp_path), platform="mac", recalc_on_load="never")
+    assert sheet.cell(1, 2).kind == "error"
+    assert sheet.cell(1, 1).runs
+    found: set[type] = set()
+    for row in sheet.cells:
+        for cell in row:
+            for item in (cell.value, cell.style, cell.runs, cell.hyperlink):
+                _walk(item, found)
+    items = (sheet.view, sheet.outline, sheet.merges, sheet.print_areas, sheet.normal_font)
+    for item in (*sheet.rows, *sheet.columns, *items, sheet.grid_color, sheet.autofilters):
+        _walk(item, found)
+    foreign = {
+        t for t in found if t.__module__ != "builtins" and not t.__module__.startswith("sheetpeek")
+    }
+    assert foreign == {xlformat.ExcelError}
+
+
+def test_a_change_in_how_an_error_prints_moves_no_digest(tmp_path, monkeypatch):
+    path = _book(tmp_path)
+    with sheetpeek.open(path, platform="mac", recalc_on_load="never") as book:
+        before = reader_snapshot._sheet(book, "Sheet")
+    monkeypatch.setattr(xlformat.ExcelError, "__repr__", lambda self: "printed otherwise")
+    with sheetpeek.open(path, platform="mac", recalc_on_load="never") as book:
+        after = reader_snapshot._sheet(book, "Sheet")
+    assert before == after
+
+
+def test_a_sweep_joins_its_chunks_in_the_lists_order(tmp_path, monkeypatch):
+    # Three workbooks in chunks of one file, two at a time, each chunk under the watchdog.
+    monkeypatch.setenv("PYTHONPATH", "")  # the sweep sets it for its children; restored after
+    paths = []
+    for k in range(3):
+        (tmp_path / str(k)).mkdir()
+        paths.append(str(_book(tmp_path / str(k))))
+    listing = tmp_path / "list.txt"
+    listing.write_text("\n".join(paths) + "\n")
+    out = tmp_path / "out.jsonl"
+    reader_snapshot.sweep(str(ROOT / "src"), str(listing), str(out), workers=2, chunk=1)
+    files = [json.loads(line)["file"] for line in out.read_text().splitlines()]
+    assert [f for i, f in enumerate(files) if i == 0 or f != files[i - 1]] == paths
+    assert not list(tmp_path.glob("out.jsonl.*"))

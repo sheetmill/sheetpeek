@@ -227,7 +227,8 @@ def _call(module: str, name: str, call: str, answer: str) -> None:
 
 
 def main(arguments: list[str]) -> int:
-    """The command line: ``-- COMMAND`` runs a command under :data:`LIMIT`."""
+    """The command line: ``[--seconds S] -- COMMAND`` runs a command under :data:`LIMIT`, killed
+    past ``S`` seconds (3,600 by default; ``inf`` for no time limit)."""
     if arguments[:1] == ["--call"]:
         _call(*arguments[1:5])
         return 0
@@ -237,8 +238,11 @@ def main(arguments: list[str]) -> int:
     if arguments[:1] == ["--session"]:
         _watch_process(int(arguments[1]), int(arguments[2]))
         return 0
+    seconds = 3600.0
+    if arguments[:1] == ["--seconds"]:  # a longer cap, or "inf" for none
+        seconds, arguments = float(arguments[1]), arguments[2:]
     if arguments[:1] == ["--"]:
-        result = run(arguments[1:], capture=False)
+        result = run(arguments[1:], seconds=seconds, capture=False)
         if result.killed:
             sys.stderr.write(f"tests/watchdog.py: {result.killed}\n")
         sys.stderr.write(f"tests/watchdog.py: peak {result.peak / GIB:.2f} GiB\n")

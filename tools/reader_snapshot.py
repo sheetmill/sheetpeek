@@ -5,7 +5,10 @@ before the change and with the one after, and every difference is listed for a r
 given. One JSON line per workbook and per sheet: the sheet list, the default sheet and the
 workbook's notices, and for each sheet digests of its values, styles, runs, columns, rows,
 merges, links and outline, the rows the file lists, its sheet format, view, print layout, its
-notices with their cells, and its filters when it has any.
+notices with their cells, and its filters when it has any. A value is digested as what it is,
+not as it prints: an error by its text and ``ERROR.TYPE``, the other values (``bool``, numbers,
+dates as serial numbers, text) by Python's ``repr``; every other digested item is built of those
+and of sheetpeek's own dataclasses (``tests/test_reader_snapshot.py`` checks it).
 
 Volatile functions are held still: xlrecalc's clock reads ``FIXED_NOW`` and ``random`` is
 reseeded for each workbook, so two snapshots of one tree agree. Each sheet's record counts the
@@ -13,20 +16,22 @@ formula cells that call a volatile function (``volatile``), and ``diff`` reports
 held and how many differing values sit on sheets that have them.
 
     find CORPUS -name '*.xlsx' > list.txt
-    python -m tests.watchdog -- python tools/reader_snapshot.py sweep OLD/src list.txt a.jsonl
-    python -m tests.watchdog -- python tools/reader_snapshot.py sweep src list.txt b.jsonl
+    python tools/reader_snapshot.py sweep OLD/src list.txt a.jsonl
+    python tools/reader_snapshot.py sweep src list.txt b.jsonl --workers 6
     python tools/reader_snapshot.py diff a.jsonl b.jsonl
 
-``sweep SRC LIST OUT [--workers N]`` runs ``snap`` in N child processes (default 4) with
-``PYTHONPATH=SRC``, so each version is read from its own source tree, and joins their output.
-Run it under ``tests/watchdog.py``: the watchdog bounds the whole process group, workers
-included, and each read is bounded by ``max_cells`` (2,000,000) besides. ``snap LIST OUT
-[START STOP]`` snapshots lines START to STOP of LIST; ``diff A B [EXAMPLES]`` prints how many
-records differ in each field, with a few examples of each.
+``sweep SRC LIST OUT [--workers N] [--chunk C] [--limit GIB] [--seconds S]`` cuts LIST into
+chunks of C files (default 100) and runs ``snap`` on N of them at a time (default 4), each in
+a child process with ``PYTHONPATH=SRC``, so each version is read from its own source tree, and
+each under ``tests/watchdog.py``, which kills a chunk past GIB GiB (default 4) or S seconds (no
+limit by default); a new chunk starts as one ends, and the output joins them in LIST's order.
+Set N so that N times a worker's peak (its largest workbook's) stays well under the machine's
+memory. Each read is bounded by ``max_cells`` (2,000,000)
+besides. ``snap LIST OUT [START STOP]`` snapshots lines START to STOP of LIST; ``diff A B
+[EXAMPLES]`` prints how many records differ in each field, with a few examples of each.
 
 A snapshot depends on this tool's records as well as on the reader, so two snapshots compare
-only when taken with the same version of the tool. A sweep of about 16,000 workbooks takes
-about 10 minutes with 4 workers.
+only when taken with the same version of the tool.
 
 ``sample LIST OUT SNAPSHOT... [--with FIELD ...] [--random N]`` writes a smaller list, a quick
 tier, in LIST's order: every file whose records differ between any two consecutive SNAPSHOTs
@@ -36,7 +41,7 @@ feature), and N more files drawn from the rest of LIST (default 300, with a fixe
 tier is the same each time):
 
     python tools/reader_snapshot.py sample list.txt quick.txt a.jsonl b.jsonl ... [--with FIELD]
-    python -m tests.watchdog -- python tools/reader_snapshot.py sweep src quick.txt q.jsonl
+    python tools/reader_snapshot.py sweep src quick.txt q.jsonl
 """
 
 from __future__ import annotations
@@ -47,7 +52,6 @@ import itertools
 import json
 import os
 import random
-import subprocess
 import sys
 import warnings
 from collections.abc import Iterable
@@ -65,13 +69,25 @@ def _digest(items: Iterable[Any]) -> str:
     return found.hexdigest()[:12]
 
 
+def _value(value: Any) -> Any:
+    """What a cell value is, for its digest.
+
+    An error is its text and ``ERROR.TYPE``, so that a change in how errors print moves no
+    digest; any other value is its ``repr``, which Python defines for ``bool``, ``int``,
+    ``float`` (dates are serial numbers) and ``str``.
+    """
+    if type(value).__name__ == "ExcelError":
+        return ("error", str(value), getattr(value, "error_type", None))
+    return repr(value)
+
+
 def _sheet(book: Any, name: str) -> dict[str, Any]:
     sheet = book.sheet(name)
     cells = [cell for row in sheet.cells for cell in row]
     return {
         "ref": str(sheet.ref),
         "used": str(sheet.used_range),
-        "values": _digest((c.row, c.column, c.kind, repr(c.value)) for c in cells),
+        "values": _digest((c.row, c.column, c.kind, _value(c.value)) for c in cells),
         "styles": _digest(c.style for c in cells),
         "runs": _digest((c.row, c.column, c.runs) for c in cells if c.runs),
         "cols": _digest((c.index, c.width, c.hidden) for c in sheet.columns),
@@ -227,28 +243,52 @@ def snap(listing: str, out: str, start: int = 0, stop: int | None = None) -> Non
             handle.flush()
 
 
-def sweep(source: str, listing: str, out: str, workers: int = 4) -> None:
-    """Snapshot ``listing`` with the sheetpeek under ``source``, in ``workers`` processes."""
+def sweep(
+    source: str,
+    listing: str,
+    out: str,
+    workers: int = 4,
+    chunk: int = 100,
+    limit_gib: float = 4.0,
+    seconds: float = float("inf"),
+) -> None:
+    """Snapshot ``listing`` with the sheetpeek under ``source``, ``workers`` chunks at a time.
+
+    The list is cut into chunks of ``chunk`` files, each snapshotted by ``snap`` in a child
+    process under ``tests/watchdog.py`` (killed past ``limit_gib`` GiB, or past ``seconds``), and
+    the next chunk starts as one ends, so a slow workbook holds one worker, not a share of the
+    list. The output joins the chunks in the list's order.
+    """
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from concurrent.futures import ThreadPoolExecutor
+
+    from tests.watchdog import GIB, run
+
     count = sum(1 for line in Path(listing).read_text().split("\n") if line)
-    step = (count + workers - 1) // workers
-    env = {**os.environ, "PYTHONPATH": os.path.abspath(source)}
-    parts = [f"{out}.{k}" for k in range(workers)]
+    starts = range(0, count, chunk)
+    parts = [f"{out}.{k}" for k in range(len(starts))]
     for part in parts:
         Path(part).unlink(missing_ok=True)
-    children = [
-        subprocess.Popen(  # this script, run with this interpreter
-            [sys.executable, __file__, "snap", listing, part, str(k * step), str((k + 1) * step)],
-            env=env,
-        )
-        for k, part in enumerate(parts)
-    ]
-    codes = [child.wait() for child in children]
+    os.environ["PYTHONPATH"] = os.path.abspath(source)  # the children read this sheetpeek
+
+    def one(k: int) -> str | None:
+        start = starts[k]
+        command = [sys.executable, os.path.abspath(__file__), "snap", os.path.abspath(listing),
+                   os.path.abspath(parts[k]), str(start), str(start + chunk)]  # fmt: skip
+        result = run(command, limit=int(limit_gib * GIB), seconds=seconds, capture=True)
+        if result.killed or result.returncode:
+            return f"files {start} to {start + chunk}: {result.killed or result.returncode}"
+        return None
+
+    with ThreadPoolExecutor(workers) as pool:
+        failures = [f for f in pool.map(one, range(len(starts))) if f]
     with open(out, "w", encoding="utf-8") as joined:
         for part in parts:
-            joined.write(Path(part).read_text(encoding="utf-8"))
-            Path(part).unlink()
-    if any(codes):
-        raise SystemExit(f"a worker failed: return codes {codes}")
+            if Path(part).exists():
+                joined.write(Path(part).read_text(encoding="utf-8"))
+                Path(part).unlink()
+    if failures:
+        raise SystemExit("chunks failed: " + "; ".join(failures))
 
 
 def _load(path: str) -> dict[tuple[str, str | None, bool], dict[str, Any]]:
@@ -325,8 +365,16 @@ def main(argv: list[str]) -> None:
         bounds = [int(v) for v in argv[3:5]]
         snap(argv[1], argv[2], *bounds)
     elif len(argv) >= 4 and argv[0] == "sweep":
-        workers = int(argv[5]) if len(argv) > 5 and argv[4] == "--workers" else 4
-        sweep(argv[1], argv[2], argv[3], workers)
+        options = dict(zip(argv[4::2], argv[5::2], strict=False))
+        sweep(
+            argv[1],
+            argv[2],
+            argv[3],
+            workers=int(options.get("--workers", 4)),
+            chunk=int(options.get("--chunk", 100)),
+            limit_gib=float(options.get("--limit", 4.0)),
+            seconds=float(options.get("--seconds", "inf")),
+        )
     elif len(argv) >= 3 and argv[0] == "diff":
         diff(argv[1], argv[2], int(argv[3]) if len(argv) > 3 else 3)
     elif len(argv) >= 4 and argv[0] == "sample":
