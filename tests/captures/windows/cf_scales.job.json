@@ -1,0 +1,39 @@
+{
+ "schema": 1,
+ "job_id": "sheetpeek-20261129-100048-cf-scales",
+ "package": "sheetpeek",
+ "purpose": "sheetpeek capture group cf_scales: the fill Excel displays, and the text it shows, in cells under color scales of two and three colors with every kind of stop, read from Excel.",
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 600
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "cf_scales.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_format",
+     "id": "display",
+     "range": "B2:L20",
+     "props": [
+      "interior.color",
+      "interior.pattern"
+     ],
+     "display": true
+    },
+    {
+     "op": "read",
+     "id": "text",
+     "range": "B2:L20",
+     "props": [
+      "text"
+     ]
+    }
+   ]
+  }
+ ]
+}

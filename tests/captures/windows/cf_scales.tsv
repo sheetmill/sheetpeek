@@ -1,0 +1,171 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: cf_scales.job.json
+# job_id: sheetpeek-20261129-100048-cf-scales
+# captured: 2026-11-29; method: read_format display (capture job)
+# job_header: {"environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "found": {"excel_window_px": "not shown", "screen_px": [2560, 1440], "system_dpi": 96}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [215.9, 279.4]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"cf_scales.xlsx": {"bytes": 5970, "sha256": "666e2c24ed3739e0e6e6442633efc0d927c0932b47b473c54b324890bac0c46f"}}, "job_id": "sheetpeek-20261129-100048-cf-scales", "manifest_sha256": "525fa2296b156b2b72382e0220ff837c45796fb68d5615895c949dd66fc5459f", "runner_version": "0.1.40"}
+# group, case: the case (CASES in capture/cf_scales.py); cell: a value cell; value: what it holds; fill: the display format's (r,g,b); pattern: its pattern; text: the text the cell shows
+# suite: cf_scales
+group	case	cell	value	fill	pattern	text
+stops	min to max	B2	0	248,105,107	1	0
+stops	min to max	C2	1	234,113,108	1	1
+stops	min to max	D2	2	219,122,110	1	2
+stops	min to max	E2	3	204,130,111	1	3
+stops	min to max	F2	4	189,139,113	1	4
+stops	min to max	G2	5	174,147,115	1	5
+stops	min to max	H2	6	159,156,116	1	6
+stops	min to max	I2	7	144,164,118	1	7
+stops	min to max	J2	8	129,173,119	1	8
+stops	min to max	K2	9	114,181,121	1	9
+stops	min to max	L2	10	99,190,123	1	10
+stops	min to max, three colors	B3	0	248,105,107	1	0
+stops	min to max, three colors	C3	1	249,131,112	1	1
+stops	min to max, three colors	D3	2	250,157,117	1	2
+stops	min to max, three colors	E3	3	252,183,122	1	3
+stops	min to max, three colors	F3	4	253,209,127	1	4
+stops	min to max, three colors	G3	5	255,235,132	1	5
+stops	min to max, three colors	H3	6	224,227,131	1	6
+stops	min to max, three colors	I3	7	193,218,129	1	7
+stops	min to max, three colors	J3	8	162,208,127	1	8
+stops	min to max, three colors	K3	9	131,199,125	1	9
+stops	min to max, three colors	L3	10	99,190,123	1	10
+stops	three colors over skewed values	B4	1	248,105,107	1	1
+stops	three colors over skewed values	C4	2	250,157,117	1	2
+stops	three colors over skewed values	D4	3	253,209,127	1	3
+stops	three colors over skewed values	E4	4	255,235,132	1	4
+stops	three colors over skewed values	F4	10	245,232,132	1	10
+stops	three colors over skewed values	G4	100	99,190,123	1	100
+stops	num 2 to 8	B5	0	248,105,107	1	0
+stops	num 2 to 8	C5	1	248,105,107	1	1
+stops	num 2 to 8	D5	2	248,105,107	1	2
+stops	num 2 to 8	E5	3	224,119,109	1	3
+stops	num 2 to 8	F5	4	199,133,112	1	4
+stops	num 2 to 8	G5	5	174,147,115	1	5
+stops	num 2 to 8	H5	6	149,161,117	1	6
+stops	num 2 to 8	I5	7	124,175,120	1	7
+stops	num 2 to 8	J5	8	99,190,123	1	8
+stops	num 2 to 8	K5	9	99,190,123	1	9
+stops	num 2 to 8	L5	10	99,190,123	1	10
+stops	num 8 to 2	B6	0	248,105,107	1	0
+stops	num 8 to 2	C6	1	248,105,107	1	1
+stops	num 8 to 2	D6	2	248,105,107	1	2
+stops	num 8 to 2	E6	3	224,119,109	1	3
+stops	num 8 to 2	F6	4	199,133,112	1	4
+stops	num 8 to 2	G6	5	174,147,115	1	5
+stops	num 8 to 2	H6	6	149,161,117	1	6
+stops	num 8 to 2	I6	7	124,175,120	1	7
+stops	num 8 to 2	J6	8	99,190,123	1	8
+stops	num 8 to 2	K6	9	99,190,123	1	9
+stops	num 8 to 2	L6	10	99,190,123	1	10
+stops	percent 20 to 80	B7	0	248,105,107	1	0
+stops	percent 20 to 80	C7	1	248,105,107	1	1
+stops	percent 20 to 80	D7	2	248,105,107	1	2
+stops	percent 20 to 80	E7	3	224,119,109	1	3
+stops	percent 20 to 80	F7	4	199,133,112	1	4
+stops	percent 20 to 80	G7	5	174,147,115	1	5
+stops	percent 20 to 80	H7	6	149,161,117	1	6
+stops	percent 20 to 80	I7	7	124,175,120	1	7
+stops	percent 20 to 80	J7	8	99,190,123	1	8
+stops	percent 20 to 80	K7	9	99,190,123	1	9
+stops	percent 20 to 80	L7	10	99,190,123	1	10
+stops	percentile 10 to 90	B8	1	248,105,107	1	1
+stops	percentile 10 to 90	C8	2	247,105,107	1	2
+stops	percentile 10 to 90	D8	3	244,107,107	1	3
+stops	percentile 10 to 90	E8	4	242,108,107	1	4
+stops	percentile 10 to 90	F8	10	225,118,109	1	10
+stops	percentile 10 to 90	G8	100	99,190,123	1	100
+stops	negative and fractions	B9	-3	248,105,107	1	-3
+stops	negative and fractions	C9	-1.5	210,127,111	1	-1.5
+stops	negative and fractions	D9	-0.25	177,145,114	1	-0.25
+stops	negative and fractions	E9	0	171,149,115	1	0
+stops	negative and fractions	F9	0.5	158,156,116	1	0.5
+stops	negative and fractions	G9	2.75	99,190,123	1	2.75
+stops	sevenths, red to blue	B10	0	255,0,0	1	0
+stops	sevenths, red to blue	C10	1	219,0,36	1	1
+stops	sevenths, red to blue	D10	2	183,0,72	1	2
+stops	sevenths, red to blue	E10	3	146,0,109	1	3
+stops	sevenths, red to blue	F10	4	110,0,145	1	4
+stops	sevenths, red to blue	G10	5	73,0,182	1	5
+stops	sevenths, red to blue	H10	6	37,0,218	1	6
+stops	sevenths, red to blue	I10	7	0,0,255	1	7
+stops	theme colors 5 to 6	B11	0	192,80,77	1	0
+stops	theme colors 5 to 6	C11	1	189,90,78	1	1
+stops	theme colors 5 to 6	D11	2	185,101,79	1	2
+stops	theme colors 5 to 6	E11	3	181,112,80	1	3
+stops	theme colors 5 to 6	F11	4	178,122,81	1	4
+stops	theme colors 5 to 6	G11	5	174,133,83	1	5
+stops	theme colors 5 to 6	H11	6	170,144,84	1	6
+stops	theme colors 5 to 6	I11	7	167,154,85	1	7
+stops	theme colors 5 to 6	J11	8	163,165,86	1	8
+stops	theme colors 5 to 6	K11	9	159,176,87	1	9
+stops	theme colors 5 to 6	L11	10	155,187,89	1	10
+values	text, logicals, blanks, errors	B12	0	248,105,107	1	0
+values	text, logicals, blanks, errors	C12	'x'	255,255,255	-4142	x
+values	text, logicals, blanks, errors	D12	5	174,147,115	1	5
+values	text, logicals, blanks, errors	E12	TRUE	255,255,255	-4142	TRUE
+values	text, logicals, blanks, errors	F12	(blank)	255,255,255	-4142	
+values	text, logicals, blanks, errors	G12	=NA()	255,255,255	-4142	#N/A
+values	text, logicals, blanks, errors	H12	10	99,190,123	1	10
+values	text, logicals, blanks, errors	I12	'7'	255,255,255	-4142	7
+values	all equal	B13	5	99,190,123	1	5
+values	all equal	C13	5	99,190,123	1	5
+values	all equal	D13	5	99,190,123	1	5
+values	all equal	E13	5	99,190,123	1	5
+values	all equal, three colors	B14	5	99,190,123	1	5
+values	all equal, three colors	C14	5	99,190,123	1	5
+values	all equal, three colors	D14	5	99,190,123	1	5
+values	all equal, three colors	E14	5	99,190,123	1	5
+values	one number	B15	'a'	255,255,255	-4142	a
+values	one number	C15	4	99,190,123	1	4
+values	one number	D15	(blank)	255,255,255	-4142	
+values	two areas together	B16	0	248,105,107	1	0
+values	two areas together	C16	1	234,113,108	1	1
+values	two areas together	D16	2	219,122,110	1	2
+values	two areas together	E16	9	255,255,255	-4142	9
+values	two areas together	F16	9	114,181,121	1	9
+values	two areas together	G16	8	129,173,119	1	8
+values	two areas together	H16	10	99,190,123	1	10
+formula	formula stop $A$r	B17	0	248,105,107	1	0
+formula	formula stop $A$r	C17	1	248,105,107	1	1
+formula	formula stop $A$r	D17	2	248,105,107	1	2
+formula	formula stop $A$r	E17	3	248,105,107	1	3
+formula	formula stop $A$r	F17	4	248,105,107	1	4
+formula	formula stop $A$r	G17	5	248,105,107	1	5
+formula	formula stop $A$r	H17	6	248,105,107	1	6
+formula	formula stop $A$r	I17	7	211,126,111	1	7
+formula	formula stop $A$r	J17	8	174,147,115	1	8
+formula	formula stop $A$r	K17	9	137,168,119	1	9
+formula	formula stop $A$r	L17	10	99,190,123	1	10
+formula	num stop $A$r	B18	0	248,105,107	1	0
+formula	num stop $A$r	C18	1	248,105,107	1	1
+formula	num stop $A$r	D18	2	248,105,107	1	2
+formula	num stop $A$r	E18	3	248,105,107	1	3
+formula	num stop $A$r	F18	4	248,105,107	1	4
+formula	num stop $A$r	G18	5	248,105,107	1	5
+formula	num stop $A$r	H18	6	248,105,107	1	6
+formula	num stop $A$r	I18	7	211,126,111	1	7
+formula	num stop $A$r	J18	8	174,147,115	1	8
+formula	num stop $A$r	K18	9	137,168,119	1	9
+formula	num stop $A$r	L18	10	99,190,123	1	10
+priority	scale above a fill rule	B19	0	248,105,107	1	0
+priority	scale above a fill rule	C19	1	234,113,108	1	1
+priority	scale above a fill rule	D19	2	219,122,110	1	2
+priority	scale above a fill rule	E19	3	204,130,111	1	3
+priority	scale above a fill rule	F19	4	189,139,113	1	4
+priority	scale above a fill rule	G19	5	174,147,115	1	5
+priority	scale above a fill rule	H19	6	159,156,116	1	6
+priority	scale above a fill rule	I19	7	144,164,118	1	7
+priority	scale above a fill rule	J19	8	129,173,119	1	8
+priority	scale above a fill rule	K19	9	114,181,121	1	9
+priority	scale above a fill rule	L19	10	99,190,123	1	10
+priority	scale below a fill rule	B20	0	255,0,0	1	0
+priority	scale below a fill rule	C20	1	255,0,0	1	1
+priority	scale below a fill rule	D20	2	255,0,0	1	2
+priority	scale below a fill rule	E20	3	255,0,0	1	3
+priority	scale below a fill rule	F20	4	255,0,0	1	4
+priority	scale below a fill rule	G20	5	255,0,0	1	5
+priority	scale below a fill rule	H20	6	255,0,0	1	6
+priority	scale below a fill rule	I20	7	255,0,0	1	7
+priority	scale below a fill rule	J20	8	255,0,0	1	8
+priority	scale below a fill rule	K20	9	255,0,0	1	9
+priority	scale below a fill rule	L20	10	255,0,0	1	10

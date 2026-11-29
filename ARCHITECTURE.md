@@ -811,7 +811,7 @@ Excel `theme_colors` and `theme_colors_more` (§3.3), `merge_width` and `error_w
 deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, `wrap_rows`,
 `wrap_band`, `wrap_steps` and `refit_rows` (§4.7, §4.16, §4.17), `color_kinds` (§3.3), `package`
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
-`cf_rules` and `cf_stacking` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
+`cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
 (§3.7), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
@@ -851,8 +851,8 @@ measure, as on the Mac (§4.7), but under a Courier 10 Normal font, which xlform
 measure on Windows. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
-saves (§4.7). `windows/cf_rules` and `windows/cf_stacking`: conditional formats, the same as on the
-Mac, borders read on Windows only (§4.21).
+saves (§4.7). `windows/cf_rules`, `windows/cf_stacking` and `windows/cf_scales`: conditional formats, the
+same as on the Mac, borders read on Windows only (§4.21).
 
 ### 4.10 Hyperlinks
 
@@ -1892,7 +1892,19 @@ is `TRUE` marks every cell); then `applies` on each cell, with the platform and 
 the sheet is read with. A `timePeriod` rule is decided by its period (`ConditionalRule.time_period`),
 not its formula (`today` with the formula `FALSE` marks today), in `_cf_period`: a number's whole
 days against today, the system's date; weeks Sunday to Saturday, `last7Days` today and the six days
-before; text, logicals, blanks and errors never in a period. Every other type is "not computed by
+before; text, logicals, blanks and errors never in a period. A `colorScale` rule
+(`ConditionalRule.color_scale`, a `ColorScale` of `Cfvo` stops and their colors) is computed in
+`_cf_scale` over the numbers of its areas, all of them read together (text, logicals, blanks and
+errors take no color and change nothing): stops at the minimum, the maximum, a `num`, a `percent` of
+the way between them, a `percentile` (`PERCENTILE.INC`) or a `formula`, a `num` or `formula` stop's
+text evaluated by xlrecalc at the top-left of the rule's areas (a relative reference there is
+unverified: no capture in this repository yet); the stops' values sorted, the colors keeping their
+places; a number at or past an end stop in its color, equal numbers all in the last; between two
+stops each channel `a + trunc((b − a)·t)`, `t` the share of the segment taken from the number's
+share of the whole scale, in floating point (`cf_scales`: 0.6 of a three-color scale's way gives
+`t` = 0.19999999999999996, and a channel stepping by 45 moves 8). The color is the cell's fill
+property, competing with a format's fill by priority. A scale whose areas reach past the range read
+is not computed unless the range read holds the used range. Every other type is "not computed by
 sheetpeek yet" and reported under `cf`.
 
 The layout's conditional pass (`_pass_conditional`, after the tables pass) takes the rules by
@@ -1918,7 +1930,8 @@ whatever their order (280 cells as sheetpeek marks them but one: Excel's `COUNTI
 criterion also counts that number stored as text, xlrecalc's does not), and the cells the text,
 blank and error rules mark (92 cells as sheetpeek marks them but two: `notContainsBlanks` marks an
 error cell, where its formula `LEN(TRIM(c))>0` gives an error), and the dates the ten time periods
-mark around the day of the capture (143 cells as sheetpeek marks them); each property taken from
+mark around the day of the capture (143 cells as sheetpeek marks them), and every color scale's
+colors (162 cells exactly as sheetpeek colors them); each property taken from
 the highest true rule that sets it, `stopIfTrue` ending the walk only where its rule is true, a
 `<b val="0"/>` un-bolding a lower rule's bold and the cell's own, a rule's font, fill, number
 format, alignment and sides laid over the cell's own and over a table style's, a solid fill over an

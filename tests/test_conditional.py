@@ -12,8 +12,15 @@ from sheetpeek._pass_conditional import _resolver
 from sheetpeek._read_conditional import NOT_COMPUTED, areas
 
 openpyxl = pytest.importorskip("openpyxl")
-from openpyxl.formatting.rule import CellIsRule, ColorScaleRule, FormulaRule, Rule  # noqa: E402
-from openpyxl.styles import Alignment, Font, PatternFill  # noqa: E402
+from openpyxl.formatting.rule import (  # noqa: E402
+    CellIsRule,
+    ColorScale,
+    ColorScaleRule,
+    FormatObject,
+    FormulaRule,
+    Rule,
+)
+from openpyxl.styles import Alignment, Color, Font, PatternFill  # noqa: E402
 from openpyxl.styles.differential import DifferentialStyle  # noqa: E402
 from openpyxl.styles.numbers import NumberFormat  # noqa: E402
 
@@ -39,9 +46,7 @@ def test_the_rules_are_read_by_priority_with_their_formats(tmp_path):
         ws.conditional_formatting.add("C1:C9", FormulaRule(formula=["$A1=2"], stopIfTrue=True))
         ws.conditional_formatting.add(
             "A1:A5",
-            ColorScaleRule(
-                start_type="min", start_color="FF0000", end_type="max", end_color="00FF00"
-            ),
+            Rule(type="top10", rank=1, dxf=DifferentialStyle(fill=RED)),
         )
 
     sheet = sheetpeek.read(_book(tmp_path, build), platform="mac")
@@ -57,7 +62,7 @@ def test_the_rules_are_read_by_priority_with_their_formats(tmp_path):
     assert expression.ranges == (sheetpeek.CellRange(1, 3, 9, 3),)
     assert expression.stop_if_true
     assert expression.formulas == ("$A1=2",)
-    assert by_type["colorScale"].status == NOT_COMPUTED
+    assert by_type["top10"].status == NOT_COMPUTED
     assert expression.applies_to(9, 3)
     assert not expression.applies_to(1, 1)
 
@@ -181,9 +186,7 @@ def test_cf_counts_only_the_rules_not_drawn(tmp_path):
         ws.conditional_formatting.add("A1", CellIsRule(operator="equal", formula=["1"], fill=RED))
         ws.conditional_formatting.add(
             "A1",
-            ColorScaleRule(
-                start_type="min", start_color="FF0000", end_type="max", end_color="00FF00"
-            ),
+            Rule(type="top10", rank=1, dxf=DifferentialStyle(fill=RED)),
         )
 
     notices = sheetpeek.read(_book(tmp_path, build), platform="mac").notices
@@ -289,3 +292,43 @@ def test_a_time_period_rule_draws_where_its_period_holds(tmp_path, monkeypatch):
     rendered, style = _shown(_book(tmp_path, build))
     assert [style(1, c).fill for c in (1, 2, 3)] == ["FF0000", None, None]
     assert "cf" not in _codes(rendered)
+
+
+def test_a_color_scale_takes_only_finite_numbers_and_never_fails_on_extremes(tmp_path):
+    def build(ws):
+        for column, value in enumerate((1e308, -1e308, 0, "x", True), start=1):
+            ws.cell(1, column, value)
+        ws.conditional_formatting.add(
+            "A1:E1",
+            ColorScaleRule(
+                start_type="min", start_color="FF0000", end_type="max", end_color="0000FF"
+            ),
+        )
+
+    _, style = _shown(_book(tmp_path, build))
+    assert [style(1, c).fill for c in range(1, 6)] == ["0000FF", "FF0000", "0000FF", None, None]
+
+
+def test_a_color_scale_stop_that_is_no_number_is_not_computed(tmp_path):
+    def build(ws):
+        ws["A1"], ws["B1"], ws["C1"] = 1, 2, "x"
+        ws.conditional_formatting.add(
+            "A1:B1",
+            Rule(
+                type="colorScale",
+                colorScale=ColorScale(
+                    cfvo=[FormatObject(type="num", val="$C$1"), FormatObject(type="max")],
+                    color=[Color(rgb="FFFF0000"), Color(rgb="FF0000FF")],
+                ),
+            ),
+        )
+
+    rendered, style = _shown(_book(tmp_path, build))
+    assert (style(1, 1).fill, style(1, 2).fill) == (None, None)
+    assert "cf.formula" in _codes(rendered)
+
+
+def test_a_scale_measures_finite_numbers_only():
+    from sheetpeek import _cf_scale
+
+    assert _cf_scale.numbers([math.inf, -math.inf, math.nan, True, "1", None, 2, 0.5]) == [2, 0.5]

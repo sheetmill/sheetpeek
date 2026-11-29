@@ -12,6 +12,27 @@ SHOWN = "shown"
 
 
 @dataclass(frozen=True, slots=True)
+class Cfvo:
+    """A threshold of a color scale, data bar or icon set, as the file states it."""
+
+    type: str | None
+    """How the value is taken: ``min``, ``max``, ``num``, ``percent``, ``percentile``,
+    ``formula`` (and the extension's ``autoMin`` and ``autoMax``); ``None`` for another."""
+    value: str | None = None
+    """The value or formula as written, or ``None``."""
+    gte: bool = True
+    """The threshold includes its value (icon sets)."""
+
+
+@dataclass(frozen=True, slots=True)
+class ColorScale:
+    """A color scale: its thresholds and their colors (``RRGGBB``), in order."""
+
+    cfvos: tuple[Cfvo, ...] = ()
+    colors: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
 class ConditionalRule:
     """One conditional formatting rule, with the range it applies to.
 
@@ -37,6 +58,8 @@ class ConditionalRule:
     time_period: str | None = None
     """A ``timePeriod`` rule's period (``today``, ``last7Days``, ``thisMonth``, ...), as written,
     or ``None``."""
+    color_scale: ColorScale | None = None
+    """A ``colorScale`` rule's scale, or ``None``."""
     status: str = SHOWN
     """``"shown"`` when sheetpeek computes the rule, else why it does not."""
 

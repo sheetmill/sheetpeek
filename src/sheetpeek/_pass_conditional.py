@@ -3,7 +3,7 @@
 Rules are taken by priority on each cell of the range laid out. A rule sheetpeek computes
 (``status == "shown"``: ``cellIs``, and the types whose stored formula decides, ``expression`` and
 the text, blank and error rules, through xlrecalc's ``ConditionalFormula``; ``timePeriod`` by
-its period, ``_cf_period``)
+its period, ``_cf_period``; ``colorScale`` by its numbers, ``_cf_scale``, its color the fill)
 that is true there sets each property of its format that no higher true rule has set; a true
 ``stopIfTrue`` rule ends the walk. A rule sheetpeek cannot compute on a cell (another type, a
 function xlrecalc does not compute, a reference it cannot read) is our choice, since Excel
@@ -20,9 +20,10 @@ from typing import TYPE_CHECKING, Any, Literal
 
 import xlrecalc
 
-from sheetpeek import _cf_period
+from sheetpeek import _cf_period, _cf_scale
 from sheetpeek._conditional_model import SHOWN, ConditionalRule
 from sheetpeek._dxf import overlay
+from sheetpeek._fill_border_model import Pattern
 from sheetpeek._read_conditional import FORMULA_TYPES
 from sheetpeek._table_model import DifferentialFormat
 
@@ -41,16 +42,22 @@ class _UnreadableError(Exception):
     """A rule's formula reads what the sheet read does not hold."""
 
 
-def _resolver(sheet: Sheet) -> Any:
-    """The sheet's values for xlrecalc; blank past the range read only if it is the whole sheet."""
+def _whole(sheet: Sheet) -> bool:
+    """Whether the range read holds the sheet's whole used range: blank past it."""
     ref, used = sheet.ref, sheet.used_range
-    whole = used is None or (
+    return used is None or (
         ref is not None
         and ref.min_row <= used.min_row
         and ref.min_col <= used.min_col
         and used.max_row <= ref.max_row
         and used.max_col <= ref.max_col
     )
+
+
+def _resolver(sheet: Sheet) -> Any:
+    """The sheet's values for xlrecalc; blank past the range read only if it is the whole sheet."""
+    ref = sheet.ref
+    whole = _whole(sheet)
 
     def value(row: int, column: int) -> Any:
         if (
@@ -111,6 +118,65 @@ def _formula(rule: ConditionalRule, sheet: Sheet) -> xlrecalc.ConditionalFormula
     return None
 
 
+def _scale_colors(
+    rule: ConditionalRule, sheet: Sheet, resolve: Any
+) -> dict[tuple[int, int], str] | None:
+    """Each number's color under a ``colorScale`` rule, or ``None`` when it cannot be computed."""
+    ref, scale = sheet.ref, rule.color_scale
+    if ref is None or scale is None:
+        return None
+    if not _whole(sheet) and any(
+        a.min_row < ref.min_row or a.min_col < ref.min_col
+        or a.max_row > ref.max_row or a.max_col > ref.max_col
+        for a in rule.ranges
+    ):  # fmt: skip
+        return None  # numbers past the range read count, and they are not read
+    cells = {
+        (row, column): sheet.cell(row, column).value
+        for area in rule.ranges
+        if area.intersects(ref)
+        for row in range(max(area.min_row, ref.min_row), min(area.max_row, ref.max_row) + 1)
+        for column in range(max(area.min_col, ref.min_col), min(area.max_col, ref.max_col) + 1)
+    }
+    found = _cf_scale.numbers(cells.values())
+    if not found:
+        return {}
+    top = min(a.min_row for a in rule.ranges)
+    left = min(a.min_col for a in rule.ranges)
+
+    def value_of(text: str) -> float | None:
+        try:
+            return float(text)
+        except ValueError:
+            pass
+        try:
+            got = xlrecalc.evaluate(
+                text,
+                resolver=resolve,
+                sheet=sheet.name,
+                at=f"{_letters(left)}{top}",
+                date1904=sheet.date1904,
+                platform=sheet.platform,
+                regional_settings=sheet.regional_settings,
+            )
+        except (_UnreadableError, xlrecalc.UnsupportedError, xlrecalc.FormulaError, ValueError):
+            return None
+        while isinstance(got, tuple) and got:
+            got = got[0]
+        numbers = _cf_scale.numbers([got])
+        return numbers[0] if numbers else None
+
+    at = _cf_scale.stops(scale, found, value_of)
+    if at is None:
+        return None
+    colors = {}
+    for position, value in cells.items():
+        number = _cf_scale.numbers([value])
+        if number:
+            colors[position] = _cf_scale.color_at(number[0], at, scale.colors)
+    return colors
+
+
 def _set(layer: DifferentialFormat | None) -> set[str]:
     """The properties a rule's format sets."""
     if layer is None:
@@ -127,6 +193,11 @@ def conditional_pass(draft: Draft) -> None:
         return
     formulas = {id(r): _formula(r, sheet) if r.status == SHOWN else None for r in rules}
     resolve = _resolver(sheet)
+    scales = {
+        id(r): _scale_colors(r, sheet, resolve)
+        for r in rules
+        if r.type == "colorScale" and r.status == SHOWN
+    }
     now = _cf_period.today()
     positions = sorted(
         {
@@ -147,7 +218,14 @@ def conditional_pass(draft: Draft) -> None:
                 continue
             formula = formulas[id(rule)]
             true: bool | None = None
-            if rule.type == "timePeriod" and rule.status == SHOWN:
+            layer = rule.format
+            if id(rule) in scales:
+                colors = scales[id(rule)]
+                if colors is not None:
+                    color = colors.get((row, column))
+                    true = color is not None
+                    layer = DifferentialFormat(fill=Pattern("solid", color)) if color else None
+            elif rule.type == "timePeriod" and rule.status == SHOWN:
                 value = sheet.cell(row, column).value
                 true = _cf_period.applies(rule.time_period or "", value, now, sheet.date1904)
             elif formula is not None:
@@ -161,11 +239,11 @@ def conditional_pass(draft: Draft) -> None:
                 if rule.stop_if_true:
                     blocked = set(_FIELDS)
                     break
-                blocked |= _set(rule.format)
+                blocked |= {"fill"} if rule.type == "colorScale" else _set(rule.format)
                 continue
             if not true:
                 continue
-            for name in _set(rule.format):
+            for name in _set(layer):
                 if name in taken:
                     continue
                 if name in blocked:
@@ -174,7 +252,7 @@ def conditional_pass(draft: Draft) -> None:
                         "cf.suppressed", *_NOT_DONE, row=row, column=column, detail=detail
                     )
                     continue
-                taken[name] = getattr(rule.format, name)
+                taken[name] = getattr(layer, name)
             if rule.stop_if_true:
                 break
         if taken:

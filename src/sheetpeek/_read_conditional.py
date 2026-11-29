@@ -8,10 +8,12 @@ from typing import Any
 import xlio
 
 from sheetpeek._cf_period import PERIODS
-from sheetpeek._conditional_model import SHOWN, ConditionalRule
+from sheetpeek._cf_scale import STOPS
+from sheetpeek._conditional_model import SHOWN, Cfvo, ColorScale, ConditionalRule
 from sheetpeek._model import CellRange
 from sheetpeek._read_tables import differential
 from sheetpeek._style import Context
+from sheetpeek._style.fill import color
 
 _MAX_ROW, _MAX_COL = 1_048_576, 16_384
 _AREA = re.compile(r"^\$?([A-Za-z]{1,3})?\$?(\d{1,7})?(?::\$?([A-Za-z]{1,3})?\$?(\d{1,7})?)?$")
@@ -28,7 +30,7 @@ FORMULA_TYPES = (
 )
 """The rule types whose stored formula decides where they apply: Excel follows a text, blank or
 error rule's formula, not its attributes (capture ``windows/cf_rules``)."""
-COMPUTED = ("cellIs", "timePeriod", *FORMULA_TYPES)
+COMPUTED = ("cellIs", "timePeriod", "colorScale", *FORMULA_TYPES)
 """The rule types sheetpeek computes, through xlrecalc."""
 NOT_COMPUTED = "not computed by sheetpeek yet"
 """The status of every other rule type."""
@@ -97,6 +99,7 @@ def _rule(rule: Any, ranges: tuple[CellRange, ...], context: Context) -> Conditi
         formulas=tuple(rule.formulas),
         operator=rule.operator,
         time_period=rule.time_period,
+        color_scale=_scale(rule.color_scale, context),
         status=SHOWN if _computed(rule) else NOT_COMPUTED,
     )
 
@@ -104,4 +107,21 @@ def _rule(rule: Any, ranges: tuple[CellRange, ...], context: Context) -> Conditi
 def _computed(rule: Any) -> bool:
     if rule.type == "timePeriod":
         return rule.time_period in PERIODS
+    if rule.type == "colorScale":
+        scale = rule.color_scale
+        return (
+            scale is not None
+            and len(scale.cfvos) in (2, 3)
+            and len(scale.colors) == len(scale.cfvos)
+            and all(c.type in STOPS for c in scale.cfvos)
+        )
     return rule.type in COMPUTED
+
+
+def _scale(scale: Any, context: Context) -> ColorScale | None:
+    if scale is None:
+        return None
+    return ColorScale(
+        cfvos=tuple(Cfvo(c.type, c.value, c.gte) for c in scale.cfvos),
+        colors=tuple(color(c, context) or "000000" for c in scale.colors),
+    )

@@ -10,7 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `Sheet.conditional_formats`: the sheet's conditional formatting rules whose ranges touch the range
   read, by priority, each a `ConditionalRule` (priority, type, areas, `stop_if_true`, its format,
-  formulas, `cellIs` operator, `time_period`, and `status`, whether sheetpeek computes the rule).
+  formulas, `cellIs` operator, `time_period`, `color_scale`, and `status`, whether sheetpeek
+  computes the rule), and `ColorScale` and `Cfvo`, a color scale's stops and colors.
 - Conditional formatting rules of the types `expression`, `cellIs`, `containsText`,
   `notContainsText`, `beginsWith`, `endsWith`, `containsBlanks`, `notContainsBlanks`,
   `containsErrors`, `notContainsErrors` and `timePeriod` are drawn (the text, blank and error types
@@ -22,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   another sheet) is reported `cf.formula`, and the properties it would hold back from lower rules
   `cf.suppressed`. A true rule's number format and horizontal alignment change the cell's text and
   its alignment in every output. Other rule types are still reported under `cf`.
+- Color scales (`colorScale` rules) are drawn: each number of a scale's range takes its color as
+  its fill, from stops at the minimum, maximum, a number, a percent, a percentile or a formula, as
+  Excel computes them (to the unit of each channel), the fill competing with other rules' fills
+  by priority.
 - `DifferentialFormat.size`, `.vert_align`, `.number_format` and `.h_align`: what a conditional
   format's `<dxf>` may set besides fonts, fills and borders. A table style's leaves them `None`.
 
