@@ -113,6 +113,12 @@ def cases() -> list[tuple[Case, Slot, str]]:
     ]
 
 
+def measured() -> list[str]:
+    """Every cell the measuring places: the value cells and, above a short row, its spacer."""
+    spacers = [f"C{row_of(case) - 1}" for case in CASES if case.spacer]
+    return [cell for _, _, cell in cases()] + spacers
+
+
 def fill(ws: Any) -> list[str]:
     """Write every case into ``ws``; its value cells."""
     for k in range(2, 11):
@@ -149,7 +155,7 @@ def run() -> None:
 
     capture(
         fill,
-        cells=[cell for _, _, cell in cases()],
+        cells=measured(),
         out=BUILD_DIR,
         markers=MARKERS,
         zooms=ZOOMS,

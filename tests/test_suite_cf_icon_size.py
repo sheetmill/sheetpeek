@@ -46,3 +46,10 @@ def test_the_groups_and_the_window():
     assert len(set(rows)) == len(rows)
     for case in suite.CASES:  # a spacer row holds no case
         assert not case.spacer or suite.row_of(case) - 1 not in rows
+
+
+def test_every_cell_the_measuring_places_has_its_geometry_read():
+    spacers = {f"C{suite.row_of(c) - 1}" for c in suite.CASES if c.spacer}
+    assert len(spacers) == 2
+    assert spacers <= set(suite.measured())
+    assert {cell for _, _, cell in suite.cases()} <= set(suite.measured())

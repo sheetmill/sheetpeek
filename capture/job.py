@@ -337,7 +337,7 @@ WINDOWS_OF = {
         Window(
             "cf_icon_size",
             cf_icon_size.fill,
-            (*(cell for _, _, cell in cf_icon_size.cases()), "C2"),
+            (*cf_icon_size.measured(), "C2"),
             cf_icon_size.MARKERS,
             cf_icon_size.ZOOMS,
             cf_icon_size.measure,
