@@ -26,18 +26,7 @@ CAPTURES = {
     "windows": suite.ROOT / "tests" / "captures" / "windows" / "cf_rules.tsv",
 }
 
-KNOWN = {
-    (platform, cell): reason
-    for platform in ("mac", "windows")
-    for cell, reason in {
-        **{
-            cell: f"notContainsBlanks marks the error in {cell} in Excel, where its formula "
-            "LEN(TRIM(c))>0 gives an error: the rule's own semantics, not its formula's, which "
-            "the released xlrecalc's ConditionalFormula does not apply"
-            for cell in ("G42", "H42")
-        },
-    }.items()
-}
+KNOWN: dict[tuple[str, str], str] = {}
 """Known deviations: (platform, cell) and the reason."""
 
 

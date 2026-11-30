@@ -1895,8 +1895,8 @@ number format and horizontal alignment included. Rules come from xlio, which joi
 Excel 2010 (`x14`) half and reads that extension only under the URI Excel reads, compared exactly.
 Only the rules whose areas touch the range read are kept. `status` says whether sheetpeek computes
 the rule: `cellIs` rules are computed through xlrecalc's `ConditionalFormula.cell_is`, and the
-types whose stored formula decides where they apply through `ConditionalFormula.parse` of that
-formula: `expression`, and the text (`containsText`, `notContainsText`, `beginsWith`, `endsWith`),
+types whose stored formula decides where they apply through `ConditionalFormula.from_rule`,
+which follows that formula and keeps the type's own semantics where they differ: `expression`, and the text (`containsText`, `notContainsText`, `beginsWith`, `endsWith`),
 blank and error rules, whose attributes Excel does not follow (a `containsText` rule whose formula
 is `TRUE` marks every cell); then `applies` on each cell, with the platform and regional settings
 the sheet is read with. A `timePeriod` rule is decided by its period (`ConditionalRule.time_period`),
@@ -1997,8 +1997,9 @@ Captured on both platforms, which agree cell for cell (`cf_rules`, `cf_stacking`
 errors, a rule's relative references measured from the top-left of the box around all its areas
 whatever their order (all 280 cells as sheetpeek marks them, `COUNTIF` with a number criterion
 counting that number stored as text too, as Excel's does), and the cells the text,
-blank and error rules mark (92 cells as sheetpeek marks them but two: `notContainsBlanks` marks an
-error cell, where its formula `LEN(TRIM(c))>0` gives an error), and the dates the ten time periods
+blank and error rules mark (all 92 cells as sheetpeek marks them, `notContainsBlanks` marking an
+error cell where its formula `LEN(TRIM(c))>0` gives an error, as xlrecalc's `from_rule` does), and
+the dates the ten time periods
 mark around the day of the capture (143 cells as sheetpeek marks them), and every color scale's
 colors (162 cells exactly as sheetpeek colors them); each property taken from
 the highest true rule that sets it, `stopIfTrue` ending the walk only where its rule is true, a

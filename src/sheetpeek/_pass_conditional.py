@@ -107,9 +107,13 @@ def _formula(rule: ConditionalRule, sheet: Sheet) -> xlrecalc.ConditionalFormula
                 regional_settings=sheet.regional_settings,
             )
         if rule.type in FORMULA_TYPES and rule.formulas:
-            return xlrecalc.ConditionalFormula.parse(
-                rule.formulas[0],
+            # The rule's own semantics where Excel's differ from its formula's (a
+            # notContainsBlanks formula's error marks the cell): xlrecalc's from_rule.
+            return xlrecalc.ConditionalFormula.from_rule(
+                rule.type,
+                rule.formulas,
                 sqref=sqref,
+                operator=rule.operator,
                 sheet=sheet.name,
                 platform=sheet.platform,
                 regional_settings=sheet.regional_settings,
