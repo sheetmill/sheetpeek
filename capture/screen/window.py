@@ -28,6 +28,8 @@ from capture.screen.session import excel_windows
 
 MARKER = "FF00FF"
 MARKER_HEIGHT = 12
+MARKER_WIDTH = 6
+"""A marker region's least width in pixels: a shown note over a marker leaves 12."""
 """Image pixels a marker region spans at least, top to bottom (inclusive bounds)."""
 """Magenta: absent from Excel's chrome and from the test content."""
 
@@ -250,8 +252,10 @@ def marker_boxes(image: png.Image) -> list[tuple[int, int, int, int]]:
         # A marker is a cell's full height (at least 20 px at zoom 100 on a 2x display, 15 at
         # zoom 50), though an object may cover most of its width (a shown note leaves a 12 px
         # sliver). Microsoft 365's floating Copilot button, when it is on, is a 15 x 10 px
-        # magenta-ish region at the bottom right (Excel 16.115): too short to pass.
-        if box[3] - box[1] >= MARKER_HEIGHT:
+        # magenta-ish region at the bottom right (Excel 16.115): too short to pass. Excel for
+        # Windows (16.0.20527) draws an icon of magenta-ish strokes 1 to 4 px wide and up to 24 px
+        # tall in its title bar when the sheet has threaded comments: too narrow to pass.
+        if box[3] - box[1] >= MARKER_HEIGHT and box[2] - box[0] + 1 >= MARKER_WIDTH:
             boxes.append(box)
     return boxes
 

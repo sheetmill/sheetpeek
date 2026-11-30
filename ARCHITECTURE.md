@@ -813,7 +813,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content` and `picture_zoom` (§4.22), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content` and `picture_zoom` (§4.22), `note_marks` and `note_boxes` (§4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -852,7 +852,7 @@ measure on Windows. `windows/row_labels`: the bottoms of rows beside labels, as 
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
-`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content` and `windows/picture_zoom`: conditional formats and pictures, the same as on the Mac, borders read on Windows only
+`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures and notes, the same as on the Mac but for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
 (§4.21).
 
 ### 4.10 Hyperlinks
@@ -2075,10 +2075,25 @@ Pictures inside a group are not read yet: the reader reports them (`drawing.pict
 A note (the comments part, its box in the legacy VML drawing) and a threaded comment (the
 threaded comments part, its persons in the workbook's persons part, and a placeholder note of
 author `tc={id}` beside it for older Excel) are reported, not read into the model yet: the
-reader's `comment` and `comment.threaded` notices count them on their cells. The screen suites
-`note_marks` (the marks a note and a thread put in their cell, at zooms 100 and 200) and
-`note_boxes` (a shown note's box by its anchor and style, in Excel's look and others) write the
-parts as Excel writes them (`capture/notes.py`) for the captures that come before drawing them.
+reader's `comment` and `comment.threaded` notices count them on their cells.
+
+What Excel draws, on both platforms unless a platform is named (`note_marks`, `note_boxes` and
+their Windows twins, the parts written as Excel writes them by `capture/notes.py`):
+- **A note's mark:** a red (`FF0000`) right triangle in the cell's top-right corner, under the top
+  gridline, against the right edge (a device pixel short of it in a filled cell), 6 pt across on
+  the Mac and 4.5 pt on Windows, drawn over the fill, over right-aligned text and inside the
+  borders, the same size in a taller row, and scaled with the zoom.
+- **A thread's mark:** in the same corner, 8 pt across on the Mac and 6 pt on Windows, purple
+  (`6B67DA` on the Mac, `BD67C9` on Windows) for an open thread, one with a reply too, and gray
+  (`797472`) for a resolved one; the thread's placeholder note draws no mark of its own, and its
+  `x:Visible` shows no box.
+- **A shown note's box** (`x:Visible`): it follows `x:Anchor`, whose pixel is 1 pt on the Mac and
+  0.75 pt on Windows, so one file places the box differently on each; the anchor wins over the
+  shape's `style` size; a note without an anchor (as openpyxl writes one) is placed by the
+  `style`'s margins from the sheet's corner at the style's size; an anchor across a hidden row
+  shrinks the box by the row. Excel's look is a `FFFFE1` fill inside a black line with a shadow
+  to the right and below; a custom fill, line and run colors draw as written, and no shadow when
+  it is off. A line runs from the cell to the box.
 
 ## 5. Reading
 

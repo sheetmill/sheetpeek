@@ -1,0 +1,58 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: note_boxes.job.json
+# job_id: sheetpeek-20261129-222144-note-boxes
+# captured: 2026-11-30; method: capture_window (capture job)
+# job_header: {"environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Arial", "head_revision": 7.07001, "style": "Bold", "version": "Version 7.07"}, {"cloud": false, "family": "Arial", "head_revision": 7.07001, "style": "Bold Italic", "version": "Version 7.07"}, {"cloud": false, "family": "Arial", "head_revision": 7.07001, "style": "Italic", "version": "Version 7.07"}, {"cloud": false, "family": "Arial", "head_revision": 7.07001, "style": "Regular", "version": "Version 7.07"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}, {"cloud": false, "family": "Tahoma", "head_revision": 7.05, "style": "Bold", "version": "Version 7.05"}, {"cloud": false, "family": "Tahoma", "head_revision": 7.05, "style": "Regular", "version": "Version 7.05"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [215.9, 279.4]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"note_boxes.xlsx": {"bytes": 7698, "sha256": "6ce9fedc2076d522d83e309d1f775011b88499d850a601056dd34d682a0be545"}}, "job_id": "sheetpeek-20261129-222144-note-boxes", "manifest_sha256": "34ad8f4b03ec8b89c9ff11b38c15c3d1958de15ccce1e42981c8151e1441fee2", "runner_version": "0.1.40"}
+# zooms: 100
+# gridline: E0E0E0 (measured: J1's bottom edge)
+# suite: note_boxes
+group	case	region	ink	left	top	right	bottom	cx	cy	pixels	median
+boxes	default look	B2:H9	FFFFE1	156.099	23.258	251.437	78.058	205.226	51.503	8723	
+boxes	default look	B2:H9	CCFFCC							0	
+boxes	default look	B2:H9	000000	144.088	22.507	253.689	80.31	208.727	57.386	894	
+boxes	default look	B2:H9	0000FF							0	
+boxes	default look	B2:H9	C00000							0	
+boxes	default look	B2:H9	FF0000	139.584	30.764	144.088	35.269	142.462	32.391	21	
+boxes	default look	B2:H9	6B67DA							0	
+boxes	default look	B2:H9	ink	48	15	253.689	80.31	204.118	51.256	10144	FFFFE1
+boxes	custom look	J2:P9	FFFFE1							0	
+boxes	custom look	J2:P9	CCFFCC	540.85	24.008	633.936	76.557	588.919	50.714	8239	
+boxes	custom look	J2:P9	000000	543.102	29.263	560.368	36.019	550.697	33.017	34	
+boxes	custom look	J2:P9	0000FF	528.088	21.756	636.188	78.809	585.882	49.741	830	
+boxes	custom look	J2:P9	C00000	543.853	44.277	578.385	51.033	559.839	47.536	44	
+boxes	custom look	J2:P9	FF0000	523.584	30.764	528.088	35.269	526.462	32.391	21	
+boxes	custom look	J2:P9	6B67DA							0	
+boxes	custom look	J2:P9	ink	523.584	21.006	636.938	79.559	587.046	50.157	10359	CCFFCC
+boxes	style against anchor	B11:H18	FFFFE1	156.099	158.258	251.437	213.058	205.226	186.503	8723	
+boxes	style against anchor	B11:H18	CCFFCC							0	
+boxes	style against anchor	B11:H18	000000	144.088	157.507	253.689	215.31	208.727	192.386	894	
+boxes	style against anchor	B11:H18	0000FF							0	
+boxes	style against anchor	B11:H18	C00000							0	
+boxes	style against anchor	B11:H18	FF0000	139.584	165.764	144.088	170.269	142.462	167.391	21	
+boxes	style against anchor	B11:H18	6B67DA							0	
+boxes	style against anchor	B11:H18	ink	139.584	157.507	253.689	215.31	204.133	186.259	10143	FFFFE1
+boxes	no anchor	K19:Q26	FFFFE1	600.861	300.778	708.21	359.332	656.045	330.847	10606	
+boxes	no anchor	K19:Q26	CCFFCC							0	
+boxes	no anchor	K19:Q26	000000	600.11	300.028	710.462	361.584	661.598	338.233	956	
+boxes	no anchor	K19:Q26	0000FF							0	
+boxes	no anchor	K19:Q26	C00000							0	
+boxes	no anchor	K19:Q26	FF0000							0	
+boxes	no anchor	K19:Q26	6B67DA							0	
+boxes	no anchor	K19:Q26	ink	583.595	270	710.462	361.584	654.807	330.459	12134	FFFFE1
+boxes	over a hidden row	B20:H27	FFFFE1	156.099	293.258	251.437	333.044	205.825	313.677	6183	
+boxes	over a hidden row	B20:H27	CCFFCC							0	
+boxes	over a hidden row	B20:H27	000000	144.088	292.507	253.689	335.296	206.799	318.973	814	
+boxes	over a hidden row	B20:H27	0000FF							0	
+boxes	over a hidden row	B20:H27	C00000							0	
+boxes	over a hidden row	B20:H27	FF0000	139.584	300.764	144.088	305.269	142.462	302.391	21	
+boxes	over a hidden row	B20:H27	6B67DA							0	
+boxes	over a hidden row	B20:H27	ink	139.584	292.507	253.689	335.296	203.999	313.768	7523	FFFFE1
+boxes	visible thread placeholder	J29:P35	FFFFE1							0	
+boxes	visible thread placeholder	J29:P35	CCFFCC							0	
+boxes	visible thread placeholder	J29:P35	000000							0	
+boxes	visible thread placeholder	J29:P35	0000FF							0	
+boxes	visible thread placeholder	J29:P35	C00000							0	
+boxes	visible thread placeholder	J29:P35	FF0000							0	
+boxes	visible thread placeholder	J29:P35	6B67DA							0	
+boxes	visible thread placeholder	J29:P35	ink	522.083	420.764	528.088	426.77	525.532	422.891	42	BD67C9

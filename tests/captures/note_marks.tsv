@@ -1,0 +1,79 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-11-29
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# zooms: 100,200
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: note_marks
+zoom	group	case	region	ink	left	top	right	bottom	cx	cy	pixels	median
+100	notes	plain	C3:C3	FF0000	152.598	30.501	158.61	36.514	156.439	32.672	84	
+100	notes	plain	C3:C3	6B67DA							0	
+100	notes	plain	C3:C3	797472							0	
+100	notes	plain	C3:C3	ink	152.598	30.501	158.61	36.514	156.439	32.672	84	FF0000
+100	notes	over a fill	E3:E3	FF0000	258.598	30	264.61	36.013	262.439	32.171	84	
+100	notes	over a fill	E3:E3	6B67DA							0	
+100	notes	over a fill	E3:E3	797472							0	
+100	notes	over a fill	E3:E3	ink	258.598	30	264.61	36.013	262.439	32.171	84	FF0000
+100	notes	over right-aligned text	G3:G3	FF0000	364.598	30.501	370.61	36.514	368.439	32.672	84	
+100	notes	over right-aligned text	G3:G3	6B67DA							0	
+100	notes	over right-aligned text	G3:G3	797472	321.507	34.509	367.604	41.524	347.961	37.887	54	
+100	notes	over right-aligned text	G3:G3	ink	321.507	30.501	370.61	41.524	351.865	36.646	360	794848
+100	notes	inside borders	I3:I3	FF0000	472.101	31.002	476.109	35.011	474.606	32.505	40	
+100	notes	inside borders	I3:I3	6B67DA							0	
+100	notes	inside borders	I3:I3	797472							0	
+100	notes	inside borders	I3:I3	ink	472.101	31.002	476.109	35.011	474.606	32.505	40	FF0000
+100	notes	in a 30 pt row	C6:C6	FF0000	152.598	75.501	158.61	81.514	156.439	77.672	84	
+100	notes	in a 30 pt row	C6:C6	6B67DA							0	
+100	notes	in a 30 pt row	C6:C6	797472							0	
+100	notes	in a 30 pt row	C6:C6	ink	152.598	75.501	158.61	81.514	156.439	77.672	84	FF0000
+100	threads	open	E6:E6	FF0000							0	
+100	threads	open	E6:E6	6B67DA	256.593	75.501	264.61	83.518	261.198	78.34	168	
+100	threads	open	E6:E6	797472							0	
+100	threads	open	E6:E6	ink	256.593	75.501	264.61	83.518	261.198	78.34	168	6B67DA
+100	threads	resolved	G6:G6	FF0000							0	
+100	threads	resolved	G6:G6	6B67DA							0	
+100	threads	resolved	G6:G6	797472	362.593	75.501	370.61	83.518	367.198	78.34	168	
+100	threads	resolved	G6:G6	ink	362.593	75.501	370.61	83.518	367.198	78.34	168	797472
+100	threads	with a reply	I6:I6	FF0000							0	
+100	threads	with a reply	I6:I6	6B67DA	469.095	75.501	477.111	83.518	473.699	78.34	168	
+100	threads	with a reply	I6:I6	797472							0	
+100	threads	with a reply	I6:I6	ink	469.095	75.501	477.111	83.518	473.699	78.34	168	6B67DA
+200	notes	plain	C3:C3	FF0000	152.799	30.25	158.805	36.257	156.72	32.336	312	
+200	notes	plain	C3:C3	6B67DA							0	
+200	notes	plain	C3:C3	797472							0	
+200	notes	plain	C3:C3	ink	152.799	30.25	158.805	36.257	156.72	32.336	312	FF0000
+200	notes	over a fill	E3:E3	FF0000	258.799	30	264.805	36.006	262.72	32.086	312	
+200	notes	over a fill	E3:E3	6B67DA							0	
+200	notes	over a fill	E3:E3	797472							0	
+200	notes	over a fill	E3:E3	ink	258.799	30	264.805	36.006	262.72	32.086	312	FF0000
+200	notes	over right-aligned text	G3:G3	FF0000	364.799	30.25	370.805	36.257	368.72	32.336	312	
+200	notes	over right-aligned text	G3:G3	6B67DA							0	
+200	notes	over right-aligned text	G3:G3	797472	326.008	34.004	369.054	41.262	347.811	37.84	145	
+200	notes	over right-aligned text	G3:G3	ink	326.008	30.25	370.805	41.512	355.195	35.79	941	A14545
+200	notes	inside borders	I3:I3	FF0000	471.55	30.501	476.555	35.506	474.803	32.252	220	
+200	notes	inside borders	I3:I3	6B67DA							0	
+200	notes	inside borders	I3:I3	797472							0	
+200	notes	inside borders	I3:I3	ink	471.55	30.501	476.555	35.506	474.803	32.252	220	FF0000
+200	notes	in a 30 pt row	C6:C6	FF0000	152.799	75.25	158.805	81.257	156.72	77.336	312	
+200	notes	in a 30 pt row	C6:C6	6B67DA							0	
+200	notes	in a 30 pt row	C6:C6	797472							0	
+200	notes	in a 30 pt row	C6:C6	ink	152.799	75.25	158.805	81.257	156.72	77.336	312	FF0000
+200	threads	open	E6:E6	FF0000							0	
+200	threads	open	E6:E6	6B67DA	256.797	75.25	264.805	83.259	261.369	78.003	656	
+200	threads	open	E6:E6	797472							0	
+200	threads	open	E6:E6	ink	256.797	75.25	264.805	83.259	261.369	78.003	656	6B67DA
+200	threads	resolved	G6:G6	FF0000							0	
+200	threads	resolved	G6:G6	6B67DA							0	
+200	threads	resolved	G6:G6	797472	362.797	75.25	370.805	83.259	367.369	78.003	656	
+200	threads	resolved	G6:G6	ink	362.797	75.25	370.805	83.259	367.369	78.003	656	797472
+200	threads	with a reply	I6:I6	FF0000							0	
+200	threads	with a reply	I6:I6	6B67DA	469.047	75.25	477.056	83.259	473.619	78.003	656	
+200	threads	with a reply	I6:I6	797472							0	
+200	threads	with a reply	I6:I6	ink	469.047	75.25	477.056	83.259	473.619	78.003	656	6B67DA

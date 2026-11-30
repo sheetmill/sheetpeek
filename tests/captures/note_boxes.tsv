@@ -1,0 +1,63 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-11-29
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# zooms: 100
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: note_boxes
+group	case	region	ink	left	top	right	bottom	cx	cy	pixels	median
+boxes	default look	B2:H9	FFFFE1	174.134	25.011	279.251	78.07	228.156	52.135	21202	
+boxes	default look	B2:H9	CCFFCC							0	
+boxes	default look	B2:H9	000000	159.618	24.01	281.754	80.573	228.277	56.26	2654	
+boxes	default look	B2:H9	0000FF							0	
+boxes	default look	B2:H9	C00000							0	
+boxes	default look	B2:H9	FF0000	152.611	30.517	158.617	36.524	156.448	32.686	84	
+boxes	default look	B2:H9	6B67DA							0	
+boxes	default look	B2:H9	ink	53	15	282.254	81.073	227.246	52.397	24987	FFFFE1
+boxes	custom look	J2:P9	FFFFE1							0	
+boxes	custom look	J2:P9	CCFFCC	598.635	25.512	702.751	77.569	652.358	52.073	20648	
+boxes	custom look	J2:P9	000000	599.636	28.515	619.658	35.022	608.59	32.272	183	
+boxes	custom look	J2:P9	0000FF	583.618	23.509	704.753	79.572	650.084	51.317	2586	
+boxes	custom look	J2:P9	C00000	600.137	40.028	637.678	48.037	619.843	44.87	260	
+boxes	custom look	J2:P9	FF0000	576.611	30.517	582.617	36.524	580.448	32.686	84	
+boxes	custom look	J2:P9	6B67DA							0	
+boxes	custom look	J2:P9	ink	576.611	23.509	704.753	79.572	650.254	51.404	24355	CCFFCC
+boxes	style against anchor	B11:H18	FFFFE1	174.134	160.011	279.251	213.07	228.156	187.135	21202	
+boxes	style against anchor	B11:H18	CCFFCC							0	
+boxes	style against anchor	B11:H18	000000	159.618	159.01	281.754	215.573	228.277	191.26	2654	
+boxes	style against anchor	B11:H18	0000FF							0	
+boxes	style against anchor	B11:H18	C00000							0	
+boxes	style against anchor	B11:H18	FF0000	152.611	165.517	158.617	171.524	156.448	167.686	84	
+boxes	style against anchor	B11:H18	6B67DA							0	
+boxes	style against anchor	B11:H18	ink	152.611	159.01	282.254	216.073	227.253	187.399	24986	FFFFE1
+boxes	no anchor	K19:Q26	FFFFE1	600.078	300.033	707.197	358.098	654.987	329.707	23766	
+boxes	no anchor	K19:Q26	CCFFCC							0	
+boxes	no anchor	K19:Q26	000000	596.574	270	709.699	360.601	654.879	332.973	2797	
+boxes	no anchor	K19:Q26	0000FF							0	
+boxes	no anchor	K19:Q26	C00000							0	
+boxes	no anchor	K19:Q26	FF0000							0	
+boxes	no anchor	K19:Q26	6B67DA							0	
+boxes	no anchor	K19:Q26	ink	596.073	270	710.2	361.101	654.31	329.799	27658	FFFFE1
+boxes	over a hidden row	B20:H27	FFFFE1	174.134	295.011	279.251	333.053	228.775	314.344	14902	
+boxes	over a hidden row	B20:H27	CCFFCC							0	
+boxes	over a hidden row	B20:H27	000000	159.618	294.01	281.754	335.556	226.414	318.457	2444	
+boxes	over a hidden row	B20:H27	0000FF							0	
+boxes	over a hidden row	B20:H27	C00000							0	
+boxes	over a hidden row	B20:H27	FF0000	152.611	300.517	158.617	306.524	156.448	302.686	84	
+boxes	over a hidden row	B20:H27	6B67DA							0	
+boxes	over a hidden row	B20:H27	ink	152.611	294.01	282.254	336.057	227.096	314.907	18446	FFFFE1
+boxes	visible thread placeholder	J29:P35	FFFFE1							0	
+boxes	visible thread placeholder	J29:P35	CCFFCC							0	
+boxes	visible thread placeholder	J29:P35	000000							0	
+boxes	visible thread placeholder	J29:P35	0000FF							0	
+boxes	visible thread placeholder	J29:P35	C00000							0	
+boxes	visible thread placeholder	J29:P35	FF0000							0	
+boxes	visible thread placeholder	J29:P35	6B67DA	574.608	421.018	582.617	429.027	579.209	423.854	168	
+boxes	visible thread placeholder	J29:P35	ink	574.608	421.018	582.617	429.027	579.209	423.854	168	6B67DA
