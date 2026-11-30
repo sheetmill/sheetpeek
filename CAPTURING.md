@@ -296,6 +296,7 @@ Excel makes of them. A case that hangs ends the run and nothing is written.
 | `cf_icons_ext` | 23 | route C, the screen, zoom 100: the Excel 2010 extension's icon sets `3Stars`, `3Triangles` and `5Boxes`, and icons chosen one by one (a mix, one with `NoIcons`, the mix reversed, the mix with `showValue="0"`), measured as `cf_icons` |
 | `cf_icon_size` | 29 | route C, the screen, zoom 100: an icon beside the number 10 in Calibri 6 to 48 pt, at 11 pt in rows of 12 to 60 pt and at 20 pt in a 15 pt row (each short row under an empty one, where an icon drawn past its row shows), in each vertical and horizontal alignment, and in three faces at 20 pt: the icon's box and colors, the text's run, and the overflow above a short row |
 | `cf_package` | 10 | route C, the screen, zoom 100, a workbook a group: an extension-only expression rule with a red fill under the conditional formatting extension's URI as Excel writes it, with `407D` in upper case (its only lower-case letter), in lower case and without braces; a 2007 data bar joined by `x14:id` to a solid, full-length extension bar, the id as written and in another case: the display fill, and the bar's run and end colors; a group Excel refuses is one row, `refused:` and its message |
+| `picture_place` | 25 | route C, the screen, zoom 100: a picture of a solid color a case under two-cell, one-cell and absolute anchors, offsets on and past their cells and of a quarter point, fractional-width columns, a zero-size anchor, `editAs`, and each anchor kind spanning, starting in, ending in and wholly in a hidden row or column: each picture's box in points, from its region's gridlines on screen and Excel's geometry |
 
 **Captures from Excel for Windows** (`tests/captures/windows/`), each read from a capture job in
 [sheetmill's job format](https://github.com/sheetmill/sheetmill/blob/3adb865500f4d2223e5c1a758b466e081d3fdc79/docs/capture-jobs.md) by `capture/job.py` (`python -m capture.job write GROUP JOB_ID OUT`
@@ -339,3 +340,4 @@ job's manifest lies beside it as `<group>.job.json`. Excel 16.0.20527.20196 (Mic
 | `windows/cf_icons_ext` | 23 | as the Mac's `cf_icons_ext`, by the job of the same name |
 | `windows/cf_icon_size` | 29 | as the Mac's `cf_icon_size`, by the job of the same name |
 | `windows/cf_package` | 10 | as the Mac's `cf_package`, a window a group; a refused workbook is its group's one row (the job also ran `uri_upper`, byte for byte `uri_407D`'s workbook; its row is left out) |
+| `windows/picture_place` | 25 | as the Mac's `picture_place`, by the job of the same name |

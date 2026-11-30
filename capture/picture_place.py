@@ -19,7 +19,8 @@ picture of a solid color of its own (:data:`CASES`), written into the drawing af
   AD; a one-cell anchor starting in it.
 
 Measured per case: the bounding box of the pixels within 40 of its color inside its scan region
-(``region``), in points from A1's top-left corner (``left``, ``top``, ``right``, ``bottom``);
+(``region``), in points from A1's top-left corner (``left``, ``top``, ``right``, ``bottom``):
+from the region's first cell's gridlines on screen, plus that cell's place in Excel's geometry;
 empty where nothing of its color is drawn. ``read`` writes ``tests/captures/picture_place.tsv``.
 The Windows job group ``picture_place`` captures the same window.
 """
@@ -183,16 +184,31 @@ def run() -> None:
     write()
 
 
+def _gridline(cap: Any, cell: str) -> tuple[int, int]:
+    """The pixel column and row of ``cell``'s left and top gridlines on screen: the gridline
+    pixels nearest the located grid's estimate, which can be a unit off down the sheet."""
+    from capture.screen.ink import nearest
+
+    gray = {"grid": cap.gridline}
+    x, y = round(cap.edge(cell, "left")), round(cap.edge(cell, "top"))
+    across = round(cap.edge(cell, "cx"))  # a row of pixels inside the cell, for the column
+    down = round(cap.edge(cell, "cy"))
+    xs = [i for i in range(x - 4, x + 5) if nearest(cap.image.pixel(i, down), gray, 20) == "grid"]
+    ys = [j for j in range(y - 4, y + 5) if nearest(cap.image.pixel(across, j), gray, 20) == "grid"]
+    return (min(xs, key=lambda i: abs(i - x)) if xs else x), (
+        min(ys, key=lambda j: abs(j - y)) if ys else y
+    )
+
+
 def measure(cap: Any) -> list[dict[str, str]]:
     """Every case's record."""
-    from capture.screen.ink import pt
-
     shade = colors()
-    x0, y0 = cap.edge("A1", "left"), cap.edge("A1", "top")
+    origin = cap.geometry["A1"]
+    scale = cap.grid.scale_x or cap.grid.scale  # the display's own: 2 on the Mac's 2x screen
     records = []
     for case in CASES:
         first, last = case.region
-        left, top = round(cap.edge(first, "left")), round(cap.edge(first, "top"))
+        left, top = _gridline(cap, first)
         right, bottom = round(cap.edge(last, "right")), round(cap.edge(last, "bottom"))
         want = shade[case.name]
         xs, ys = [], []
@@ -209,11 +225,19 @@ def measure(cap: Any) -> list[dict[str, str]]:
             "color": "".join(f"{c:02X}" for c in want),
         }
         if xs:
+            # From the region's first cell's gridlines on screen, plus that cell's place in
+            # Excel's geometry: a long distance in pixels would carry the located grid's error.
+            cell = cap.geometry[first]
+            x0, y0 = cell["left"] - origin["left"], cell["top"] - origin["top"]
+
+            def points(px: int, edge: int, base: float) -> str:
+                return f"{round(base + (px - edge) / scale, 3):g}"
+
             record.update(
-                left=pt(cap, min(xs) - x0),
-                top=pt(cap, min(ys) - y0),
-                right=pt(cap, max(xs) + 1 - x0),
-                bottom=pt(cap, max(ys) + 1 - y0),
+                left=points(min(xs), left, x0),
+                top=points(min(ys), top, y0),
+                right=points(max(xs) + 1, left, x0),
+                bottom=points(max(ys) + 1, top, y0),
             )
         records.append(record)
     return records
