@@ -73,6 +73,8 @@ Groups:
 - ``picture_place``: the screen suite ``picture_place``'s window, as ``cf_bars_ext``'.
 - ``picture_content``: the screen suite ``picture_content``'s window, as ``cf_bars_ext``'.
 - ``picture_zoom``: the screen suite ``picture_zoom``'s window at zooms 100 and 200.
+- ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
+- ``note_boxes``: the screen suite ``note_boxes``'s window, as ``cf_bars_ext``'.
 - ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
   and font color (``read_format`` with ``display``) and its text (``read`` of ``text``) read,
   into ``tests/captures/windows/cf_rules.tsv`` (the suite's columns).
@@ -115,6 +117,8 @@ from capture import (
     fills,
     font_cut,
     merge_rows,
+    note_boxes,
+    note_marks,
     picture_content,
     picture_place,
     picture_zoom,
@@ -164,6 +168,8 @@ GROUPS = {
     "picture_place": ("picture_place",),
     "picture_content": ("picture_content",),
     "picture_zoom": ("picture_zoom",),
+    "note_marks": ("note_marks",),
+    "note_boxes": ("note_boxes",),
 }
 FITTED_GROUPS = ("styled", "scripts")
 """``row_height_fitted``'s groups in the job ``fitted_rows``."""
@@ -239,6 +245,10 @@ PURPOSES = {
     "picture_zoom": "sheetpeek capture group picture_zoom: window pictures at zooms 100 and 200 of "
     "pictures under each anchor kind, whether Excel scales them with the sheet (suite "
     "picture_zoom)",
+    "note_marks": "sheetpeek capture group note_marks: window pictures at zooms 100 and 200 of the "
+    "marks of notes and threaded comments in cells (suite note_marks)",
+    "note_boxes": "sheetpeek capture group note_boxes: a window picture at zoom 100 of shown "
+    "notes' boxes, in Excel's look and others, by anchor and style (suite note_boxes)",
     "cf_icons_ext": "sheetpeek capture group cf_icons_ext: a window picture at zoom 100 of "
     "the Excel 2010 extension's icon sets and of icons chosen one by one (suite cf_icons_ext)",
     "cf_icon_size": "sheetpeek capture group cf_icon_size: a window picture at zoom 100 of an "
@@ -400,6 +410,32 @@ WINDOWS_OF = {
             picture_zoom.COLUMNS,
             "B1",
             postprocess=picture_zoom.postprocess,
+        ),
+    ),
+    "note_marks": (
+        Window(
+            "note_marks",
+            note_marks.fill,
+            (*note_marks.measured(), "B1"),
+            note_marks.MARKERS,
+            note_marks.ZOOMS,
+            note_marks.measure,
+            note_marks.COLUMNS,
+            "B1",
+            postprocess=note_marks.postprocess,
+        ),
+    ),
+    "note_boxes": (
+        Window(
+            "note_boxes",
+            note_boxes.fill,
+            (*note_boxes.measured(), "J1"),
+            note_boxes.MARKERS,
+            note_boxes.ZOOMS,
+            note_boxes.measure,
+            note_boxes.COLUMNS,
+            "J1",
+            postprocess=note_boxes.postprocess,
         ),
     ),
     "cf_icons_ext": (

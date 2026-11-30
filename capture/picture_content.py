@@ -249,15 +249,27 @@ def run() -> None:
 
 def measure(cap: Any) -> list[dict[str, str]]:
     """Every case's records: one a color, and its ``ink``."""
+    return measure_regions(cap, [(c.group, c.name, cells(c), c.colors) for c in CASES])
+
+
+def measure_regions(
+    cap: Any,
+    regions: list[tuple[str, str, tuple[str, str], tuple[tuple[int, int, int], ...]]],
+    paper: tuple[int, int, int] = (255, 255, 255),
+    ignore: tuple[tuple[int, int, int], ...] = (),
+    tolerance: float = 40,
+) -> list[dict[str, str]]:
+    """Each region's records (group, case, its corner cells, its colors): one a color, the pixels
+    within ``tolerance`` of it, and its ``ink``, whatever is neither ``paper``, gridline nor a
+    color of ``ignore``."""
     from capture.picture_place import _gridline
     from capture.screen.ink import nearest
 
     origin = cap.geometry["A1"]
     scale = cap.grid.scale_x or cap.grid.scale
-    paper = {"paper": (255, 255, 255), "grid": cap.gridline}
+    plain = {"paper": paper, "grid": cap.gridline, **{f"i{k}": c for k, c in enumerate(ignore)}}
     records = []
-    for case in CASES:
-        first, last = cells(case)
+    for group, name, (first, last), colors in regions:
         left, top = _gridline(cap, first)
         right, bottom = round(cap.edge(last, "right")), round(cap.edge(last, "bottom"))
         cell = cap.geometry[first]
@@ -271,13 +283,13 @@ def measure(cap: Any) -> list[dict[str, str]]:
         for y in range(top, bottom):
             for x in range(left, right):
                 rgb = cap.image.pixel(x, y)
-                for color in case.colors:
-                    if sum((a - b) ** 2 for a, b in zip(rgb, color, strict=True)) <= 40**2:
+                for color in colors:
+                    if sum((a - b) ** 2 for a, b in zip(rgb, color, strict=True)) <= tolerance**2:
                         found.setdefault(_hex(color), []).append((x, y))
-                if nearest(rgb, paper, 40) == "?":
+                if nearest(rgb, plain, min(tolerance, 40)) == "?":
                     ink.append((x, y, rgb))
-        base = {"group": case.group, "case": case.name, "region": f"{first}:{last}"}
-        groups = [(_hex(c), found.get(_hex(c), [])) for c in dict.fromkeys(case.colors)]
+        base = {"group": group, "case": name, "region": f"{first}:{last}"}
+        groups = [(_hex(c), found.get(_hex(c), [])) for c in dict.fromkeys(colors)]
         groups.append(("ink", [(x, y) for x, y, _ in ink]))
         for name, pixels in groups:
             record = {**base, "ink": name, "pixels": str(len(pixels))}

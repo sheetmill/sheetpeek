@@ -26,6 +26,8 @@ SUITES = (
     "picture_place",
     "picture_content",
     "picture_zoom",
+    "note_marks",
+    "note_boxes",
     "rotation",
     "borders",
     "fills",

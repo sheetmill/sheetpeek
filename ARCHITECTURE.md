@@ -2070,6 +2070,16 @@ loader knows whether the book is closed and whether there is an SVG version), so
 reads no image; the other outputs draw no pictures and report each sheet's count as `picture`.
 Pictures inside a group are not read yet: the reader reports them (`drawing.picture`).
 
+### 4.23 Notes and threaded comments
+
+A note (the comments part, its box in the legacy VML drawing) and a threaded comment (the
+threaded comments part, its persons in the workbook's persons part, and a placeholder note of
+author `tc={id}` beside it for older Excel) are reported, not read into the model yet: the
+reader's `comment` and `comment.threaded` notices count them on their cells. The screen suites
+`note_marks` (the marks a note and a thread put in their cell, at zooms 100 and 200) and
+`note_boxes` (a shown note's box by its anchor and style, in Excel's look and others) write the
+parts as Excel writes them (`capture/notes.py`) for the captures that come before drawing them.
+
 ## 5. Reading
 
 sheetpeek reads a workbook through xlio (`xlio==0.6.*`), the sheetmill project's xlsx reader, after a check
