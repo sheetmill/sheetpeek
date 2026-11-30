@@ -465,6 +465,7 @@ class Book:
             raise
         except Exception as error:
             raise self._unreadable(error) from error
+        given = ref is not None
         if ref is None:
             ref = structure.used_range
             if ref is not None:
@@ -478,7 +479,11 @@ class Book:
         notes = Collector(name)
         try:
             with self._xlio_errors():
-                sheet_notices(notes, self._book.parts, source, self._info, name, ref)
+                # Notes outside the used range, on empty cells, are the sheet's too: only a range
+                # the caller gives leaves them out.
+                sheet_notices(
+                    notes, self._book.parts, source, self._info, name, ref if given else None
+                )
                 autofilters = read_autofilters(source, ref)
                 tables, table_styles = read_tables(
                     source, ref, self._book.styles.table_style, self._context

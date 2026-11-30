@@ -813,3 +813,19 @@ def test_black_text_and_white_fills_are_not_reported_where_an_output_draws_them_
         sheetpeek.CellRange.parse("B3"),
     )
     assert found["fill"].cells == (sheetpeek.CellRange.parse("B2"),)
+
+
+def test_notes_past_the_used_range_are_reported_unless_a_range_leaves_them_out(tmp_path):
+    # As in the suite note_marks: notes and threads on empty cells, outside the used range E3:I3
+    from capture.notes import Note, Run, Thread, add_notes
+
+    wb = openpyxl.Workbook()
+    wb.active["E3"], wb.active["I3"] = 1, 2
+    path = save(wb, tmp_path / "notes.xlsx")
+    add_notes(path, [Note("C3", (Run("a"),)), Note("E3", (Run("b"),)),
+                     Note("C6", thread=Thread((("Ann", "c"),)))])  # fmt: skip
+    found = {n.code: n for n in sheetpeek.read(path, platform="mac").notices}
+    assert (found["comment"].count, found["comment.threaded"].count) == (2, 1)
+    asked = {n.code: n for n in sheetpeek.read(path, ref="D1:I9", platform="mac").notices}
+    assert asked["comment"].count == 1  # E3 only
+    assert "comment.threaded" not in asked

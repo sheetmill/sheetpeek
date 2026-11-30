@@ -80,6 +80,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reader: `drawing.picture` now reports only pictures inside a group, which are not read yet, and
   `drawing.picture_linked` is gone (a linked picture is `picture.linked`, refused as `unsafe`).
 
+### Fixed
+- A sheet read without a range reports every note and threaded comment (`comment`,
+  `comment.threaded`), those on empty cells past the used range too; only a range the caller
+  gives leaves notes out. Before, notes outside the used range went unreported.
 
 ## [0.8.0] - 2026-11-28
 

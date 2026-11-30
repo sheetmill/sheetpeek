@@ -320,7 +320,8 @@ def sheet_notices(
     """Report what one sheet uses at sheet level and from its other parts.
 
     What xlio models is read from its models, the rest from ``Sheet.unparsed``; the rules run
-    in the schema's order of the elements.
+    in the schema's order of the elements. ``ref`` is the range the caller asked for, whose notes
+    alone are reported; ``None`` reports every note, those on empty cells past the used range too.
     """
     if info.kinds.get(name) == "macrosheet":
         _report(collector, "sheet.macrosheet")
