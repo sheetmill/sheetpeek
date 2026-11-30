@@ -23,6 +23,7 @@ SUITES = (
     "cf_icons_ext",
     "cf_icon_size",
     "cf_package",
+    "picture_place",
     "rotation",
     "borders",
     "fills",

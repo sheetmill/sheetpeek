@@ -70,6 +70,7 @@ Groups:
 - ``cf_icons_ext``: the screen suite ``cf_icons_ext``'s window, as ``cf_bars_ext``'.
 - ``cf_icon_size``: the screen suite ``cf_icon_size``'s window, as ``cf_bars``'.
 - ``cf_package``: the screen suite ``cf_package``'s window, as ``cf_bars``'.
+- ``picture_place``: the screen suite ``picture_place``'s window, as ``cf_bars_ext``'.
 - ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
   and font color (``read_format`` with ``display``) and its text (``read`` of ``text``) read,
   into ``tests/captures/windows/cf_rules.tsv`` (the suite's columns).
@@ -112,6 +113,7 @@ from capture import (
     fills,
     font_cut,
     merge_rows,
+    picture_place,
     refit_rows,
     row_bottoms,
     row_height_fitted,
@@ -155,6 +157,7 @@ GROUPS = {
     "cf_icon_size": ("cf_icon_size",),
     "cf_icons_ext": ("cf_icons_ext",),
     "cf_package": ("cf_package",),
+    "picture_place": ("picture_place",),
 }
 FITTED_GROUPS = ("styled", "scripts")
 """``row_height_fitted``'s groups in the job ``fitted_rows``."""
@@ -221,6 +224,9 @@ PURPOSES = {
     "their axis, and a bar that hides its value (suite cf_bars_ext)",
     "cf_icons": "sheetpeek capture group cf_icons: a window picture at zoom 100 of icon sets, "
     "every 2007 set's icons, their thresholds and the text beside them (suite cf_icons)",
+    "picture_place": "sheetpeek capture group picture_place: a window picture at zoom 100 of "
+    "pictures under each anchor kind, with offsets, over hidden rows and columns (suite "
+    "picture_place)",
     "cf_icons_ext": "sheetpeek capture group cf_icons_ext: a window picture at zoom 100 of "
     "the Excel 2010 extension's icon sets and of icons chosen one by one (suite cf_icons_ext)",
     "cf_icon_size": "sheetpeek capture group cf_icon_size: a window picture at zoom 100 of an "
@@ -343,6 +349,19 @@ WINDOWS_OF = {
             cf_icons.measure,
             cf_icons.COLUMNS,
             "C2",
+        ),
+    ),
+    "picture_place": (
+        Window(
+            "picture_place",
+            picture_place.fill,
+            (*picture_place.measured(), "C2"),
+            picture_place.MARKERS,
+            picture_place.ZOOMS,
+            picture_place.measure,
+            picture_place.COLUMNS,
+            "C2",
+            postprocess=picture_place.postprocess,
         ),
     ),
     "cf_icons_ext": (
