@@ -10,7 +10,6 @@ the same cells. Every rule type of the suite is computed.
 """
 
 import datetime as dt
-import types
 
 import pytest
 from capture import cf_rules as suite
@@ -38,28 +37,8 @@ def _day(platform):
 
 
 def _pin(monkeypatch, day):
-    """Measure the rules and compute TODAY() from ``day``: sheetpeek's clock, and xlrecalc's
-    (its private date modules, as ``tools/reader_snapshot.py`` pins them)."""
-    from xlrecalc import _engine, _numtext
-    from xlrecalc._functions import _datetime
-
-    class Fixed(dt.datetime):
-        @classmethod
-        def now(cls, tz=None):
-            return dt.datetime(day.year, day.month, day.day, 12, tzinfo=tz)
-
-    class Day(dt.date):
-        @classmethod
-        def today(cls):
-            return day
-
-    shim = types.ModuleType("dt_fixed")
-    shim.__dict__.update(dt.__dict__)
-    shim.__dict__.update(datetime=Fixed, date=Day)
-    for module in (_engine, _numtext, _datetime):
-        assert module.dt is dt, module.__name__
-        monkeypatch.setattr(module, "dt", shim)
-    monkeypatch.setattr(_cf_period, "today", lambda: day)
+    """Measure the rules and compute TODAY() on opening from ``day``: sheetpeek's one clock."""
+    monkeypatch.setattr(_cf_period, "now", lambda: dt.datetime(day.year, day.month, day.day, 12))
 
 
 def _captured(platform):

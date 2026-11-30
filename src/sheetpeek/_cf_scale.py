@@ -203,17 +203,10 @@ def statistic_marks(
     ``uniqueValues``: the cells whose count of their kind over the range, by xlrecalc's duplicate
     rule and themselves included, is more than one, or exactly one; blanks are neither.
     """
-    import xlformat
     import xlrecalc
 
     if rule.type in ("duplicateValues", "uniqueValues"):
-        filled = {
-            p: xlrecalc.ErrorValue(v.text, v.error_type)
-            if isinstance(v, xlformat.ExcelError)
-            else v
-            for p, v in cells.items()
-            if v is not None and v != ""
-        }
+        filled = {p: v for p, v in cells.items() if v is not None and v != ""}
         values = list(filled.values())
         marks = set()
         for position, value in filled.items():

@@ -20,6 +20,7 @@ import xlformat
 import xlio
 import xlrecalc
 
+from sheetpeek import _cf_period
 from sheetpeek._model import CellKind, CellValue
 
 RecalcOnLoad = Literal["excel", "always", "never"]
@@ -67,6 +68,7 @@ class Recalc:
                 recalc_on_load=mode,
                 platform=platform,
                 regional_settings=regional_settings,
+                now=_cf_period.now(),
             )
         except Exception as error:  # xlrecalc refuses what xlio read: report, keep cached values
             self.error = _reason(error)

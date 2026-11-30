@@ -23,9 +23,17 @@ _LAST_SERIAL = 2_958_465
 _EPOCH_1900, _EPOCH_1904 = dt.date(1899, 12, 30), dt.date(1904, 1, 1)
 
 
+def now() -> dt.datetime:
+    """The one clock, for recalculation on opening and the time period rules alike.
+
+    The system's (a test holds it still here).
+    """
+    return dt.datetime.now()
+
+
 def today() -> dt.date:
-    """The day the rules are measured from: the system's date."""
-    return dt.date.today()
+    """The day the rules are measured from: :func:`now`'s date."""
+    return now().date()
 
 
 def _date(value: Any, date1904: bool) -> dt.date | None:

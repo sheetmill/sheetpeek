@@ -1901,7 +1901,9 @@ blank and error rules, whose attributes Excel does not follow (a `containsText` 
 is `TRUE` marks every cell); then `applies` on each cell, with the platform and regional settings
 the sheet is read with. A `timePeriod` rule is decided by its period (`ConditionalRule.time_period`),
 not its formula (`today` with the formula `FALSE` marks today), in `_cf_period`: a number's whole
-days against today, the system's date; weeks Sunday to Saturday, `last7Days` today and the six days
+days against today, the system's date as `_cf_period.now` reads it, the clock recalculation on
+opening is given too (`xlrecalc.Loader(now=)`); weeks Sunday to Saturday, `last7Days` today and
+the six days
 before; text, logicals, blanks and errors never in a period. A `colorScale` rule
 (`ConditionalRule.color_scale`, a `ColorScale` of `Cfvo` stops and their colors) is computed in
 `_cf_scale` over the numbers of its areas, all of them read together (text, logicals, blanks and
