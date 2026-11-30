@@ -2026,7 +2026,9 @@ drawn (a two-cell anchor of no size, or one wholly in hidden rows or columns); a
 at its corner at its own size (from the next visible row or column where its cell is hidden); an
 absolute one at its position from the sheet's corner, whatever is hidden; `editAs` changes nothing
 on loading; a hidden picture is not drawn. Excel snaps each edge to a device pixel (half a point
-on the Mac, three quarters on Windows), starting a box on its row's gridline pixel; the layout
+on the Mac, three quarters on Windows); measured against the cells' gridlines on screen, a box's
+top and bottom lie a device pixel above the layout's on the Mac and at them on Windows (the
+median of each), its sides at the layout's on both; the layout
 keeps exact points, and an output snaps them to its own pixels. A corner past the range lies on
 the columns and rows beyond it at their default sizes, as the columns added for spilled text are
 (§4.1): the range was not read past its edge. A picture that reaches past the range is drawn as far

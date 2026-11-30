@@ -100,12 +100,12 @@ KNOWN = {("mac", "two-cell on corners"): MARKER}
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
 def test_the_layout_places_every_picture_where_excel_draws_it(built, platform):
     # The layout keeps exact points; Excel snaps to device pixels. Captured less laid out, over
-    # the 21 boxes besides KNOWN: left and right edges 0 at the median, within a quarter point
-    # (Mac and Windows); top and bottom edges a device pixel above at the median (the box
-    # starting on the row's gridline pixel: Mac -0.5, Windows -0.75), from -0.5 to 0 on the
-    # Mac and -1 to +0.25 on Windows (the size snapped apart from the corner).
+    # the boxes besides KNOWN (21 on the Mac, 22 on Windows): left and right edges 0 at the
+    # median, within a quarter point; top and bottom edges a device pixel above at the median
+    # on the Mac (-0.5, from -0.5 to 0) and at the layout's on Windows (0, from -0.75 to +0.25:
+    # the size snapped apart from the corner).
     across = 0.25
-    low, high = {"mac": (-0.5, 0.0), "windows": (-1.0, 0.25)}[platform]
+    low, high = {"mac": (-0.5, 0.0), "windows": (-0.75, 0.25)}[platform]
     captured = _captured(platform)
     rendered = sheetpeek.read(built, platform=platform, ref="A1:AH36").layout("excel")
     placed = {p.picture.name: p for p in rendered.pictures}

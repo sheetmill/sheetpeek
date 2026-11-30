@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "sheetpeek-20261129-195642-picture-place",
+ "job_id": "sheetpeek-20261129-231624-picture-place",
  "package": "sheetpeek",
  "purpose": "sheetpeek capture group picture_place: a window picture at zoom 100 of pictures under each anchor kind, with offsets, over hidden rows and columns (suite picture_place)",
  "limits": {
