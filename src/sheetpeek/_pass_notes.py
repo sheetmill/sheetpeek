@@ -18,12 +18,15 @@ from typing import TYPE_CHECKING
 
 from sheetpeek._comment_model import Comment, NoteDraw, NoteMark, ThreadedComment
 from sheetpeek._model import Row
+from sheetpeek._page import MAX_COLUMN, MAX_ROW
 from sheetpeek._pass_pictures import _Axis, _default_width
 from sheetpeek._read_comments import _position
 from sheetpeek._rows import row_height
 
 if TYPE_CHECKING:
     from sheetpeek._layout import Draft
+    from sheetpeek._model import Sheet
+    from sheetpeek._rendered import RenderedSheet
 
 ANCHOR_PIXEL = {"mac": 1.0, "windows": 0.75}
 """Points in an ``x:Anchor`` pixel (captured, ``note_boxes``)."""
@@ -184,3 +187,84 @@ def _color(value: str | None, default: str) -> str:
 def _shadow(note: Comment) -> bool:
     shadow = note.shadow
     return shadow is not None and shadow.get("on", "f").lower() in ("t", "true")
+
+
+def presence(rendered: RenderedSheet) -> dict[str, list[tuple[int, int]]]:
+    """The census's note codes and the cells of each, in file order.
+
+    Laid out (``excel`` mode under ``notes``): the notes' and threads' cells laid out. Else the
+    notes and threads of the cells laid out, every one of the sheet's when it was read without a
+    range (those on empty cells past the used range too; a hidden cell inside the range, no):
+    ``comment.off`` under ``"off"``, the two codes of what is laid out under the others.
+    """
+    sheet = rendered.sheet
+    if not sheet.comments and not sheet.threaded_comments:
+        return {}
+    option = rendered.extra.get("notes_option", "off")
+    if rendered.mode == "excel" and option != "off":
+        return {
+            "comment": [(d.row, d.column) for d in rendered.notes if d.comment is not None],
+            "comment.threaded": [(d.row, d.column) for d in rendered.notes if d.comment is None],
+        }
+    ref = sheet.ref
+    whole = ref is None or ref == sheet.used_range
+    shown = {(r.index, c.index) for r in rendered.rows for c in rendered.columns if not c.hidden}
+
+    def counted(cell: str) -> tuple[int, int] | None:
+        """On a cell laid out; or, read without a range, past it (a hidden cell inside: no)."""
+        at = _position(cell)
+        if at is None:
+            return None
+        row, column = at[0] + 1, at[1] + 1
+        if (row, column) in shown:
+            return row, column
+        inside = (
+            ref is not None
+            and ref.min_row <= row <= ref.max_row
+            and (ref.min_col <= column <= ref.max_col)
+        )
+        return (row, column) if whole and not inside else None
+
+    threads: dict[str, tuple[int, int]] = {}
+    for comment in sheet.threaded_comments:
+        found = counted(comment.ref)
+        if found is not None:
+            threads.setdefault(comment.ref.upper(), found)
+    notes = []
+    for note in sheet.comments:
+        if note.ref.upper() in threads and (note.author or "").startswith("tc="):
+            continue
+        found = counted(note.ref)
+        if found is not None:
+            notes.append(found)
+    if option == "off":
+        return {"comment.off": sorted([*notes, *threads.values()])}
+    return {"comment": notes, "comment.threaded": list(threads.values())}
+
+
+def reach(sheet: Sheet, option: str) -> tuple[int, int, int, int] | None:
+    """The cells the sheet's notes and threads lie on, with the anchored boxes ``option`` draws.
+
+    First column, first row, last column and last row, 1-based, clamped to the grid; ``None``
+    without one.
+    """
+    found = None
+    threads = {c.ref.upper() for c in sheet.threaded_comments}
+    places = [_position(c.ref) for c in sheet.threaded_comments]
+    for note in sheet.comments:
+        if note.ref.upper() in threads and (note.author or "").startswith("tc="):
+            continue
+        places.append(_position(note.ref))
+        anchor = note.anchor
+        drawn = option in ("hover", "all") or note.visible
+        if drawn and anchor is not None and len(anchor) == 8:
+            places.append((max(anchor[2], anchor[6]), max(anchor[0], anchor[4])))
+    for at in places:
+        if at is None:
+            continue
+        row = min(max(at[0], 0) + 1, MAX_ROW)
+        column = min(max(at[1], 0) + 1, MAX_COLUMN)
+        found = (column, row, column, row) if found is None else (
+            min(found[0], column), min(found[1], row), max(found[2], column), max(found[3], row),
+        )  # fmt: skip
+    return found

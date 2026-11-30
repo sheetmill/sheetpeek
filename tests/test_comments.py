@@ -128,3 +128,37 @@ def test_a_style_length_past_a_float_is_left_out(tmp_path):
     rendered = sheetpeek.read(path).layout("excel", notes="shown")
     assert rendered.notes[0].box == (0.0, 1.0, 9.0, 9.0)  # the margin left out: 0
     sheetpeek.render(rendered, "html", on_notice="ignore")
+
+
+def _codes(rendered, backend="html"):
+    from sheetpeek.backends import get_backend
+
+    return {n.code: n for n in sheetpeek.notices(rendered, get_backend(backend))}
+
+
+def test_notes_are_reported_by_the_option_that_leaves_them_out(tmp_path):
+    off = _codes(_laid_out(tmp_path, "off"))["comment.off"]
+    assert (off.outcome, off.reason, off.count) == ("omitted", "option", 3)  # 2 notes, 1 thread
+    shown = _codes(_laid_out(tmp_path, "shown"))
+    assert (shown["comment"].count, shown["comment.threaded"].count) == (2, 1)
+    assert "comment.off" not in shown
+    text = _codes(sheetpeek.read(tmp_path / "notes0.xlsx").layout("characters", notes="all"),
+                  "text")  # fmt: skip
+    assert (text["comment"].reason, text["comment"].count) == ("not_implemented", 2)
+
+
+def test_notes_past_the_used_range_extend_it_under_the_option(tmp_path):
+    # As in note_marks: notes on empty cells away from the data
+    path = _book(tmp_path, Note("B2", (Run("x"),)), Note("J20", (Run("y"),)),
+                 Note("L3", thread=Thread((("Ann", "z"),))), cells=("D4", "E5"))  # fmt: skip
+    data = tmp_path / "data.xlsx"  # the same notes on a sheet whose data runs A1 to Z30
+    data.write_bytes(_book(tmp_path, Note("B2", (Run("x"),)), Note("J20", (Run("y"),)),
+                           cells=("A1", "D4", "E5", "Z30")).read_bytes())  # fmt: skip
+    sheet = sheetpeek.read(path)
+    assert _codes(sheet.layout("excel"))["comment.off"].count == 3  # every note of the sheet
+    rendered = sheet.layout("excel", notes="shown")
+    assert [(d.row, d.column) for d in rendered.notes] == [(2, 2), (20, 10), (3, 12)]
+    assert (rendered.rows[0].index, rendered.rows[-1].index) == (2, 20)
+    assert (rendered.columns[0].index, rendered.columns[-1].index) == (2, 12)
+    asked = sheetpeek.read(data, ref="D4:E5")  # a range cutting through the data leaves them out
+    assert asked.layout("excel", notes="shown").notes == ()

@@ -183,6 +183,9 @@ for _code, _name, _level in (
     ("picture.linked", "linked pictures", "sheet"),
     ("picture.format", "pictures in EMF, WMF or TIFF", "sheet"),
     ("picture.unread", "pictures whose image could not be read", "sheet"),
+    ("comment", "notes", "cells"),
+    ("comment.threaded", "threaded comments", "cells"),
+    ("comment.off", "notes and threaded comments not laid out", "cells"),
 ):
     _register(_code, _name, _level, "census")
 
@@ -212,8 +215,6 @@ for _code, _name, _level in (
     ("control", "form controls", "sheet"),
     ("picture.background", "background pictures", "sheet"),
     ("font.cut", "fonts past Excel's font table", "cells"),
-    ("comment", "notes", "cells"),
-    ("comment.threaded", "threaded comments", "cells"),
     ("sheet.tab_color", "tab colors", "sheet"),
     ("print.area_unusable", "parts of print areas", "sheet"),
     ("sheet.chartsheet", "chartsheets", "workbook"),

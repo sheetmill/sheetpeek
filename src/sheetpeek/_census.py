@@ -18,6 +18,7 @@ from sheetpeek._hyperlink import Hyperlink, classify
 from sheetpeek._model import CellRange, Font
 from sheetpeek._notices import FEATURES, CellSet, Notice, Outcome, Reason, Support, describe
 from sheetpeek._pass_buttons import presence as buttons_presence
+from sheetpeek._pass_notes import presence as notes_presence
 from sheetpeek._pass_outline import presence as outline_presence
 from sheetpeek._pass_pictures import presence as pictures_presence
 
@@ -129,6 +130,13 @@ def census(
     for code, count in sheet_level.items():
         if count:
             found[code] = Presence(count)
+    for code, places in notes_presence(rendered).items():
+        if places:
+            noted = CellSet()
+            for row, column in sorted(places):
+                noted.add(row, column)
+            ranges, truncated = noted.ranges()
+            found[code] = Presence(noted.count, ranges, truncated)
     order = list(FEATURES)
     return dict(sorted(found.items(), key=lambda item: order.index(item[0])))
 

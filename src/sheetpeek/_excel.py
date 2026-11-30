@@ -35,6 +35,7 @@ from sheetpeek._layout import (
 )
 from sheetpeek._model import Column, Font, Row, Sheet
 from sheetpeek._pass_borders import slant_shift, slants
+from sheetpeek._pass_notes import reach as notes_reach
 from sheetpeek._pass_pictures import reach
 from sheetpeek._rendered import RenderedCell, RenderedColumn, RenderedRow, TextRun
 from sheetpeek._rows import (
@@ -115,7 +116,14 @@ def lay_out(draft: Draft) -> tuple[tuple[RenderedColumn, ...], tuple[RenderedRow
         return _placed(rendered), ()
     # Added columns are at the default width; a text spills at most twice a digit per character.
     before, after = _edge_columns(sheet, max(1, int(base.points // (2 * base.digit_width))))
-    grown = _picture_edges(sheet, columns, rows, metrics, len(before) + len(after))
+    grown = _picture_edges(
+        sheet,
+        columns,
+        rows,
+        metrics,
+        len(before) + len(after),
+        draft.extra.get("notes_option", "off"),
+    )
     before, after, keep = _with_columns(before, after, grown)
     rows = [*grown[2], *rows, *grown[3]]
     every = before + columns + after
@@ -481,9 +489,17 @@ data (a file can say a billion rows down) is cut at the range's edge instead."""
 
 
 def _picture_edges(
-    sheet: Sheet, columns: list[Column], rows: list[Row], metrics: Any, spilled: int
+    sheet: Sheet,
+    columns: list[Column],
+    rows: list[Row],
+    metrics: Any,
+    spilled: int,
+    notes: str = "off",
 ) -> tuple[list[Column], list[Column], list[Row], list[Row]]:
-    """Empty columns and rows past the range, at the default sizes, as far as pictures reach.
+    """Empty columns and rows past the range, at the default sizes, as far as objects reach.
+
+    The pictures, and under ``notes`` other than ``"off"`` the cells of notes and threads and the
+    notes' anchored boxes the option draws (``_pass_notes.reach``).
 
     Only past the edge of the used range, as for spilled text (``range_edge``): a range that cuts
     through the data cuts the picture (``picture.cut``). Columns before and after, rows before
@@ -491,7 +507,8 @@ def _picture_edges(
     pass the sheet's ``max_cells``, the picture then cut at the range's edge and reported.
     """
     ref, used = sheet.ref, sheet.used_range
-    if not sheet.pictures or ref is None or used is None:
+    objects = sheet.pictures or (notes != "off" and (sheet.comments or sheet.threaded_comments))
+    if not objects or ref is None or used is None:
         return [], [], [], []
     known = {c.index: _points(c, metrics) for c in columns}
     default = float(metrics(Column(1)).points)
@@ -505,6 +522,13 @@ def _picture_edges(
         return heights.get(index, 0.0 if ref.min_row <= index <= ref.max_row else standard)
 
     found = reach(sheet, width, height, ref.min_col == 1 and ref.min_row == 1)
+    if notes != "off":
+        noted = notes_reach(sheet, notes)
+        if noted is not None:
+            found = noted if found is None else (
+                min(found[0], noted[0]), min(found[1], noted[1]),
+                max(found[2], noted[2]), max(found[3], noted[3]),
+            )  # fmt: skip
     if found is None:
         return [], [], [], []
     c0, r0, c1, r1 = found

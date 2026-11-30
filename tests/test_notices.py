@@ -50,6 +50,8 @@ ELSEWHERE = {
     "cf.formula": "only with a rule sheetpeek cannot compute; tests/test_conditional.py",
     "cf.suppressed": "only below such a rule; tests/test_conditional.py",
     "picture.outside": "only with a picture past the range; tests/test_pictures.py",
+    "comment": "only under Sheet.layout(notes=...); tests/test_comments.py",
+    "comment.threaded": "only under Sheet.layout(notes=...); tests/test_comments.py",
     "picture.cut": "only with a picture reaching past the range; tests/test_pictures.py",
     "picture.unread": "only from a closed book or a missing part; tests/test_pictures.py",
 }
@@ -581,11 +583,11 @@ def test_cells_hidden_from_view_are_not_reported(tmp_path):
     ws.row_dimensions[2].hidden = True
     path = save(wb, tmp_path / "hidden_note.xlsx")
     sheet = sheetpeek.read(path, platform="mac")
-    (whole,) = [n for n in sheet.notices if n.code == "comment"]
-    assert whole.count == 3
-    (shown,) = [n for n in sheet.layout("excel").notices if n.code == "comment"]
-    assert (shown.count, [str(r) for r in shown.cells]) == (2, ["A1", "A3"])
-    assert "(2 cells)" in shown.message
+    (off,) = [n for n in sheetpeek.notices(sheet.layout("excel"), get_backend("html"))
+              if n.code == "comment.off"]  # fmt: skip
+    assert off.count == 2  # A1 and A3: Excel shows nothing of the hidden row's note
+    shown = sheet.layout("excel", notes="shown")
+    assert [(d.row, d.column) for d in shown.notes] == [(1, 1), (3, 1)]
 
 
 # The API.
@@ -824,8 +826,10 @@ def test_notes_past_the_used_range_are_reported_unless_a_range_leaves_them_out(t
     path = save(wb, tmp_path / "notes.xlsx")
     add_notes(path, [Note("C3", (Run("a"),)), Note("E3", (Run("b"),)),
                      Note("C6", thread=Thread((("Ann", "c"),)))])  # fmt: skip
-    found = {n.code: n for n in sheetpeek.read(path, platform="mac").notices}
-    assert (found["comment"].count, found["comment.threaded"].count) == (2, 1)
-    asked = {n.code: n for n in sheetpeek.read(path, ref="D1:I9", platform="mac").notices}
-    assert asked["comment"].count == 1  # E3 only
-    assert "comment.threaded" not in asked
+
+    def off(sheet):
+        found = sheetpeek.notices(sheet.layout("excel"), get_backend("html"))
+        return next(n.count for n in found if n.code == "comment.off")
+
+    assert off(sheetpeek.read(path, platform="mac")) == 3
+    assert off(sheetpeek.read(path, ref="D1:I9", platform="mac")) == 1  # E3 only

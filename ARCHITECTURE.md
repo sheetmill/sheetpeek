@@ -2090,9 +2090,14 @@ row and column, its `anchor`, `visible`, `style`, `attributes` (where `fillcolor
 `stroke` and `shadow` as xlio gives them. A note's text is in runs (`TextSpan`), a run with
 properties resolved as a cell's is, one without in the Normal font (unverified, no capture in this
 repository yet); a note's runs are not entries of the cells' font table. A thread's placeholder
-note stays in `comments` as the file holds it. No output draws notes yet: the reader's `comment`
-and `comment.threaded` notices count them on their cells, every note of the sheet when no range
-is given.
+note stays in `comments` as the file holds it. No output draws notes yet. They are census
+features (§3.7), counted by `_pass_notes.presence`: under `notes="off"` (the default) `comment.off`,
+which every output reports as left out by the option, counting the notes and threads of the cells
+laid out, and every one of the sheet's past the range when it was read without one (a note on a
+hidden cell inside the range is not counted: Excel shows nothing of it); under the other options
+`comment` and `comment.threaded`, the notes and threads laid out. Under those options the cells of
+notes and threads past the used range, and the anchored boxes the option draws, extend the range
+as pictures do (§4.22).
 
 `Sheet.layout`'s `notes` lays them out in `excel` mode (`_pass_notes`, `RenderedSheet.notes` of
 `NoteDraw`, places in points from the range's corner, resolved for the platform): `"off"` (the

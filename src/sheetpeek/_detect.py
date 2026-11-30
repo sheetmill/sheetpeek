@@ -56,8 +56,6 @@ CODES: dict[str, tuple[Outcome, Reason, str]] = {
     "drawing.ole": ("omitted", "not_implemented", ""),
     "control": ("omitted", "not_implemented", ""),
     "picture.background": ("omitted", "not_implemented", ""),
-    "comment": ("omitted", "not_implemented", "the note indicators and shown notes"),
-    "comment.threaded": ("omitted", "not_implemented", "the comment indicators"),
     "sheet.tab_color": (
         "omitted",
         "option",
@@ -320,8 +318,8 @@ def sheet_notices(
     """Report what one sheet uses at sheet level and from its other parts.
 
     What xlio models is read from its models, the rest from ``Sheet.unparsed``; the rules run
-    in the schema's order of the elements. ``ref`` is the range the caller asked for, whose notes
-    alone are reported; ``None`` reports every note, those on empty cells past the used range too.
+    in the schema's order of the elements. ``ref`` is the range the caller asked for, ``None``
+    when the caller gave none. Notes are counted by the census (``_pass_notes.presence``).
     """
     if info.kinds.get(name) == "macrosheet":
         _report(collector, "sheet.macrosheet")
@@ -389,7 +387,6 @@ def sheet_notices(
         at("extLst", lambda: _extensions(collector, elements))
     for _, step in sorted(steps, key=lambda s: s[0]):
         step()
-    _comments(collector, parts, context.rels, ref)
 
 
 @rule("sheetPr")
@@ -559,45 +556,6 @@ def _vml(collector: Collector, parts: xlio.Parts, part: str) -> None:
     controls = sum(1 for kind in _OBJECT_TYPE.findall(data) if kind != b"Note")
     if controls:
         _report(collector, "control", count=controls)
-
-
-def _comments(
-    collector: Collector,
-    parts: xlio.Parts,
-    rels: dict[str, tuple[str, str, bool]],
-    ref: CellRange | None,
-) -> None:
-    threaded: set[str] = set()
-    for rel_type, target, external in rels.values():
-        if rel_type.endswith("/threadedComment") and not external:
-            for element in _parse(parts, target):
-                if _local(element)[0] == "threadedComment" and element.get("ref"):
-                    threaded.add(element.get("ref", ""))
-    for cell in sorted(threaded):
-        _cell_report(collector, "comment.threaded", cell, ref)
-    for rel_type, target, external in rels.values():
-        if rel_type.endswith("/comments") and not external:
-            for element in _parse(parts, target):
-                cell = element.get("ref", "")
-                if _local(element)[0] == "comment" and cell and cell not in threaded:
-                    _cell_report(collector, "comment", cell, ref)
-
-
-def _cell_report(collector: Collector, code: str, cell: str, ref: CellRange | None) -> None:
-    try:
-        cells = CellRange.parse(cell)
-    except ValueError:
-        return
-    if ref is None or cells.intersects(ref):
-        _report(collector, code, cells=cells)
-
-
-def _parse(parts: xlio.Parts, part: str) -> Iterator[ET.Element]:
-    try:
-        root = ET.fromstring(parts.read(part))
-    except (KeyError, ET.ParseError):
-        return iter(())
-    return root.iter()
 
 
 def _children(elements: Iterable[ET.Element]) -> Iterator[ET.Element]:

@@ -229,7 +229,7 @@ def _cells(draft: Draft) -> None:
     )
 
 
-_TYPED = frozenset({"outline", "borders", "pictures", "notes", "notes_option"})
+_TYPED = frozenset({"outline", "borders", "pictures", "notes"})
 """Pass results that have a typed field of their own on ``RenderedSheet``."""
 
 PASSES: list[Pass] = [

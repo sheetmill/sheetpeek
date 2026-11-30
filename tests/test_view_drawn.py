@@ -482,9 +482,9 @@ def test_the_blocks_notices_are_merged(tmp_path):
     found = []
     page = sheetpeek.render(path, "html", print_area=True, on_notice=found.append)
     codes = [n.code for n in found]
-    assert codes.count("comment") == 1
+    assert codes.count("comment.off") == 1  # one notice for both blocks' notes
     assert "view.hide_zeros" not in codes  # drawn: zeros are hidden
-    (note,) = [n for n in found if n.code == "comment"]
+    (note,) = [n for n in found if n.code == "comment.off"]
     assert note.count == 2
     assert [str(r) for r in note.cells] == ["A1", "A4"]
     assert "(2 cells)" in note.message

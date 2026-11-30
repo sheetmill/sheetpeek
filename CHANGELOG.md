@@ -92,11 +92,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `picture.transform`, `picture.line`, `picture.linked`, `picture.format`, `picture.unread`), no longer by the
   reader: `drawing.picture` now reports only pictures inside a group, which are not read yet, and
   `drawing.picture_linked` is gone (a linked picture is `picture.linked`, refused as `unsafe`).
+- Notes and threaded comments are reported by the outputs, no longer by the reader: the census
+  codes `comment` and `comment.threaded` count the notes and threads laid out under
+  `Sheet.layout(notes=...)`, and `comment.off` those left out by the default `notes="off"`
+  (reason `option`), every note of the sheet when it is read without a range, each notice with
+  the notes' cells as before.
 
 ### Fixed
-- A sheet read without a range reports every note and threaded comment (`comment`,
-  `comment.threaded`), those on empty cells past the used range too; only a range the caller
-  gives leaves notes out. Before, notes outside the used range went unreported.
+- A sheet read without a range reports every note and threaded comment, those on empty cells
+  past the used range too; only a range the caller gives leaves notes out. Before, notes outside
+  the used range went unreported.
 
 ## [0.8.0] - 2026-11-28
 
