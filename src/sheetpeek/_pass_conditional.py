@@ -30,7 +30,7 @@ from sheetpeek._table_model import DifferentialFormat
 
 if TYPE_CHECKING:
     from sheetpeek._layout import Draft
-    from sheetpeek._model import Sheet
+    from sheetpeek._model import CellRange, Sheet
 
 _FIELDS = tuple(f.name for f in dataclasses.fields(DifferentialFormat))
 _NOT_DONE: tuple[Literal["approximated"], Literal["not_implemented"]] = (
@@ -123,6 +123,43 @@ def _formula(rule: ConditionalRule, sheet: Sheet) -> xlrecalc.ConditionalFormula
     return None
 
 
+def _marks(
+    formula: xlrecalc.ConditionalFormula,
+    rule: ConditionalRule,
+    ref: CellRange,
+    resolve: Any,
+    date1904: bool,
+) -> dict[tuple[int, int], bool | None]:
+    """Whether ``formula`` is true at each of the rule's cells in ``ref``; ``None``: not computed.
+
+    One call for the rule (xlrecalc's ``applies_many``: each range the formula reads asked once,
+    one moment for every cell); where that cannot be had, cell by cell, so that a cell xlrecalc
+    cannot compute holds back only itself.
+    """
+    cells = sorted(
+        {
+            (row, column)
+            for area in rule.ranges
+            if area.intersects(ref)
+            for row in range(max(area.min_row, ref.min_row), min(area.max_row, ref.max_row) + 1)
+            for column in range(max(area.min_col, ref.min_col), min(area.max_col, ref.max_col) + 1)
+        }
+    )
+    names = [f"{_letters(column)}{row}" for row, column in cells]
+    try:
+        found = formula.applies_many(names, resolver=resolve, date1904=date1904)
+        return dict(zip(cells, found, strict=True))
+    except (_UnreadableError, xlrecalc.UnsupportedError, ValueError):
+        pass
+    out: dict[tuple[int, int], bool | None] = {}
+    for position, at in zip(cells, names, strict=True):
+        try:
+            out[position] = formula.applies(at, resolver=resolve, date1904=date1904)
+        except (_UnreadableError, xlrecalc.UnsupportedError, ValueError):
+            out[position] = None
+    return out
+
+
 def _scale_colors(
     rule: ConditionalRule, sheet: Sheet, resolve: Any
 ) -> dict[tuple[int, int], Any] | None:
@@ -150,30 +187,28 @@ def _scale_colors(
     found = _cf_scale.numbers(cells.values())
     if not found:
         return {}
-    top = min(a.min_row for a in rule.ranges)
-    left = min(a.min_col for a in rule.ranges)
 
     def value_of(text: str) -> float | None:
+        """A stop's value, or ``None``: a text, an error or a logical draws no scale.
+
+        Excel evaluates a stop's formula once for the rule, at A1, its relative references
+        measured from the rule's top-left corner (xlrecalc's ``cfvo``, capture ``cf_cfvo``).
+        """
         try:
             return float(text)
         except ValueError:
             pass
         try:
-            got = xlrecalc.evaluate(
+            stop = xlrecalc.ConditionalFormula.cfvo(
                 text,
-                resolver=resolve,
+                sqref=" ".join(str(r) for r in rule.ranges),
                 sheet=sheet.name,
-                at=f"{_letters(left)}{top}",
-                date1904=sheet.date1904,
                 platform=sheet.platform,
                 regional_settings=sheet.regional_settings,
             )
+            return stop.value(resolver=resolve, date1904=sheet.date1904)
         except (_UnreadableError, xlrecalc.UnsupportedError, xlrecalc.FormulaError, ValueError):
             return None
-        while isinstance(got, tuple) and got:
-            got = got[0]
-        numbers = _cf_scale.numbers([got])
-        return numbers[0] if numbers else None
 
     if icons is not None:
         limits = _cf_scale.thresholds(icons.cfvos, found, value_of)
@@ -255,6 +290,11 @@ def conditional_pass(draft: Draft) -> None:
         if r.type in ("colorScale", "dataBar", "iconSet") and r.status == SHOWN
     }
     now = _cf_period.today()
+    marks = {
+        id(rule): _marks(formula, rule, ref, resolve, sheet.date1904)
+        for rule in rules
+        if (formula := formulas[id(rule)]) is not None
+    }
     positions = sorted(
         {
             (row, column)
@@ -268,7 +308,6 @@ def conditional_pass(draft: Draft) -> None:
     for row, column in positions:
         taken: dict[str, Any] = {}
         blocked: set[str] = set()
-        at = f"{_letters(column)}{row}"
         for rule in rules:
             if not rule.applies_to(row, column):
                 continue
@@ -299,10 +338,7 @@ def conditional_pass(draft: Draft) -> None:
                 value = sheet.cell(row, column).value
                 true = _cf_period.applies(rule.time_period or "", value, now, sheet.date1904)
             elif formula is not None:
-                try:
-                    true = formula.applies(at, resolver=resolve, date1904=sheet.date1904)
-                except (_UnreadableError, xlrecalc.UnsupportedError, ValueError):
-                    true = None
+                true = marks[id(rule)].get((row, column))
             if true is None:
                 detail = f"priority {rule.priority}, {rule.type}"
                 draft.notes.add("cf.formula", *_NOT_DONE, row=row, column=column, detail=detail)

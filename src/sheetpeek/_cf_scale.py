@@ -14,6 +14,7 @@ way is 0.19999999999999996 of the upper half of a three-color scale, as Excel dr
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Callable, Iterable
 from typing import Any
 
@@ -76,12 +77,32 @@ def thresholds(
                 return None
             if cfvo.type == "percent":
                 number = low + (high - low) * number / 100
+            elif cfvo.type == "percentile" and _operator(cfvo.value or ""):
+                # Excel draws a percentile stop whose formula holds an operator (25+25,
+                # $A$1/10) as the lowest value, on both platforms (xlrecalc's capture cf_cfvo).
+                number = low
             elif cfvo.type == "percentile":
                 number = _percentile(found, number / 100)
             out.append(number)
         else:
             return None
     return out
+
+
+def _operator(text: str) -> bool:
+    """``text`` is a formula holding an operator.
+
+    Past its first character and outside its strings, one of ``+ - * / ^ & = < >``; a number's
+    sign or exponent does not count.
+    """
+    body = text[1:] if text.startswith("=") else text
+    try:
+        float(body)
+        return False
+    except ValueError:
+        pass
+    plain = re.sub(r'"[^"]*"', "", body)
+    return re.search(r"(?<=.)[-+*/^&=<>]", plain) is not None
 
 
 def _channels(color: str) -> tuple[int, int, int]:

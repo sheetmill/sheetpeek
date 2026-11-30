@@ -1908,9 +1908,11 @@ before; text, logicals, blanks and errors never in a period. A `colorScale` rule
 (`ConditionalRule.color_scale`, a `ColorScale` of `Cfvo` stops and their colors) is computed in
 `_cf_scale` over the numbers of its areas, all of them read together (text, logicals, blanks and
 errors take no color and change nothing): stops at the minimum, the maximum, a `num`, a `percent` of
-the way between them, a `percentile` (`PERCENTILE.INC`) or a `formula`, a `num` or `formula` stop's
-text evaluated by xlrecalc at the top-left of the rule's areas (a relative reference there is
-unverified: no capture in this repository yet); the stops' values sorted, the colors keeping their
+the way between them, a `percentile` (`PERCENTILE.INC`) or a `formula`; a stop's formula is
+evaluated once for the rule by xlrecalc's `ConditionalFormula.cfvo`, at A1 with its relative
+references measured from the rule's top-left corner, a text, error or logical result drawing no
+scale, and a `percentile` stop whose formula holds an operator drawn as the lowest value
+(xlrecalc's capture [`cf_cfvo`](https://github.com/sheetmill/xlrecalc/blob/514b837ef2bbcbf52c4a3e8423ac56c50d2a608a/tests/captures/cf_cfvo.tsv), both platforms); the stops' values sorted, the colors keeping their
 places; a number at or past an end stop in its color, equal numbers all in the last; between two
 stops each channel `a + trunc((b − a)·t)`, `t` the share of the segment taken from the number's
 share of the whole scale, in floating point (`cf_scales`: 0.6 of a three-color scale's way gives
@@ -1994,7 +1996,9 @@ the walk. The properties set are laid over the cell's displayed style (`_dxf.ove
 parts, sides one at a time, a solid fill over an own pattern replacing only its background, any
 other fill the whole fill. A formula's values come from the sheet read; a reference past the range
 read is blank only when that range holds the sheet's whole used range, and a reference to another
-sheet is not read: either makes the rule not computed on that cell. A range a formula reads is
+sheet is not read: either makes the rule not computed on that cell. A formula rule is asked once
+for all its cells (xlrecalc's `applies_many`, one moment for every cell), and cell by cell only
+where that call fails, so that one cell's failure holds back only that cell. A range a formula reads is
 read once for the pass, and only as far as the range read when what lies past it is blank (a
 whole column is the cells read, not 1,048,576 rows). **How sheetpeek handles a rule it
 does not compute is its own choice, since Excel always computes its rules:** lower rules do not draw the

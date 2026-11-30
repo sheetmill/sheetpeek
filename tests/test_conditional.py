@@ -484,3 +484,59 @@ def test_cf_leaves_known_types_to_the_layout_and_extension_rules_it_draws(tmp_pa
     assert [n for n in sheet.notices if n.code == "cf"] == []
     bars = sheetpeek.read(cf_bars_ext.build(tmp_path / "bars.xlsx") and tmp_path / "bars.xlsx")
     assert [n for n in bars.notices if n.code == "cf"] == []
+
+
+def _scale_book(tmp_path, end_type, end_value):
+    def build(ws):
+        ws["A1"] = 100
+        for column, value in zip("BCD", (0, 50, 100), strict=True):
+            ws[f"{column}5"] = value
+        ws.conditional_formatting.add(
+            "B5:D5",
+            ColorScaleRule(
+                start_type="num", start_value=0, start_color="FFFFFFFF",
+                end_type=end_type, end_value=end_value, end_color="FF000000",
+            ),
+        )  # fmt: skip
+
+    return _book(tmp_path, build)
+
+
+def test_a_stop_formula_is_read_at_a1_from_the_rule_s_corner(tmp_path):
+    # "B5" in a rule over B5:D5 reads A1 (xlrecalc's capture cf_cfvo): the end stop is 100, so
+    # C5's 50 is half way; read at the corner, B5's 0 would make every number the end color.
+    sheet = sheetpeek.read(_scale_book(tmp_path, "num", "B5"), platform="mac")
+    fills = [sheet.layout("excel").cell(5, c).fill for c in (2, 3, 4)]
+    assert fills[0] == "FFFFFF"
+    assert fills[1] not in ("FFFFFF", "000000")
+    assert fills[2] == "000000"
+
+
+def test_a_percentile_stop_with_an_operator_draws_as_the_lowest_value(tmp_path):
+    from sheetpeek._cf_scale import _operator
+
+    assert _operator("25+25")
+    assert _operator("=$A$1/10")
+    assert not _operator("$A$5")
+    assert not _operator("-5")
+    assert not _operator("1E-3")
+    assert not _operator('"a-b"')
+    import zipfile
+
+    from capture import xmlform
+
+    path = _scale_book(tmp_path, "percentile", 50)
+    with zipfile.ZipFile(path) as archive:  # openpyxl takes only a number: the file's formula
+        items = [(i, archive.read(i.filename)) for i in archive.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for info, data in items:
+            if info.filename == "xl/worksheets/sheet1.xml":
+                text = xmlform.standard_form(data.decode("utf-8"))
+                assert text.count('type="percentile" val="50"') == 1
+                data = text.replace('val="50"', 'val="$A$1/2"').encode("utf-8")
+            archive.writestr(info, data)
+    sheet = sheetpeek.read(path, platform="mac")
+    # both stops at the lowest value (0): every number, 0 included, is at the end, its color;
+    # read as the 50th percentile, the end would be 50 and 0 white
+    fills = [sheet.layout("excel").cell(5, c).fill for c in (2, 3, 4)]
+    assert fills == ["000000", "000000", "000000"]
