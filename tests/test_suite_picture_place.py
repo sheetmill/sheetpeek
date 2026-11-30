@@ -132,3 +132,16 @@ def test_the_known_deviation_is_still_one(built):
     rendered = sheetpeek.read(built, platform="mac", ref="A1:AH36").layout("excel")
     got = next(p for p in rendered.pictures if p.picture.name == "two-cell on corners 1")
     assert float(_captured("mac")[("anchors", "two-cell on corners")]["top"]) - got.top < -0.5
+
+
+def test_the_windows_jobs_control_cell_lies_clear_of_every_picture(built):
+    # The control's bottom gridline gives the job its gray: no picture may cover it.
+    from capture.job import WINDOWS_OF
+
+    control = WINDOWS_OF["picture_place"][0].control
+    rendered = sheetpeek.read(built, ref="A1:AH36", platform="windows").layout("excel")
+    column = next(c for c in rendered.columns if c.index == ord(control[0]) - 64)
+    edge = rendered.rows[int(control[1:])].y_pt  # the next row's top
+    for draw in rendered.pictures:
+        across = draw.left < column.x_pt + column.width_pt and column.x_pt < draw.left + draw.width
+        assert not (across and draw.top <= edge <= draw.top + draw.height), draw.picture.name

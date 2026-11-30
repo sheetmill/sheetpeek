@@ -377,12 +377,12 @@ WINDOWS_OF = {
         Window(
             "picture_place",
             picture_place.fill,
-            (*picture_place.measured(), "C2"),
+            (*picture_place.measured(), "D1"),
             picture_place.MARKERS,
             picture_place.ZOOMS,
             picture_place.measure,
             picture_place.COLUMNS,
-            "C2",
+            "D1",  # above D2: every picture starts at row 3 or below (C2's edge is C3's picture's)
             postprocess=picture_place.postprocess,
         ),
     ),
