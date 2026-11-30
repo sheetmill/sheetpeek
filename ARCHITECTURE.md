@@ -409,7 +409,7 @@ Three producers, one for each stage:
    refused formats, unshowable values,
    hidden rows and columns kept by `show_hidden`, outline groups whose summary the range cuts
    off (§4.11), conditional format rules not computed and the properties they hold back (§4.21),
-   and pictures a given range cuts or leaves out (§4.22).
+   pictures a given range cuts or leaves out (§4.22), and note boxes it cuts (§4.23).
 3. **Each output**: the layout's census (`RenderedSheet.features`, `_census.py`) records the
    features the model carries that the laid-out cells use; each backend declares a `Support` per
    census code (`backends/_support.py`, the six tables side by side), and its notices are the
@@ -2116,10 +2116,16 @@ default) none; `"shown"` every note's and thread's mark and the boxes of the not
 `"hover"` those and every other note's box, to show on hover; `"all"` every note's box shown, as
 Excel's Show All Notes. A mark lies in its cell's top-right corner, a device pixel under the top
 gridline, at the platform's size below; a thread's placeholder note draws nothing. A box is placed
-by its anchor on the laid-out columns and rows (the default sizes past them, as for pictures), an
-anchor pixel at the platform's points, else by its `style`'s margins from the sheet's corner at
-its size (a length past a float left out), drawn only when the range laid out starts at A1 (in
-another range a box without an anchor has no place, and only its mark is drawn); its fill, line color and width and shadow come from
+on the whole sheet, by its anchor on the columns and rows (an anchor pixel at the platform's
+points), else by its `style`'s margins from the sheet's corner at its size (a length past a float
+left out). The columns and rows before the range lie at their own sizes (`_pass_notes._Lead`, from
+the reader's `<col>` widths and stored rows, kept for a sheet with notes as runs of alike rows):
+a row there that Excel fits to its cells takes the height it has without them, since its cells
+are not read (decided). Those past the range lie at the default sizes, as for pictures. A box
+is drawn as far as the edge of the range laid out; one the edge cuts is reported `comment.cut`
+(approximated), and one with no place in the range (wholly outside it, or of no size) is not
+drawn, its mark is, and it is reported `comment.cut` (omitted) on the note's cell (decided). A note
+on a cell outside a given range is left out with its cell, without a notice. Its fill, line color and width and shadow come from
 the VML (`fillcolor`, `v:stroke` or `strokecolor`/`strokeweight`, `stroked`, `v:shadow on`), a
 color that is not `#RRGGBB` taking Excel's default (unverified). The line runs from the cell's
 top-right corner to the box's top-left (the captures show black ink from the cell's edge; its
@@ -2936,8 +2942,9 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
   [--column-headings] [--row-headings] [--hidden] [--list] [--all-sheets] [--hidden-sheets]
   [--print-area] [--page-breaks] [--zoom PERCENT] [--notices summary|full|none] [--strict]
   [--suppress CODE] [--max-parts N] [--max-part-bytes N] [--max-total-bytes N] [--max-cells N]
-  [--recalc-on-load excel|always|never] [--platform mac|windows]`. `--recalc-on-load` and
-  `--platform` are `read()`'s `recalc_on_load=` (§5.7) and `platform=` (§3.2). The default is `rich` on a terminal and `text` when piped
+  [--recalc-on-load excel|always|never] [--platform mac|windows] [--notes off|shown|hover|all]`.
+  `--recalc-on-load` and `--platform` are `read()`'s `recalc_on_load=` (§5.7) and `platform=`
+  (§3.2), `--notes` `Sheet.layout`'s and `render_workbook`'s `notes=` (§4.23). The default is `rich` on a terminal and `text` when piped
   or when `rich` is not installed. `--all-sheets` writes the workbook page (§4.15), HTML only, with
   `--hidden-sheets` adding hidden and very hidden sheets. `--print-area` shows the print area
   instead of the used range (not with `--ref` or `--all-sheets`); `--page-breaks` and `--zoom`
@@ -2947,7 +2954,7 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
   unknown sheet or a bad range exits with status 1 and one line of explanation on standard
   error.
 - `sheetpeek serve DIR [--host 127.0.0.1] [--port 8000]`, with the same `--max-*` options and its
-  own defaults (§5.5), and `--recalc-on-load` and `--platform` (`_serve.py`): a standard-library `ThreadingHTTPServer`. `/` lists the
+  own defaults (§5.5), and `--recalc-on-load`, `--platform` and `--notes` (`_serve.py`): a standard-library `ThreadingHTTPServer`. `/` lists the
   `.xlsx` files under DIR, under the folder's name and not its path, `/view/<path>` shows a
   workbook's default sheet through the HTML backend (a fragment with headings inside the server's
   page, with links to the other sheets); `?sheet=` and `?ref=` choose a sheet and a range,

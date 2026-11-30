@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
+from sheetpeek._comment_model import NOTES_OPTIONS, NotesOption
 from sheetpeek._model import CellRange, one_line
 from sheetpeek._package import SERVE_LIMITS, PackageError, ReadLimits
 from sheetpeek._platform import DEFAULT_PLATFORM_NAME
@@ -110,6 +111,7 @@ class _Handler(BaseHTTPRequestHandler):
     limits: ReadLimits
     recalc_on_load: RecalcOnLoad
     platform: str
+    notes: NotesOption
     slots: threading.BoundedSemaphore
     hosts: frozenset[str] | None  # the names answered to, or None to answer to any
     server_version = "sheetpeek"
@@ -209,7 +211,7 @@ class _Handler(BaseHTTPRequestHandler):
                 else:
                     sheets = (book.sheet(sheet_name, ref=CellRange.parse(ref) if ref else None),)
                     problem = None
-            blocks = [s.layout("excel") for s in sheets]
+            blocks = [s.layout("excel", notes=self.notes) for s in sheets]
             sheet = blocks[0].sheet
         except PackageError as error:
             return HTTPStatus.UNPROCESSABLE_ENTITY, self.error(f"Cannot read this file: {error}")
@@ -256,6 +258,7 @@ def make_server(
     limits: ReadLimits = SERVE_LIMITS,
     recalc_on_load: RecalcOnLoad = "excel",
     platform: str = DEFAULT_PLATFORM_NAME,
+    notes: NotesOption = "off",
 ) -> ThreadingHTTPServer:
     """A server for the workbooks under ``root``; call ``serve_forever()`` on it.
 
@@ -277,6 +280,9 @@ def make_server(
     Handler.limits = limits
     Handler.recalc_on_load = recalc_mode(recalc_on_load)
     Handler.platform = resolve_platform(platform).name
+    if notes not in NOTES_OPTIONS:
+        raise ValueError(f"unknown notes option {notes!r}")
+    Handler.notes = notes
     Handler.slots = threading.BoundedSemaphore(_READS_AT_ONCE)
     server = ThreadingHTTPServer((host, port), Handler)
     address = str(server.server_address[0])

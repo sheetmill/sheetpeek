@@ -7,18 +7,23 @@ top-right corner, its right edge on the cell's and its top a device pixel under 
 open and gray when resolved, and its placeholder note draws nothing. A note's box follows
 ``x:Anchor``, whose pixel is 1 pt on the Mac and 0.75 on Windows, on the cells (a hidden row has
 no size, so a box across one shrinks), else its ``style``'s margins from the sheet's corner at the
-style's size; a line runs from the cell to it.
+style's size; a line runs from the cell to it. A box is placed on the whole sheet, the columns and
+rows before the range at their own sizes (``_Lead``), and drawn as far as the range's edge: a box
+the range cuts, or that has no place in it, is reported (``comment.cut``), its mark drawn.
 """
 
 from __future__ import annotations
 
+import bisect
 import math
 import re
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
+import xlformat
+
 from sheetpeek._comment_model import Comment, NoteDraw, NoteMark, ThreadedComment
-from sheetpeek._model import Row
+from sheetpeek._model import Column, Row
 from sheetpeek._page import MAX_COLUMN, MAX_ROW
 from sheetpeek._pass_pictures import _Axis, _default_width
 from sheetpeek._read_comments import _position
@@ -63,11 +68,18 @@ def notes_pass(draft: Draft) -> None:
     platform = "windows" if sheet.platform.name == "windows" else "mac"
     shown_columns = {c.index: c for c in draft.columns if not c.hidden}
     shown_rows = {r.index: r for r in draft.rows}
-    columns = _Axis([(c.index, c.x_pt or 0.0, 0.0 if c.hidden else c.width_pt or 0.0)
-                     for c in draft.columns], _default_width(draft))  # fmt: skip
-    rows = _Axis([(r.index, r.y_pt or 0.0, r.height_pt or 0.0) for r in draft.rows],
-                 row_height(Row(1), sheet))  # fmt: skip
-    from_a1 = draft.columns[0].index == 1 and draft.rows[0].index == 1
+    columns = _Lead(
+        [(c.index, c.x_pt or 0.0, 0.0 if c.hidden else c.width_pt or 0.0) for c in draft.columns],
+        _default_width(draft),
+        _column_runs(draft),
+        sheet.ref.min_col if sheet.ref else draft.columns[0].index,
+    )
+    rows = _Lead(
+        [(r.index, r.y_pt or 0.0, r.height_pt or 0.0) for r in draft.rows],
+        row_height(Row(1), sheet),  # an unlisted row
+        [(a, b, 0.0 if row.hidden else row_height(row, sheet)) for a, b, row in sheet._lead_rows],
+        sheet.ref.min_row if sheet.ref else draft.rows[0].index,
+    )
     threads: dict[str, list[ThreadedComment]] = {}
     for comment in sheet.threaded_comments:
         threads.setdefault(comment.ref.upper(), []).append(comment)
@@ -95,7 +107,21 @@ def notes_pass(draft: Draft) -> None:
         shown = option == "all" or note.visible
         box = None
         if shown or option == "hover":
-            box = _box(note, columns, rows, ANCHOR_PIXEL[platform], from_a1)
+            box = _box(note, columns, rows, ANCHOR_PIXEL[platform])
+            if box is not None:
+                x, y, w, h = box
+                if x >= columns.end or y >= rows.end or x + w <= 0 or y + h <= 0:
+                    box = None  # wholly outside the range laid out
+                elif x < 0 or y < 0 or x + w > columns.end or y + h > rows.end:
+                    draft.notes.add(
+                        "comment.cut", "approximated", "not_implemented", row=row,
+                        column=column, detail="drawn as far as the edge of the range laid out",
+                    )  # fmt: skip
+            if box is None:
+                draft.notes.add(
+                    "comment.cut", "omitted", "not_implemented", row=row, column=column,
+                    detail="the box has no place in the range laid out; its mark is drawn",
+                )  # fmt: skip
         line = None
         if box is not None:
             line = (left + size, top - DEVICE_PIXEL[platform], box[0], box[1])
@@ -134,10 +160,104 @@ def notes_pass(draft: Draft) -> None:
     draft.extra["notes"] = tuple(placed)
 
 
+class _Lead(_Axis):
+    """The range's columns or rows, those before it at their own sizes, not the default's.
+
+    A box placed from the sheet's corner, or anchored on a cell above or left of the range, falls
+    where it does on the whole sheet. ``runs`` are the sizes of the indices before ``start`` (the
+    range's first index) that the file states, as ``(first, last, size)``, the others the
+    default; an index from ``start`` to the first one laid out is hidden, of no size. A row Excel
+    fits to its cells takes the height ``row_height`` gives it without them (its cells are not
+    read: sheetpeek's own approximation).
+    """
+
+    def __init__(
+        self,
+        found: list[tuple[int, float, float]],
+        default: float,
+        runs: list[tuple[int, int, float]],
+        start: int,
+    ) -> None:
+        super().__init__(found, default)
+        self.start = min(start, self.first)
+        self.runs = [r for r in runs if r[0] < self.start]
+        self.firsts = [r[0] for r in self.runs]
+        self.before: list[float] = []
+        """The size of the indices before each run's first, the default's between runs."""
+        total, end = 0.0, 1
+        for first, last, size in self.runs:
+            total += (first - end) * self.default
+            self.before.append(total)
+            last = min(last, self.start - 1)
+            total += (last - first + 1) * size
+            end = last + 1
+        self.origin = self._upto(self.start)
+        """Where the range starts, in points from the sheet's corner."""
+
+    def _upto(self, index: int) -> float:
+        """The size of the indices from 1 to ``index``, excluded (``index`` at most ``start``)."""
+        k = bisect.bisect_right(self.firsts, index - 1) - 1
+        if k < 0:
+            return (index - 1) * self.default
+        first, last, size = self.runs[k]
+        last = min(last, self.start - 1)
+        if index - 1 <= last:
+            return self.before[k] + (index - first) * size
+        return self.before[k] + (last - first + 1) * size + (index - 1 - last) * self.default
+
+    def _size(self, index: int) -> float:
+        if index >= self.start:
+            return 0.0  # hidden, before the first laid out
+        k = bisect.bisect_right(self.firsts, index) - 1
+        if k >= 0 and index <= self.runs[k][1]:
+            return self.runs[k][2]
+        return self.default
+
+    def get(self, index: int) -> tuple[float, float]:
+        if index >= self.first or index in self.at:
+            return super().get(index)
+        if index >= self.start:
+            return 0.0, 0.0  # hidden, before the first laid out
+        index = max(index, 1)
+        return self._upto(index) - self.origin, self._size(index)
+
+
+def _column_runs(draft: Draft) -> list[tuple[int, int, float]]:
+    """The widths in points of the columns before the range, as runs of equal widths."""
+    sheet = draft.sheet
+    font = draft.fonts.get(sheet.normal_font)
+    runs: list[tuple[int, int, float]] = []
+    widths: dict[float | None, float] = {}
+    for column in sheet._lead_columns:
+        if column.width not in widths:
+            widths[column.width] = float(
+                xlformat.file_column_metrics(
+                    column.width,
+                    base_col_width=sheet.base_column_width,
+                    default_col_width=sheet.default_column_width,
+                    normal_font=font,
+                    platform=sheet.platform,
+                ).points
+            )
+        size = 0.0 if _hidden(column) else widths[column.width]
+        if runs and runs[-1][1] == column.index - 1 and runs[-1][2] == size:
+            runs[-1] = (runs[-1][0], column.index, size)
+        else:
+            runs.append((column.index, column.index, size))
+    return runs
+
+
+def _hidden(column: Column) -> bool:
+    return column.hidden or column.width == 0
+
+
 def _box(
-    note: Comment, columns: _Axis, rows: _Axis, pixel: float, from_a1: bool
+    note: Comment, columns: _Lead, rows: _Lead, pixel: float
 ) -> tuple[float, float, float, float] | None:
-    """A note's box from its anchor on the cells, else from its style from the sheet's corner."""
+    """A note's box in points from the range's corner.
+
+    From its anchor on the cells, else from its style, placed from the sheet's corner.
+    """
     anchor = note.anchor
     if anchor is not None and len(anchor) == 8:
         c0, dx0, r0, dy0, c1, dx1, r1, dy1 = anchor
@@ -148,8 +268,8 @@ def _box(
         if x1 <= x0 or y1 <= y0:
             return None
         return x0, y0, x1 - x0, y1 - y0
-    if not from_a1 or not note.style:
-        return None  # a place from the sheet's corner needs the range to start there
+    if not note.style:
+        return None
     lengths = {}
     for name, number, unit in _LENGTH.findall(note.style):
         value = float(number) * _UNITS[unit.lower()]
@@ -158,8 +278,8 @@ def _box(
     width, height = lengths.get("width", 0.0), lengths.get("height", 0.0)
     if width <= 0 or height <= 0:
         return None
-    left = lengths.get("margin-left", 0.0)
-    top = lengths.get("margin-top", 0.0)
+    left = lengths.get("margin-left", 0.0) - columns.origin
+    top = lengths.get("margin-top", 0.0) - rows.origin
     return left, top, width, height
 
 

@@ -363,3 +363,38 @@ def test_the_print_area_and_the_sheets_own_rules_reach_the_page(server, folder):
     status, body, _ = get(server, "/view/frozen.xlsx")
     assert body.count('class="sp-freeze"') == 2
     assert ".sheetpeek .sp-freeze {" in body  # the fragment's own stylesheet is kept
+
+
+def test_notes_are_served_as_the_option_asks(folder):
+    from openpyxl.comments import Comment
+
+    wb = openpyxl.Workbook()
+    wb.active["A1"] = 1
+    wb.active["A1"].comment = Comment("Checked", "Ann")
+    wb.active["E6"] = 2  # a range wide enough for openpyxl's box, right of A1
+    save(wb, folder / "noted.xlsx")
+    for notes, drawn in (("off", False), ("all", True)):
+        server = make_server(folder, port=0, notes=notes)
+        thread = threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True)
+        thread.start()
+        try:
+            status, body, _ = get(server, "/view/noted.xlsx")
+        finally:
+            server.shutdown()
+            server.server_close()
+        assert status == 200
+        assert ('class="sp-note-box"' in body) == drawn
+    with pytest.raises(ValueError, match="unknown notes"):
+        make_server(folder, port=0, notes="some")
+
+
+def test_the_command_line_takes_notes(folder, monkeypatch):
+    found = {}
+
+    def fake(*args, **kwargs):
+        found.update(kwargs)
+        raise OSError("not started")
+
+    monkeypatch.setattr(_serve, "make_server", fake)
+    assert cli.main(["serve", str(folder), "--notes", "hover"]) == 1
+    assert found["notes"] == "hover"

@@ -84,6 +84,7 @@ class ThreadedComment:
 
 NotesOption = Literal["off", "shown", "hover", "all"]
 """Which notes ``Sheet.layout`` lays out (its ``notes``)."""
+NOTES_OPTIONS: tuple[NotesOption, ...] = ("off", "shown", "hover", "all")
 
 NoteMark = Literal["note", "thread", "resolved"]
 """A cell's mark: a note's triangle, an open thread's, a resolved thread's."""

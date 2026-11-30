@@ -171,7 +171,8 @@ Notes and threaded comments are drawn when the sheet is laid out with them
 cell's corner as an SVG image with hard edges, as Excel draws it, and a note's box with its fill,
 line, shadow and text, and the line from the cell. The browser wraps the box's text. Under
 `notes="hover"` a box the file does not show appears while the pointer is on its cell, through CSS
-alone.
+alone. A box is cut at the edge of the range, as pictures are, and reported (`comment.cut`).
+{func}`sheetpeek.render_workbook` takes the same `notes` for every sheet.
 
 ```python
 >>> from openpyxl.comments import Comment

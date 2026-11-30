@@ -9,6 +9,7 @@ import sys
 from collections.abc import Sequence
 from typing import TextIO
 
+from sheetpeek._comment_model import NOTES_OPTIONS
 from sheetpeek._model import one_line
 from sheetpeek._notices import Notice
 from sheetpeek._package import SERVE_LIMITS, PackageError, ReadLimits
@@ -114,6 +115,7 @@ def _parser() -> argparse.ArgumentParser:
     _add_limits(view, ReadLimits())
     _add_recalc(view)
     _add_platform(view)
+    _add_notes(view)
     serve = commands.add_parser(
         "serve",
         help="serve a folder of workbooks as HTML",
@@ -131,6 +133,7 @@ def _parser() -> argparse.ArgumentParser:
     _add_limits(serve, SERVE_LIMITS)
     _add_recalc(serve)
     _add_platform(serve)
+    _add_notes(serve)
     return parser
 
 
@@ -162,6 +165,17 @@ def _add_recalc(command: argparse.ArgumentParser) -> None:
         help="which formulas show a computed value: those Excel recalculates on opening the "
         "file (excel, the default), every formula (always), or only those without a cached "
         "value and the volatile ones (never)",
+    )
+
+
+def _add_notes(command: argparse.ArgumentParser) -> None:
+    command.add_argument(
+        "--notes",
+        choices=NOTES_OPTIONS,
+        default="off",
+        help="which notes and threaded comments to show, as Sheet.layout's notes: none (off, "
+        "the default), what Excel draws as the sheet opens (shown), those and the other notes "
+        "on hover in HTML (hover), or every note's box (all)",
     )
 
 
@@ -198,6 +212,7 @@ def _serve(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
             limits=_limits(args),
             recalc_on_load=args.recalc_on_load,
             platform=args.platform,
+            notes=args.notes,
         )
     except (NotADirectoryError, OSError) as error:
         _say(err, f"sheetpeek: {error}")
@@ -267,7 +282,7 @@ def _view(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
         return 1
     backend = _backend(args, out)
     try:
-        blocks = [s.layout(backend.mode, show_hidden=args.hidden) for s in sheets]
+        blocks = [s.layout(backend.mode, show_hidden=args.hidden, notes=args.notes) for s in sheets]
     except PackageError as error:
         _say(err, f"sheetpeek: cannot show {args.file}: {error}")
         return 1
@@ -319,6 +334,7 @@ def _all_sheets(args: argparse.Namespace, book: Book, out: TextIO, err: TextIO) 
         book,
         hidden_sheets=args.hidden_sheets,
         show_hidden=args.hidden,
+        notes=args.notes,
         on_notice=found.append,
         column_headings=args.column_headings,
         row_headings=args.row_headings,

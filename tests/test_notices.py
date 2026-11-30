@@ -50,6 +50,7 @@ ELSEWHERE = {
     "cf.formula": "only with a rule sheetpeek cannot compute; tests/test_conditional.py",
     "cf.suppressed": "only below such a rule; tests/test_conditional.py",
     "picture.outside": "only with a picture past the range; tests/test_pictures.py",
+    "comment.cut": "only under notes= with a box past the range; tests/test_comments.py",
     "comment": "only under Sheet.layout(notes=...); tests/test_comments.py",
     "comment.threaded": "only under Sheet.layout(notes=...); tests/test_comments.py",
     "picture.cut": "only with a picture reaching past the range; tests/test_pictures.py",

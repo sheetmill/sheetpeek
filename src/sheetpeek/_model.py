@@ -429,6 +429,12 @@ class Sheet:
     """The fonts of the sheet's column styles, every column's, once each: they count in the
     height and bottom baseline of every row without a style of its own (§3.6)."""
     _autofit_heights: Mapping[int, float] = field(default_factory=dict, repr=False, compare=False)
+    _lead_columns: tuple[Column, ...] = field(default=(), repr=False, compare=False)
+    """The columns before ``ref``'s first, as ``columns`` holds its own, for a sheet with notes:
+    a note's box placed from the sheet's corner is placed through them (§4.23)."""
+    _lead_rows: tuple[tuple[int, int, Row], ...] = field(default=(), repr=False, compare=False)
+    """The rows before ``ref``'s first that the file states, for a sheet with notes, as runs of
+    alike rows (first, last, the row); the others are default rows (§4.23)."""
     """The height each ``Row.autofit`` row of ``ref`` stores, by row number: laid out where the
     row's fit needs a face xlformat has no row metrics for (§4.7)."""
 

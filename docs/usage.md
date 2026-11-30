@@ -268,7 +268,10 @@ Neither is shown by default, and every output reports them (`comment.off`). The 
 - `"all"`: every note's box shown, as Excel's Show All Notes does.
 
 A threaded comment has a mark and no box. Under these options a note on an empty cell past the
-used range extends the range, as a picture does. In `excel` mode
+used range extends the range, as a picture does. A note's box lies where Excel draws it on the
+whole sheet, whatever range is laid out; one the range's edge cuts is drawn as far as the edge,
+and one with no place in the range is left out, its mark drawn; both are reported
+(`comment.cut`). A note on a cell outside a range you give is left out with its cell. In `excel` mode
 {attr}`RenderedSheet.notes <sheetpeek.RenderedSheet.notes>` places each as a
 {class}`~sheetpeek.NoteDraw`, its mark and box at the sizes and places Excel draws them on the
 sheet's platform; the HTML output draws them. The text, `rich` and Markdown outputs list the notes
@@ -360,6 +363,8 @@ sheetpeek view sales.xlsx --all-sheets > sales.html   # every sheet on one HTML 
 sheetpeek view sales.xlsx --print-area   # the print area, a block for each of its ranges
 sheetpeek view sales.xlsx -t html --zoom 150 > sales.html   # at 150 % (default: the saved zoom)
 sheetpeek view sales.xlsx -t html --page-breaks > sales.html  # manual page breaks marked
+sheetpeek view sales.xlsx --notes shown   # notes and threaded comments listed after the table
+sheetpeek view sales.xlsx -t html --notes hover > sales.html  # the other notes on hover
 sheetpeek view sales.xlsx -t csv --notices full     # what is not shown, with its cells
 sheetpeek view sales.xlsx --strict --suppress font  # exit status 3 if anything else is not shown
 sheetpeek serve reports/                  # every workbook under reports/ as HTML pages
@@ -369,6 +374,10 @@ sheetpeek serve reports/                  # every workbook under reports/ as HTM
 code first: `--notices summary` (the default), `full` (with the cells) or `none`. `--suppress
 CODE` leaves out a code and the codes under it, and `--strict` exits with status 3 when anything
 is left to report. `sheetpeek serve` lists it at the foot of each page.
+
+`--notes off|shown|hover|all`, on `view` and `serve`, is the layout's `notes` option (see "Notes
+and threaded comments" above): `off` by default, so notes and threaded comments are left out and
+reported. With `--all-sheets` it applies to every sheet.
 
 `sheetpeek serve` is a small read-only web server, from the standard library: an index of the
 `.xlsx` files under the folder, and one page per sheet. It binds to 127.0.0.1 unless `--host`

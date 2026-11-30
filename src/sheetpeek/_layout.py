@@ -17,7 +17,7 @@ from typing import Any
 
 import xlformat
 
-from sheetpeek._comment_model import NotesOption
+from sheetpeek._comment_model import NOTES_OPTIONS, NotesOption
 from sheetpeek._conditional_model import DataBarDraw, IconDraw
 from sheetpeek._model import Cell, CellRange, CellStyle, Column, Font, Row, Sheet
 from sheetpeek._notices import Collector, Notice, visible
@@ -109,7 +109,7 @@ def _laid_out(
         raise ValueError("scale must be positive")
     if range_edge != "extend":
         raise ValueError(f"unknown range_edge {range_edge!r}; only 'extend' is available")
-    if notes_option not in ("off", "shown", "hover", "all"):
+    if notes_option not in NOTES_OPTIONS:
         raise ValueError(
             f"unknown notes {notes_option!r}; expected 'off', 'shown', 'hover' or 'all'"
         )

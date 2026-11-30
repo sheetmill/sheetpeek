@@ -228,3 +228,28 @@ def test_serve_says_nothing_with_a_control_character(tmp_path):
     assert cli._serve(args, out, err) == 1
     assert "no[31m" in err.getvalue()
     assert not CONTROL.search(err.getvalue())
+
+
+def _noted(tmp_path):
+    from openpyxl.comments import Comment
+
+    wb = openpyxl.Workbook()
+    wb.active.append(["Total", 42])
+    wb.active["B1"].comment = Comment("Checked", "Ann")
+    return save(wb, tmp_path / "noted.xlsx")
+
+
+def test_view_passes_notes_through(tmp_path):
+    path = _noted(tmp_path)
+    status, out, err = run(path)
+    assert (status, out) == (0, "Total          42\n")
+    assert err.startswith("sheetpeek: comment.off:")
+    status, out, err = run(path, "--notes", "shown")
+    assert (status, out) == (0, "Total          42\n\nB1  Checked\n")
+    assert err.startswith("sheetpeek: comment: notes approximated in text")
+    status, out, _ = run(path, "-t", "html", "--notes", "all")
+    assert 'class="sp-note-box"' in out
+    status, out, _ = run(path, "--all-sheets", "--notes", "hover")
+    assert 'class="sp-hover"' in out
+    with pytest.raises(SystemExit):
+        cli._parser().parse_args(["view", str(path), "--notes", "some"])

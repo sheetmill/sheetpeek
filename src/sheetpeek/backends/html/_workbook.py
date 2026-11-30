@@ -20,6 +20,7 @@ from typing import IO, Any, Literal, TextIO
 
 import xlformat
 
+from sheetpeek._comment_model import NotesOption
 from sheetpeek._model import one_line
 from sheetpeek._notices import Collector, Notice, NotShownWarning, deliver
 from sheetpeek._package import LimitError, ReadLimits
@@ -73,6 +74,7 @@ def render_workbook(
     *,
     hidden_sheets: bool = False,
     show_hidden: bool = False,
+    notes: NotesOption = "off",
     tabs: Literal["bottom", "top"] = "bottom",
     out: TextIO | None = None,
     limits: ReadLimits | None = None,
@@ -96,6 +98,8 @@ def render_workbook(
             strip leaves them out, and so does the page by default.
         show_hidden: Also draw the hidden rows and columns of every sheet, as
             :meth:`Sheet.layout <sheetpeek.Sheet.layout>` does.
+        notes: Which notes and threaded comments every sheet lays out, as
+            :meth:`Sheet.layout <sheetpeek.Sheet.layout>`'s ``notes`` takes it; none by default.
         tabs: Where the tab strip goes: ``"bottom"``, below the sheets as Excel draws it, or
             ``"top"``.
         out: A text stream to write to. Without one, the page is returned as a string.
@@ -144,7 +148,9 @@ def render_workbook(
             True,
         )
     try:
-        page = _WorkbookPage(book, backend, hidden_sheets, show_hidden, limits or book_limits(book))
+        page = _WorkbookPage(
+            book, backend, hidden_sheets, show_hidden, limits or book_limits(book), notes
+        )
         page.tabs_first = tabs == "top"
     finally:
         if owned:
@@ -172,6 +178,7 @@ class _WorkbookPage:
         hidden_sheets: bool,
         show_hidden: bool,
         limits: ReadLimits,
+        notes: NotesOption = "off",
     ) -> None:
         self.backend = backend
         self.tabs_first = False
@@ -195,7 +202,7 @@ class _WorkbookPage:
         for k, (index, info) in enumerate(self.tabs):
             if not info.readable:
                 continue
-            rendered = book.sheet(info.name).layout("excel", show_hidden=show_hidden)
+            rendered = book.sheet(info.name).layout("excel", show_hidden=show_hidden, notes=notes)
             cells += len(rendered.rows) * len(rendered.columns)
             if cells > limits.max_cells:
                 raise LimitError(

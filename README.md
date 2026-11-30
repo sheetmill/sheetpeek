@@ -87,6 +87,7 @@ From the command line:
 ```bash
 sheetpeek view sales.xlsx                 # rich on a terminal, plain text when piped
 sheetpeek view sales.xlsx -t html > sales.html
+sheetpeek view sales.xlsx --notes shown    # with the notes, listed after the table
 sheetpeek serve reports/                  # every workbook under reports/ as HTML pages
 ```
 

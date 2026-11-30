@@ -715,6 +715,7 @@ def _note(tmp_path, **fields):
 
     wb = openpyxl.Workbook()
     wb.active["A1"] = "x"
+    wb.active["F8"] = "y"  # a range that holds the box, so that it is drawn
     path = save(wb, tmp_path / "book.xlsx")
     add_notes(path, [Note("A1", (Run(fields.pop("text", "a note")),), visible=True, **fields)])
     return path

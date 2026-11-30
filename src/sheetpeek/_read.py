@@ -549,6 +549,10 @@ class Book:
             notices=notes.notices(),
             max_cells=self._limits.max_cells,
             _normal_color=MappingProxyType(dict(self._normal_color)) if tables else {},
+            _lead_columns=_columns(structure, _before_columns(ref), self._normal_digit)
+            if comments
+            else (),
+            _lead_rows=_row_runs(structure, ref) if comments else (),
             _autofit_heights=MappingProxyType(
                 {
                     row: height
@@ -1315,6 +1319,39 @@ def _rows(structure: Structure, ref: CellRange | None) -> tuple[Row, ...]:
         listed = index in structure.listed_rows
         result.append(Row(index, height, hidden, listed, autofit=autofit))
     return tuple(result)
+
+
+def _before_columns(ref: CellRange | None) -> CellRange | None:
+    """The columns before ``ref`` (in its first row), or ``None`` when it starts at column A."""
+    if ref is None or ref.min_col == 1:
+        return None
+    return CellRange(ref.min_row, 1, ref.min_row, ref.min_col - 1)
+
+
+def _row_runs(structure: Structure, ref: CellRange | None) -> tuple[tuple[int, int, Row], ...]:
+    """The rows before ``ref`` the file states, as runs of alike rows: first, last and the row.
+
+    A row the file does not state is a default row. Runs keep a long table above the range one
+    entry, so a note's box can be placed from the sheet's corner (§4.23) at little cost.
+    """
+    if ref is None or ref.min_row == 1:
+        return ()
+    stated = sorted(
+        {i for i in structure.rows if i < ref.min_row}
+        | {i for i in structure.listed_rows if i < ref.min_row}
+    )
+    runs: list[tuple[int, int, Row]] = []
+    for index in stated:
+        height, hidden, autofit = structure.rows.get(index, (None, False, False))
+        row = Row(index, height, hidden, index in structure.listed_rows, autofit=autofit)
+        if runs:
+            first, last, before = runs[-1]
+            same = (before.height, before.hidden, before.listed, before.autofit)
+            if last == index - 1 and same == (height, hidden, row.listed, autofit):
+                runs[-1] = (first, index, before)
+                continue
+        runs.append((index, index, row))
+    return tuple(runs)
 
 
 def _builtin_format(

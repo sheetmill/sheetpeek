@@ -207,3 +207,60 @@ def test_text_outputs_list_the_notes_after_the_table(tmp_path):
     pytest.importorskip("rich")
     shown = sheetpeek.render(sheet.layout("characters", notes="shown"), "rich", on_notice="ignore")
     assert "B2  Ann: first line second" in shown
+
+
+def _cuts(rendered):
+    return [(n.outcome, n.cells) for n in rendered.notices if n.code == "comment.cut"]
+
+
+def test_a_box_without_an_anchor_is_placed_from_the_sheets_corner_in_any_range(tmp_path):
+    # openpyxl's box: no anchor, its style's margins from the sheet's corner (note_boxes)
+    style = "margin-left:150pt;margin-top:40pt;width:108pt;height:59.25pt"
+    wb = openpyxl.Workbook()
+    for cell in ("A1", "H20"):
+        wb.active[cell] = 1
+    wb.active.column_dimensions["A"].width = 20  # the columns and rows before the range at
+    wb.active.row_dimensions[1].height = 30  # their own sizes, not the default's
+    wb.active.column_dimensions["B"].hidden = True
+    path = save(wb, tmp_path / "sized.xlsx")
+    add_notes(
+        path,
+        [
+            Note("D3", (Run("x"),), visible=True, style=style),
+            Note("E4", (Run("y"),), visible=True, anchor=(0, 10, 0, 5, 5, 0, 6, 0)),
+        ],
+    )
+    whole = sheetpeek.read(path, platform="mac").layout("excel", notes="shown")
+    part = sheetpeek.read(path, ref="C2:H20", platform="mac").layout("excel", notes="shown")
+    x = next(c.x_pt for c in whole.columns if c.index == 3)
+    y = next(r.y_pt for r in whole.rows if r.index == 2)  # C2 on the whole sheet
+    a = next(c.width_pt for c in whole.columns if c.index == 1)
+    assert (x, y) == (a, 30.0)  # A at its own width, B hidden: no default sizes
+    assert a > 53
+    assert whole.notes[0].box == (150.0, 40.0, 108.0, 59.25)
+    assert part.notes[0].box == (150.0 - x, 40.0 - y, 108.0, 59.25)
+    # an anchor on A1, before the range: placed on the whole sheet, drawn as far as C2's edge
+    assert whole.notes[1].box[:2] == (10.0, 5.0)
+    assert part.notes[1].box[:2] == (10.0 - x, 5.0 - y)
+    assert [str(c) for _, cells in _cuts(part) for c in cells] == ["E4"]
+    page = sheetpeek.render(part, "html", on_notice="ignore")
+    assert 'class="sp-note-box"' in page
+
+
+def test_a_box_the_range_cuts_is_drawn_cut_and_reported(tmp_path):
+    cut = Note("D4", (Run("cut"),), visible=True, anchor=(4, 15, 2, 10, 9, 15, 6, 4))
+    outside = Note("E5", (Run("out"),), visible=True, anchor=(9, 0, 9, 0, 11, 0, 12, 0))
+    styled = Note("D5", (Run("style"),), visible=True,
+                  style="margin-left:0pt;margin-top:0pt;width:20pt;height:10pt")  # fmt: skip
+    path = _book(tmp_path, cut, outside, styled, cells=("A1", "Z30"))
+    rendered = sheetpeek.read(path, ref="C3:F8").layout("excel", notes="shown")
+    draws = {(d.row, d.column): d for d in rendered.notes}
+    assert draws[4, 4].box is not None  # reaches past column F: drawn as far as the edge
+    assert draws[5, 5].box is None  # wholly outside: the mark alone
+    assert draws[5, 5].mark == "note"
+    assert draws[5, 4].box is None  # above and left of C3, from the sheet's corner
+    assert [(o, [str(c) for c in cells]) for o, cells in _cuts(rendered)] == [
+        ("approximated", ["D4"]), ("omitted", ["D5:E5"])]  # fmt: skip
+    # a note on a cell the range leaves out is left out with its cell: no notice
+    narrow = sheetpeek.read(path, ref="D4:D4").layout("excel", notes="shown")
+    assert [(d.row, d.column) for d in narrow.notes] == [(4, 4)]

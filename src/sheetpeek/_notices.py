@@ -238,6 +238,7 @@ for _code, _name, _level in (
     ("cf.formula", "conditional format rules not computed", "cells"),
     ("picture.outside", "pictures anchored outside the range laid out", "sheet"),
     ("picture.cut", "pictures reaching past the range laid out", "sheet"),
+    ("comment.cut", "note boxes reaching past the range laid out", "cells"),
     ("cf.suppressed", "conditional format properties not drawn", "cells"),
 ):
     _register(_code, _name, _level, "layout")

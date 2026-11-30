@@ -43,7 +43,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `"hover"` the other boxes on hover with CSS alone; a thread as its mark. The text, `rich` and
   Markdown outputs list the notes and threads after the table, by cell. Under these options the
   cells of notes past the used range, and the anchored boxes drawn, extend the range as pictures
-  do. `NoteDraw` is importable from `sheetpeek`.
+  do. A note's box is placed on the whole sheet, whatever the range laid out (one without an
+  anchor, as openpyxl writes it, by its style from the sheet's corner; the columns and rows before
+  the range at their own sizes), and drawn as far as the range's edge: a box the edge cuts, or one
+  with no place in the range, whose mark alone is drawn, is reported `comment.cut`. A note on a
+  cell outside a given range is left out with its cell. `NoteDraw` is importable from
+  `sheetpeek`.
+- `render_workbook(notes=...)`, the layout's `notes` for every sheet of the page.
+- `sheetpeek view` and `sheetpeek serve` take `--notes off|shown|hover|all` (default `off`), the
+  layout's `notes`.
 - The documentation's "Notice codes" page lists every notice code, its feature and its level.
 - `Sheet.conditional_formats`: the sheet's conditional formatting rules whose ranges touch the range
   read, by priority, each a `ConditionalRule` (priority, type, `ranges`, `stop_if_true`, its format,
