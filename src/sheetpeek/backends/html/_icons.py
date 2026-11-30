@@ -1,10 +1,11 @@
 """Icon sets: a conditional format's icon, drawn as an SVG background layer of the cell (§4.21).
 
 The icon lies over the cell's fill and data bar and beneath its text, where
-``_conditional_model.icon_box`` places it on the sheet's platform. The artwork is sheetpeek's
-own, in each set's shapes, in the colors Excel draws them (captures ``cf_icons`` and
-``windows/cf_icons``): Excel for Windows draws flat icons, each in one color, given here as
-measured; Excel for Mac shades its own, given here as each icon's median color.
+``_conditional_model.icon_box`` places it on the sheet's platform. The artwork is sheetpeek's own,
+in each set's shapes (Excel 2007's 17 and the extension's three), in the colors Excel draws them
+(captures ``cf_icons``, ``cf_icons_ext`` and their Windows twins): Excel for Windows draws flat
+icons, each in one color, given here as measured; Excel for Mac shades its own, given here as each
+icon's median color.
 """
 
 from __future__ import annotations
@@ -97,6 +98,31 @@ def _quarters(quarters: int, color: str) -> str:
     return ring + (f"<path d='M8 8 L8 1 A7 7 0 {large} 1 {ends[quarters]} Z' fill='#{color}'/>")
 
 
+_STAR = "8,0.8 10.2,5.6 15.4,6.1 11.5,9.6 12.6,14.8 8,12.1 3.4,14.8 4.5,9.6 0.6,6.1 5.8,5.6"
+
+
+def _star(fill: str, gold: str, empty: str) -> str:
+    """An empty, half or full star (``fill`` ``0``, ``half`` or ``full``)."""
+    if fill == "full":
+        return f"<polygon points='{_STAR}' fill='#{gold}'/>"
+    outline = f"<polygon points='{_STAR}' fill='#FFFFFF' stroke='#{empty}' stroke-width='1'/>"
+    if fill == "0":
+        return outline
+    return outline + (
+        "<clipPath id='h'><rect width='8' height='16'/></clipPath>"
+        f"<polygon points='{_STAR}' fill='#{gold}' clip-path='url(#h)'/>"
+    )
+
+
+def _boxes(filled: int, on: str, off: str) -> str:
+    """Four boxes, two by two, ``filled`` of them in ``on`` (top left, top right, bottom left)."""
+    places = ((1, 1), (8.5, 1), (1, 8.5), (8.5, 8.5))
+    return "".join(
+        f"<rect x='{x:g}' y='{y:g}' width='6.5' height='6.5' fill='#{on if k < filled else off}'/>"
+        for k, (x, y) in enumerate(places)
+    )
+
+
 _RED, _YELLOW, _GREEN = 0, 1, 2
 """Indexes into a platform's traffic colors."""
 
@@ -113,6 +139,9 @@ PALETTES: dict[str, dict[str, tuple[str, ...]]] = {
         "signs": ("D65532", "EAC282", "68A490"),
         "symbols": ("D65532", "EAC282", "68A490"),
         "symbols2": ("D65532", "EAC282", "68A490"),
+        "stars": ("EAC282", "727272"),
+        "triangles": ("D65532", "EDC87E", "68A490"),
+        "boxes": ("4A7DB1", "B3B3B3"),
     },
     "mac": {
         "traffic": ("E87776", "F8CD68", "5BB772"),
@@ -126,6 +155,9 @@ PALETTES: dict[str, dict[str, tuple[str, ...]]] = {
         "signs": ("E67171", "F3C155", "5BB772"),
         "symbols": ("D76B65", "EAAF4E", "5AA263"),
         "symbols2": ("BE5E59", "E39743", "4B8E51"),
+        "stars": ("DEC459", "BEBEBE"),
+        "triangles": ("CA6D6C", "EEB14E", "5FA268"),
+        "boxes": ("6485A8", "E5E5E5"),
     },
 }
 """Each platform's colors, by family: red, yellow and green, or the family's own."""
@@ -179,6 +211,17 @@ def artwork(icon_set: str, index: int, platform: str) -> str | None:
         shape = _rating(index + 1, *colors["rating"])
     elif icon_set == "5Rating":
         shape = _rating(index, *colors["rating"])
+    elif icon_set == "3Stars":
+        shape = _star(("0", "half", "full")[index], *colors["stars"])
+    elif icon_set == "3Triangles":
+        color = colors["triangles"][index]
+        shape = (
+            f"<polygon points='1,4 15,4 8,13' fill='#{color}'/>",
+            f"<rect x='2' y='6.5' width='12' height='3' fill='#{color}'/>",
+            f"<polygon points='1,12 15,12 8,3' fill='#{color}'/>",
+        )[index]
+    elif icon_set == "5Boxes":
+        shape = _boxes(index, *colors["boxes"])
     elif icon_set == "5Quarters":
         shape = _quarters(index, _QUARTERS.get(platform, _QUARTERS["windows"]))
     if shape is None:

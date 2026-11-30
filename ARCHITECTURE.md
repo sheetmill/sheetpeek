@@ -813,7 +813,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icon_size` and `cf_package` (§4.21), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -852,7 +852,7 @@ measure on Windows. `windows/row_labels`: the bottoms of rows beside labels, as 
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
-`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icon_size` and `windows/cf_package`: conditional formats, the same as on the Mac, borders read on Windows only
+`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size` and `windows/cf_package`: conditional formats, the same as on the Mac, borders read on Windows only
 (§4.21).
 
 ### 4.10 Hyperlinks
@@ -1950,8 +1950,11 @@ itself on the Mac (6.5 pt at 6 pt, 47 at 48) and in whole-pixel steps on Windows
 the cell's vertical alignment, and at the left in every horizontal alignment, left-aligned text
 starting after it (the layout places such text there, within the digit's side bearing). A row
 shorter than its icon clips it on Windows; the Mac draws it whole, past the row's top, where the
-HTML output clips it to the row. Excel for Mac draws its own, shaded artwork, Excel for Windows flat icons in one color
-each. Custom icon mixes and the extension's sets are not computed yet. Excel reads a sheet's
+HTML output clips it to the row. Excel for Mac draws its own, shaded artwork, Excel for Windows
+flat icons in one color each. The extension's sets (`3Stars`, `3Triangles`, `5Boxes`) are computed as Excel 2007's, and
+icons chosen one by one (`IconSet.custom`, `IconSet.icons`) give each cell the chosen set's icon,
+`NoIcons` none, with `reverse` leaving them in their order (`cf_icons_ext`, both platforms). Excel
+reads a sheet's
 conditional formatting extension only under its URI exactly as Excel writes it (another case, or
 no braces, and its rules are not read), as xlio reads it; and it joins a base rule with its
 extension rule by `x14:id` whatever the ids' case, where xlio joins them only when they match

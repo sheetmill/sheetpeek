@@ -139,13 +139,20 @@ def _computed(rule: Any) -> bool:
             and all(c.type in BAR_STOPS for c in bar.cfvos)
             and (ext is None or (ext.min_length, ext.max_length) == (0, 100))
         )
-    if rule.type == "iconSet":  # Excel 2007's sets; custom icons are an extension's
+    if rule.type == "iconSet":  # Excel 2007's sets, the extension's, and icons chosen one by one
         icons = rule.icon_set
         return (
             icons is not None
-            and not icons.custom
-            and ICON_SETS.get(icons.icon_set) == len(icons.cfvos)
             and all(c.type in STOPS for c in icons.cfvos)
+            and (
+                all(
+                    name == "NoIcons" or 0 <= index < ICON_SETS.get(name, 0)
+                    for name, index in icons.icons
+                )
+                and len(icons.icons) == len(icons.cfvos)
+                if icons.custom
+                else ICON_SETS.get(icons.icon_set) == len(icons.cfvos)
+            )
         )
     return rule.type in COMPUTED
 
@@ -215,4 +222,5 @@ def _icons(icons: Any) -> IconSet | None:
         percent=bool(icons.percent),
         reverse=bool(icons.reverse),
         custom=bool(icons.custom),
+        icons=tuple((name, int(index)) for name, index in icons.icons),
     )

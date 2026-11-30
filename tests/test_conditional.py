@@ -407,5 +407,7 @@ def test_html_draws_an_icon_alone_and_no_layer_without_artwork(tmp_path):
     html = sheetpeek.render(sheet, "html")
     assert html.count("data:image/svg+xml") == 3
     assert "linear-gradient" not in html
-    assert artwork("3Stars", 0, "mac") is None  # the extension's sets: not drawn yet
+    assert artwork("NoIcons", 0, "mac") is None  # draws nothing
+    assert artwork("4Stars", 0, "mac") is None  # no such set
+    assert artwork("3Stars", 2, "mac") is not None  # the extension's sets are drawn
     assert artwork("3Arrows", 3, "windows") is None

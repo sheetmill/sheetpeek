@@ -176,15 +176,20 @@ def _scale_colors(
         if limits is None:
             return None
         gte = [c.gte for c in icons.cfvos]
-        return {
-            position: IconDraw(
-                icons.icon_set,
-                _cf_scale.icon_index(number[0], limits, gte, icons.reverse),
-                rule.priority,
-            )
-            for position, value in cells.items()
-            if (number := _cf_scale.numbers([value]))
-        }
+        drawn = {}
+        for position, value in cells.items():
+            number = _cf_scale.numbers([value])
+            if not number:
+                continue
+            if icons.custom:  # the chosen icon, which reverse does not turn (cf_icons_ext)
+                name, index = icons.icons[_cf_scale.icon_index(number[0], limits, gte, False)]
+                if name == "NoIcons":
+                    continue
+            else:
+                name = icons.icon_set
+                index = _cf_scale.icon_index(number[0], limits, gte, icons.reverse)
+            drawn[position] = IconDraw(name, index, rule.priority)
+        return drawn
     at = _cf_scale.stops(scale, found, value_of)
     if at is None:
         return None

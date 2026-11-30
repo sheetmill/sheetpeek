@@ -38,7 +38,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   their own colors, and right to left; `DataBar` gains the extension's fields under xlio's names.
   An extension bar with lengths other than 0 and 100 is reported, not drawn. The other outputs
   report the bars they leave out as `cf.data_bar`.
-- Icon sets (`iconSet` rules of Excel 2007's 17 sets) are computed: `RenderedCell.icon` is an
+- Icon sets (`iconSet` rules of Excel 2007's 17 sets and the extension's `3Stars`, `3Triangles`
+  and `5Boxes`, and icons chosen one by one, `IconSet.icons`) are computed: `RenderedCell.icon` is an
   `IconDraw` (the set and the icon's index), the icon Excel draws for each number. The HTML
   output draws each icon at the size and place Excel draws it on the sheet's platform (its side
   follows the cell's font size, its height in the cell the vertical alignment), over a data bar,

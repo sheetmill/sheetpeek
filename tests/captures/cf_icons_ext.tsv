@@ -1,0 +1,38 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-11-29
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# zooms: 100
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: cf_icons_ext
+group	case	cell	value	inside_width	inside_height	icon_left	icon_right	icon_top	icon_bottom	icon_colors	text_left	text_right
+sets	3Stars	C4	1	83	19	1.5	13	7.5	17	ECECEC:0.04 BEBEBE:0.03 C5C5C5:0.03		
+sets	3Stars	E4	2	83	19	1.5	13	7.5	16.5	F5F5F5:0.01 C8C8C8:0.01 ECECEC:0.01		
+sets	3Stars	G4	3	83	19	1.5	13	7.5	16.5	F1ECE1:0.01 F7F4F0:0.01 F0EADF:0.01		
+sets	3Triangles	C5	1	83	19	1.5	12.5	10.5	17	F6ECEB:0.03 F6ECEC:0.02 F9F3F2:0.02		
+sets	3Triangles	E5	2	83	19	1	12.5	10.5	15	FEF8F4:0.08 FCF3E9:0.06 FBEDD7:0.02		
+sets	3Triangles	G5	3	83	19	1.5	12.5	8.5	14.5	E9F2EA:0.03 F4F7F4:0.02 F7F9F6:0.02		
+sets	5Boxes	C6	1	83	19	2	12	7	17	E7E7E7:0.09 E8E8E8:0.08 E5E5E5:0.08		
+sets	5Boxes	E6	2	83	19	1.5	12	7	17	E5E5E5:0.04 E7E7E7:0.03 EBEBEB:0.02		
+sets	5Boxes	G6	3	83	19	1.5	12.5	7	17.5	EAEEF3:0.03 E2E2E2:0.02 E4E4E4:0.02		
+sets	5Boxes	I6	4	83	19	1.5	12.5	7	17.5	E8EDF2:0.02 EAEEF3:0.02 E9EDF2:0.02		
+sets	5Boxes	K6	5	83	19	1.5	12.5	6.5	17.5	EAEEF3:0.03 E8EDF2:0.03 E9EDF2:0.02		
+custom	mix	C7	1	83	19	1	12	6	18	F7F7F7:0.02 F8F8F8:0.02 EDEDED:0.02		
+custom	mix	E7	2	83	19	1.5	13	7.5	16.5	F1ECE1:0.01 F7F4F0:0.01 F0EADF:0.01		
+custom	mix	G7	3	83	19	5.5	9.5	6	17.5	FCF3E9:0.03 FBF1E7:0.03 FBF0E5:0.03		
+custom	mix with no icon	C8	1	83	19	1	12	6	18	F7F7F7:0.02 F8F8F8:0.02 EDEDED:0.02		
+custom	mix with no icon	E8	2	83	19							
+custom	mix with no icon	G8	3	83	19	5.5	9.5	6	17.5	FCF3E9:0.03 FBF1E7:0.03 FBF0E5:0.03		
+custom	mix reversed	C9	1	83	19	1	12	6	18	F7F7F7:0.02 F8F8F8:0.02 EDEDED:0.02		
+custom	mix reversed	E9	2	83	19	1.5	13	7.5	16.5	F1ECE1:0.01 F7F4F0:0.01 F0EADF:0.01		
+custom	mix reversed	G9	3	83	19	5.5	9.5	6	17.5	FCF3E9:0.03 FBF1E7:0.03 FBF0E5:0.03		
+custom	mix, showValue 0	C10	1	83	19	1	12	6	18	F7F7F7:0.02 F8F8F8:0.02 EDEDED:0.02		
+custom	mix, showValue 0	E10	2	83	19	1.5	13	7.5	16.5	F1ECE1:0.01 F7F4F0:0.01 F0EADF:0.01		
+custom	mix, showValue 0	G10	3	83	19	5.5	9.5	6	17.5	FCF3E9:0.03 FBF1E7:0.03 FBF0E5:0.03		
