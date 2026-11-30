@@ -45,7 +45,7 @@ PAYLOAD = (
 )
 HTML_TAGS = {
     "html", "head", "meta", "title", "style", "body", "div", "table", "colgroup", "col", "thead",
-    "tbody", "tr", "td", "th", "span", "details", "summary", "ul", "li", "a", "i",
+    "tbody", "tr", "td", "th", "span", "details", "summary", "ul", "li", "a", "i", "img",
 }  # fmt: skip
 HTML_ATTRIBUTES = {
     "data-color-scheme",
@@ -62,6 +62,8 @@ HTML_ATTRIBUTES = {
     "rel",
     "title",
     "id",
+    "alt",
+    "src",
 }
 STYLE_PROPERTIES = {
     "width", "height", "left", "right", "top", "font", "color", "background", "border-color",
@@ -182,8 +184,13 @@ def assert_html_is_ours(
             assert value == "noopener noreferrer", value
         elif name == "id":
             assert re.fullmatch(IDS, value), value
+        elif name == "src":  # a picture's image, of a type a browser draws, in base64
+            assert re.fullmatch(
+                r"data:image/(?:png|jpeg|gif|bmp|svg\+xml);base64,[A-Za-z0-9+/]*={0,2}", value
+            ), value[:80]
         elif name not in (
             "title",  # a tooltip from the file, which the parser shows is only an attribute
+            "alt",  # a picture's alternative text from the file, likewise
             "content",
             "charset",
             "lang",
@@ -660,6 +667,49 @@ def table_own_style_name(tmp_path):
     return rewrite(path, "xl/tables/table1.xml", lambda t: t.replace('"Mine"', quoteattr(PAYLOAD)))
 
 
+def _picture(tmp_path, **pic):
+    from capture.drawing import Pic, add_pictures, png
+
+    wb = openpyxl.Workbook()
+    wb.active["A1"] = "x"
+    path = save(wb, tmp_path / "book.xlsx")
+    add_pictures(path, [Pic("twoCell", end=(1, 0, 1, 0), **{"image": png(4, 4), **pic})])  # over A1
+    return path
+
+
+def picture_description(tmp_path):
+    return _picture(tmp_path, description=PAYLOAD)
+
+
+def picture_name(tmp_path):
+    return _picture(tmp_path, name=PAYLOAD)
+
+
+def picture_content_type(tmp_path):
+    path = _picture(tmp_path, image=b"not an image")  # no magic: the declared type decides
+    return rewrite(
+        path,
+        "[Content_Types].xml",
+        lambda t: t.replace('ContentType="image/png"', f"ContentType={quoteattr(PAYLOAD)}"),
+    )
+
+
+def picture_sniffed_type(tmp_path):
+    path = _picture(tmp_path)  # PNG bytes under a type of the file's: drawn as PNG
+    return rewrite(
+        path,
+        "[Content_Types].xml",
+        lambda t: t.replace('ContentType="image/png"', f"ContentType={quoteattr(PAYLOAD)}"),
+    )
+
+
+def picture_svg(tmp_path):
+    from capture.drawing import svg
+
+    body = svg(4, 4).replace(b"</svg>", f"<text>{escape(PAYLOAD)}</text></svg>".encode())
+    return _picture(tmp_path, svg=body)
+
+
 SOURCES = [
     inline, cached, computed, error_text, error_shaped, date_text, shared, escaped_in_file,
     line_breaks, wrapped, filled_alignment, justified, spilled_left, merged, filled_and_bordered,
@@ -674,6 +724,7 @@ SOURCES = [
     other_sheet_name, tab_color,
     theme_dark, table_name, table_style_name, table_column_name, table_totals_label,
     table_dxf_rgb, table_own_style_name,
+    picture_description, picture_name, picture_content_type, picture_sniffed_type, picture_svg,
 ]  # fmt: skip
 # Whichever of these openpyxl validates, it refuses when it loads the file: nothing is shown.
 BACKENDS = {
@@ -721,10 +772,11 @@ REACHES = {
         "tab_color", "defined_name", "run_rgb", "hyperlink_refused", "hyperlink_tab",
         "other_sheet_name", "theme_dark", "table_name", "table_style_name", "table_column_name",
         "table_totals_label", "table_dxf_rgb", "table_own_style_name",
+        "picture_name", "picture_content_type", "picture_sniffed_type", "picture_svg",
     },
     "attribute": {
         "normal_font_name", "hyperlink_target", "hyperlink_mailto", "hyperlink_tooltip",
-        "hyperlink_formula", "theme_font_name", "run_font_name",
+        "hyperlink_formula", "theme_font_name", "run_font_name", "picture_description",
     },
 }  # fmt: skip
 

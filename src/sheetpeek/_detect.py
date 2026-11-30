@@ -50,11 +50,6 @@ CODES: dict[str, tuple[Outcome, Reason, str]] = {
     "slicer": ("omitted", "not_implemented", ""),
     "timeline": ("omitted", "not_implemented", ""),
     "drawing.picture": ("omitted", "not_implemented", ""),
-    "drawing.picture_linked": (
-        "omitted",
-        "unsafe",
-        "Excel fetches the linked file; sheetpeek never fetches",
-    ),
     "drawing.chart": ("omitted", "not_implemented", ""),
     "drawing.shape": ("omitted", "not_implemented", ""),
     "drawing.other": ("omitted", "not_implemented", ""),
@@ -520,20 +515,17 @@ def _drawing(collector: Collector, parts: xlio.Parts, part: str) -> None:
     counts: dict[str, int] = {}
     for anchor in root:
         for item in _children(list(anchor)):
-            _drawn(item, counts)
+            _drawn(item, counts, grouped=False)
     for code, count in counts.items():
         _report(collector, code, count=count)
 
 
-def _drawn(item: ET.Element, counts: dict[str, int]) -> None:
+def _drawn(item: ET.Element, counts: dict[str, int], *, grouped: bool) -> None:
+    """Count a drawn object's code; a picture outside a group is read (``Sheet.pictures``)."""
     local = _local(item)[0]
     code = None
     if local == "pic":
-        blip = item.find(f".//{{{_DRAWING}}}blip")
-        linked = (
-            blip is not None and blip.get(f"{{{_REL}}}link") and not blip.get(f"{{{_REL}}}embed")
-        )
-        code = "drawing.picture_linked" if linked else "drawing.picture"
+        code = "drawing.picture" if grouped else None
     elif local == "graphicFrame":
         data = item.find(f".//{{{_DRAWING}}}graphicData")
         uri = data.get("uri", "") if data is not None else ""
@@ -547,7 +539,7 @@ def _drawn(item: ET.Element, counts: dict[str, int]) -> None:
         code = "drawing.shape"
     elif local == "grpSp":
         for child in _children(list(item)):
-            _drawn(child, counts)
+            _drawn(child, counts, grouped=True)
     elif local in ("contentPart",):
         code = "drawing.other"
     if code:

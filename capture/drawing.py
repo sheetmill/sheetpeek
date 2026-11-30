@@ -16,6 +16,7 @@ import zipfile
 import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 from capture import xmlform
 
@@ -117,8 +118,12 @@ def _marker(tag: str, m: tuple[int, int, int, int]) -> str:
     )
 
 
+def _attr(text: str) -> str:
+    return escape(text, {'"': "&quot;"})
+
+
 def _pic(k: int, pic: Pic, embed: str | None, link: str | None, svg_id: str | None) -> str:
-    descr = f' descr="{pic.description}"' if pic.description is not None else ""
+    descr = f' descr="{_attr(pic.description)}"' if pic.description is not None else ""
     hidden = ' hidden="1"' if pic.hidden else ""
     blip = "<a:blip"
     if embed:
@@ -147,7 +152,8 @@ def _pic(k: int, pic: Pic, embed: str | None, link: str | None, svg_id: str | No
         fill = f'<a:solidFill><a:srgbClr val="{color}"/></a:solidFill>'
         line = f'<a:ln w="{width}">{fill}</a:ln>'
     return (
-        f'<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="{k + 2}" name="{pic.name} {k + 1}"{descr}{hidden}/>'
+        f'<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="{k + 2}" name="{_attr(pic.name)} {k + 1}"'
+        f"{descr}{hidden}/>"
         "<xdr:cNvPicPr/></xdr:nvPicPr>"
         f"<xdr:blipFill>{blip}{crop}<a:stretch><a:fillRect/></a:stretch></xdr:blipFill>"
         f'<xdr:spPr>{xfrm}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>{line}</xdr:spPr>'

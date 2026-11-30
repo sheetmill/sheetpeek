@@ -50,17 +50,27 @@ ELSEWHERE = {
     "cf.formula": "only with a rule sheetpeek cannot compute; tests/test_conditional.py",
     "cf.suppressed": "only below such a rule; tests/test_conditional.py",
     "picture.outside": "only with a picture past the range; tests/test_pictures.py",
+    "picture.cut": "only with a picture reaching past the range; tests/test_pictures.py",
+    "picture.unread": "only from a closed book or a missing part; tests/test_pictures.py",
 }
 
+TO = "<xdr:to><xdr:col>1</xdr:col><xdr:row>1</xdr:row></xdr:to>"
 DRAWING = (
     '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" '
     f'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" {R}>'
-    "<xdr:twoCellAnchor><xdr:from/><xdr:to/>"
-    '<xdr:pic><xdr:blipFill><a:blip r:embed="rId1"/></xdr:blipFill></xdr:pic>'
+    f"<xdr:twoCellAnchor><xdr:from/>{TO}"
+    '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Cropped"/><xdr:cNvPicPr/></xdr:nvPicPr>'
+    '<xdr:blipFill><a:blip r:embed="rId1"/><a:srcRect l="10000"/></xdr:blipFill></xdr:pic>'
     "<xdr:clientData/></xdr:twoCellAnchor>"
-    "<xdr:twoCellAnchor><xdr:from/><xdr:to/>"
+    f"<xdr:twoCellAnchor><xdr:from/>{TO}"
     '<xdr:pic><xdr:blipFill><a:blip r:link="rId2"/></xdr:blipFill></xdr:pic>'
     "<xdr:clientData/></xdr:twoCellAnchor>"
+    f"<xdr:twoCellAnchor><xdr:from/>{TO}"
+    '<xdr:pic><xdr:blipFill><a:blip r:embed="rId3"/></xdr:blipFill></xdr:pic>'
+    "<xdr:clientData/></xdr:twoCellAnchor>"
+    f"<xdr:twoCellAnchor><xdr:from/>{TO}<xdr:grpSp>"
+    '<xdr:pic><xdr:blipFill><a:blip r:embed="rId1"/></xdr:blipFill></xdr:pic>'
+    "</xdr:grpSp><xdr:clientData/></xdr:twoCellAnchor>"
     "<xdr:oneCellAnchor><xdr:from/><xdr:ext/><xdr:graphicFrame><a:graphic>"
     '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"/>'
     "</a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor>"
@@ -258,7 +268,29 @@ def build_every_feature(path: Path) -> Path:
         ),
     )
     replace_part(path, "xl/drawings/drawing9.xml", DRAWING.encode())
+    replace_part(
+        path,
+        "xl/drawings/_rels/drawing9.xml.rels",
+        (
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            f'<Relationship Id="rId1" Type="{REL}/image" Target="../media/background.png"/>'
+            f'<Relationship Id="rId2" Type="{REL}/image" Target="file:///nowhere.png" '
+            'TargetMode="External"/>'
+            f'<Relationship Id="rId3" Type="{REL}/image" Target="../media/picture.emf"/>'
+            "</Relationships>"
+        ).encode(),
+    )
     replace_part(path, "xl/media/background.png", b"\x89PNG\r\n\x1a\n")
+    replace_part(path, "xl/media/picture.emf", b"\x01\x00\x00\x00")
+    rewrite(
+        path,
+        "[Content_Types].xml",
+        lambda t: t.replace(
+            "</Types>",
+            ('<Default Extension="png" ContentType="image/png"/>' if '"png"' not in t else "")
+            + '<Default Extension="emf" ContentType="image/x-emf"/></Types>',
+        ),
+    )
     # Excel gives a chartsheet a drawing; openpyxl cannot read one without its relationships.
     replace_part(
         path,
@@ -493,10 +525,9 @@ def test_extension_uris_are_compared_as_excel_compares_them(tmp_path):
 
 
 def test_a_linked_picture_is_refused_as_unsafe(every):
+    rendered = sheetpeek.read(every, "All", platform="mac").layout("excel")
     found = [
-        n
-        for n in sheetpeek.read(every, "All", platform="mac").notices
-        if n.code == "drawing.picture_linked"
+        n for n in sheetpeek.notices(rendered, get_backend("html")) if n.code == "picture.linked"
     ]
     assert [(n.outcome, n.reason) for n in found] == [("omitted", "unsafe")]
     assert "never fetches" in found[0].message

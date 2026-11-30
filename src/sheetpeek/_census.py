@@ -19,6 +19,7 @@ from sheetpeek._model import CellRange, Font
 from sheetpeek._notices import FEATURES, CellSet, Notice, Outcome, Reason, Support, describe
 from sheetpeek._pass_buttons import presence as buttons_presence
 from sheetpeek._pass_outline import presence as outline_presence
+from sheetpeek._pass_pictures import presence as pictures_presence
 
 if TYPE_CHECKING:
     from sheetpeek._rendered import RenderedSheet
@@ -123,6 +124,7 @@ def census(
         "headings.hidden": 0 if sheet.show_headings else 1,
         "outline": outline_presence(rendered),
         "filter.buttons": buttons_presence(rendered),
+        **pictures_presence(rendered),
     }
     for code, count in sheet_level.items():
         if count:

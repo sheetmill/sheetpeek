@@ -13,8 +13,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   followed). A picture's image (`Image`: content type, bytes and an SVG version's) is read on
   demand from the open book with `Book.image`; `sheetpeek.read` reads the images of the sheet it
   returns before it closes the file. The `excel` layout places them as Excel does on both
-  platforms (`RenderedSheet.pictures` of `PictureDraw`: the picture and its box in points);
-  no output draws them yet, and each reports them.
+  platforms (`RenderedSheet.pictures` of `PictureDraw`: the picture and its box in points). A
+  corner past the range lies on the columns and rows beyond it at their default sizes; a picture
+  that reaches past the range is reported `picture.cut`, one wholly outside it `picture.outside`.
+- The HTML output draws pictures over the cells, in z-order, each an `<img>` with its image as a
+  `data:` URI (its SVG version where it has one, as Excel draws it; the type taken from the
+  image's bytes) and its alt text, cut at the edge of the range. Crop, rotation and flips are not
+  drawn yet: the image fills its box, reported `picture.transform`. A linked picture (never
+  fetched, `picture.linked`), an EMF, WMF or TIFF image (`picture.format`) and an image that
+  cannot be read (its part missing, or the book closed before rendering: `picture.unread`) are
+  drawn as an empty box. The other outputs draw no pictures and report them (`picture`). A
+  workbook that hides its objects (`showObjects="none"`) has no pictures.
 - `Sheet.conditional_formats`: the sheet's conditional formatting rules whose ranges touch the range
   read, by priority, each a `ConditionalRule` (priority, type, areas, `stop_if_true`, its format,
   formulas, `cellIs` operator, `time_period`, `color_scale`, and `status`, whether sheetpeek
@@ -64,6 +73,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   newer Excel's, or a hand-written file's), with the types' names in its context: sheetpeek leaves
   such a rule out. A rule of one of Excel's types that sheetpeek does not draw is reported by the
   layout as `cf.formula` on the cells it would draw.
+- Pictures are reported by the outputs that leave them out (the census codes `picture`,
+  `picture.transform`, `picture.linked`, `picture.format`, `picture.unread`), no longer by the
+  reader: `drawing.picture` now reports only pictures inside a group, which are not read yet, and
+  `drawing.picture_linked` is gone (a linked picture is `picture.linked`, refused as `unsafe`).
 
 
 ## [0.8.0] - 2026-11-28

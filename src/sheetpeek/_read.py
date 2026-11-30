@@ -484,7 +484,11 @@ class Book:
                     source, ref, self._book.styles.table_style, self._context
                 )
                 conditional = read_conditional(source, ref, self._context)
-                pictures = read_pictures(source, self._book.parts)
+                pictures = (
+                    read_pictures(source, self._book.parts, lambda: self._handle.closed)
+                    if self._info.show_objects != "none"  # Excel hides every object
+                    else ()
+                )
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()
                 cells = self._grid(kept, ref, structure, notes) if ref else ()

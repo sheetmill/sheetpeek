@@ -21,6 +21,21 @@ def _no_bars() -> Support:
     return _omit("not_implemented", "data bars are drawn only in HTML so far")
 
 
+def _no_pictures() -> dict[str, Support]:
+    """Pictures in an output that draws none: each of their codes left out."""
+    none = _omit("not_implemented", "pictures are drawn only in HTML so far")
+    return dict.fromkeys(_PICTURE_CODES, none)
+
+
+_PICTURE_CODES = (
+    "picture",
+    "picture.transform",
+    "picture.linked",
+    "picture.format",
+    "picture.unread",
+)
+
+
 def _no_borders() -> Support:
     return _omit("not_implemented", "borders are drawn only in HTML so far")
 
@@ -114,6 +129,22 @@ def html(
         "filter.buttons": _filter_buttons(buttons),
         "cf.data_bar": SHOWN,
         "cf.icon": SHOWN,
+        "picture": SHOWN,
+        "picture.transform": _approx(
+            "drawn uncropped, unrotated and unflipped in its box", "not_implemented"
+        ),
+        "picture.linked": _omit(
+            "unsafe", "sheetpeek never fetches the linked file; an empty box takes its place"
+        ),
+        "picture.format": _omit(
+            "not_representable",
+            "a browser does not draw EMF, WMF or TIFF; an empty box takes its place",
+        ),
+        "picture.unread": _omit(
+            "file",
+            "the image part is missing, or the book was closed before rendering; an empty box "
+            "takes its place",
+        ),
     }
 
 
@@ -159,6 +190,7 @@ def rich(
         "fill.gradient": _approx("one color, the gradient's at its midpoint"),
         "cf.data_bar": _approx("a background over the bar's share of the cell's characters"),
         "cf.icon": _approx("a character in the icon's color on the cell's first blank one"),
+        **_no_pictures(),
         "border": _no_borders(),
         "border.diagonal": _no_borders(),
         "border.slant_dash_dot": _no_borders(),
@@ -198,6 +230,7 @@ def text(*, headings: bool, buttons: str = "static") -> dict[str, Support]:
         "fill.gradient": plain,
         "cf.data_bar": _no_bars(),
         "cf.icon": _no_icons(),
+        **_no_pictures(),
         "border": _no_borders(),
         "border.diagonal": _no_borders(),
         "border.slant_dash_dot": _no_borders(),
@@ -238,6 +271,7 @@ def markdown(*, emphasis: bool, letters: bool, local_links: bool = False) -> dic
         "fill.gradient": plain,
         "cf.data_bar": _no_bars(),
         "cf.icon": _no_icons(),
+        **_no_pictures(),
         "border": plain,
         "border.diagonal": plain,
         "border.slant_dash_dot": plain,
@@ -285,6 +319,7 @@ def delimited() -> dict[str, Support]:
         "fill.gradient": plain,
         "cf.data_bar": _no_bars(),
         "cf.icon": _no_icons(),
+        **_no_pictures(),
         "border": plain,
         "border.diagonal": plain,
         "border.slant_dash_dot": plain,

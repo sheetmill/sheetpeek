@@ -98,6 +98,12 @@ CSS = (
   border-top: 1px solid; border-bottom: 1px solid;
 }
 .sheetpeek a { color: inherit; text-decoration: inherit; }
+.sheetpeek .sp-pictures { position: absolute; overflow: hidden; pointer-events: none; }
+.sheetpeek .sp-picture {
+  position: absolute; display: block; max-width: none; max-height: none; margin: 0;
+  pointer-events: auto;
+}
+.sheetpeek .sp-placeholder { box-sizing: border-box; border: 1px solid #a6a6a6; }
 """
 )
 """The stylesheet every page and fragment carries."""

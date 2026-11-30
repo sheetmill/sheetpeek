@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 import xlio
@@ -9,11 +10,14 @@ import xlio
 from sheetpeek._picture_model import Image, Picture
 
 
-def read_pictures(source: xlio.Sheet, parts: Any) -> tuple[Picture, ...]:
+def read_pictures(
+    source: xlio.Sheet, parts: Any, closed: Callable[[], bool] = lambda: False
+) -> tuple[Picture, ...]:
     """The sheet's pictures in z-order, each able to read its image from ``parts`` on demand.
 
-    Only ``xdr:pic`` objects: charts, shapes and the drawing's other objects are reported, not
-    read (``_detect``). An image part the package lacks reads as no image.
+    ``closed`` tells whether the book has been closed, after which nothing can be read. Only
+    ``xdr:pic`` objects: charts, shapes and the drawing's other objects are reported, not read
+    (``_detect``). An image part the package lacks reads as no image.
     """
     drawing = source.drawing
     if drawing is None:
@@ -37,23 +41,51 @@ def read_pictures(source: xlio.Sheet, parts: Any) -> tuple[Picture, ...]:
                 rotation=picture.rotation,
                 flip_h=picture.flip_h,
                 flip_v=picture.flip_v,
-                _load=_loader(parts, picture.embed_part, picture.svg_part, picture.content_type),
+                _load=Loader(
+                    parts, picture.embed_part, picture.svg_part, picture.content_type, closed
+                ),
             )
         )
     return tuple(found)
 
 
-def _loader(parts: Any, embed: str | None, svg: str | None, media_type: str | None) -> Any:
-    def load() -> Image | None:
-        if embed is None and svg is None:
+class Loader:
+    """Reads a picture's image from the book's parts (``Picture._load``).
+
+    What an output needs to know before it reads (an SVG version; a closed book) is told
+    without reading, so that the census reads no image.
+    """
+
+    __slots__ = ("_closed", "_embed", "_media_type", "_parts", "_svg", "svg")
+
+    def __init__(
+        self,
+        parts: Any,
+        embed: str | None,
+        svg: str | None,
+        media_type: str | None,
+        closed: Callable[[], bool],
+    ) -> None:
+        self._parts = parts
+        self._embed = embed
+        self.svg = svg is not None
+        """Whether the picture has an SVG version (``asvg:svgBlip``)."""
+        self._svg = svg
+        self._media_type = media_type
+        self._closed = closed
+
+    def closed(self) -> bool:
+        """Whether the book is closed, so that the image cannot be read."""
+        return self._closed()
+
+    def __call__(self) -> Image | None:
+        if self._embed is None and self._svg is None:
             return None
-        data = _read(parts, embed)
-        vector = _read(parts, svg)
+        data = _read(self._parts, self._embed)
+        vector = _read(self._parts, self._svg)
         if data is None and vector is None:
             return None
-        return Image(media_type, data or b"", vector)
-
-    return load
+        return Image(self._media_type, data or b"", vector)
 
 
 def _read(parts: Any, name: str | None) -> bytes | None:

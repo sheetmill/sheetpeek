@@ -177,6 +177,11 @@ for _code, _name, _level in (
     ("headings.hidden", "hidden row and column headings", "sheet"),
     ("outline", "outline symbols", "sheet"),
     ("filter.buttons", "filter buttons", "sheet"),
+    ("picture", "pictures", "sheet"),
+    ("picture.transform", "cropped, rotated and flipped pictures", "sheet"),
+    ("picture.linked", "linked pictures", "sheet"),
+    ("picture.format", "pictures in EMF, WMF or TIFF", "sheet"),
+    ("picture.unread", "pictures whose image could not be read", "sheet"),
 ):
     _register(_code, _name, _level, "census")
 
@@ -198,8 +203,7 @@ for _code, _name, _level in (
     ("sparkline", "sparklines", "sheet"),
     ("slicer", "slicers", "sheet"),
     ("timeline", "timelines", "sheet"),
-    ("drawing.picture", "pictures", "sheet"),
-    ("drawing.picture_linked", "linked pictures", "sheet"),
+    ("drawing.picture", "pictures in groups", "sheet"),
     ("drawing.chart", "charts", "sheet"),
     ("drawing.shape", "shapes and text boxes", "sheet"),
     ("drawing.other", "other drawn objects", "sheet"),
@@ -231,6 +235,7 @@ for _code, _name, _level in (
     ("text.stacked_wrapped", "wrapped stacked text", "cells"),
     ("cf.formula", "conditional format rules not computed", "cells"),
     ("picture.outside", "pictures anchored outside the range laid out", "sheet"),
+    ("picture.cut", "pictures reaching past the range laid out", "sheet"),
     ("cf.suppressed", "conditional format properties not drawn", "cells"),
 ):
     _register(_code, _name, _level, "layout")

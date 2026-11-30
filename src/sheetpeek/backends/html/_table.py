@@ -15,6 +15,7 @@ from sheetpeek.backends.html import (
     _links,
     _outline,
     _patterns,
+    _pictures,
     _text,
 )
 
@@ -189,6 +190,7 @@ class Page:
         self.write_rows(out, rows, columns)
         out.write("</tbody></table>")
         self.borders.write_over(out, window)
+        _pictures.write(self, out, window)
         out.write(f"{lines}</div>\n")
 
     def grid(self) -> tuple[_Spans, Holder]:

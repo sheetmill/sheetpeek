@@ -2013,7 +2013,9 @@ and an SVG version's bytes where there is one) is read on demand from the open b
 (`Book.image`), since only an output that draws pictures needs it; `sheetpeek.read`, which closes
 the book before it returns, reads the images of the sheet it returns first. The bytes are bounded
 by `ReadLimits.max_part_bytes` (an image is a part) and `max_total_bytes`, so pictures need no
-limit of their own. A linked picture's target is given, never followed.
+limit of their own. A linked picture's target is given, never followed. A workbook that hides
+its objects (`showObjects="none"`) has no pictures, as the reader treats its other objects there
+(§3.7).
 
 The `excel` layout places the pictures the range shows (`_pass_pictures`, `RenderedSheet.pictures`
 of `PictureDraw`: the picture and its box in points from the range's corner), as Excel places them
@@ -2025,9 +2027,28 @@ at its corner at its own size (from the next visible row or column where its cel
 absolute one at its position from the sheet's corner, whatever is hidden; `editAs` changes nothing
 on loading; a hidden picture is not drawn. Excel snaps each edge to a device pixel (half a point
 on the Mac, three quarters on Windows), starting a box on its row's gridline pixel; the layout
-keeps exact points, and an output snaps them to its own pixels. A picture anchored outside the
-range (or an absolute one in a range that does not start at A1) is reported `picture.outside`.
-Not captured in this repository yet: whether pictures scale with Excel's zoom.
+keeps exact points, and an output snaps them to its own pixels. A corner past the range lies on
+the columns and rows beyond it at their default sizes, as the columns added for spilled text are
+(§4.1): the range was not read past its edge. A picture that reaches past the range is drawn as far
+as its edge and reported `picture.cut`; one wholly outside it (or an absolute one in a range that
+does not start at A1) is reported `picture.outside`. Not captured in this repository yet: whether
+pictures scale with Excel's zoom.
+
+The HTML output draws each placed picture after the cells and their borders, in z-order
+(`backends/html/_pictures.py`): an absolutely placed `<img>` whose source is a `data:` URI, its
+alt text the picture's `description`, inside a box over the cells that cuts what lies past the
+range, so that a frozen pane's copy draws the pictures that start inside it. The SVG version is
+drawn where there is one, as Excel draws it (an SVG in `<img>` runs no script); otherwise the
+image's type is taken from its bytes (PNG, JPEG, GIF, BMP), else from its declared content type
+when a browser draws that type, the URI stating one of sheetpeek's own type names, never the
+file's text. Crop, rotation and flips are not drawn until a capture settles how Excel draws them:
+the image fills its box (`picture.transform`). What a browser cannot draw is an empty box of the
+picture's size: a linked picture, never fetched (`picture.linked`, refused as `unsafe`), an EMF,
+WMF or TIFF image (`picture.format`), an image part missing or a book closed before rendering
+(`picture.unread`). These are census features (§3.7), told without reading an image (the book's
+loader knows whether the book is closed and whether there is an SVG version), so that the census
+reads no image; the other outputs draw no pictures and report each sheet's count as `picture`.
+Pictures inside a group are not read yet: the reader reports them (`drawing.picture`).
 
 ## 5. Reading
 

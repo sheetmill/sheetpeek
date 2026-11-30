@@ -1021,3 +1021,50 @@ def test_no_mode_allocates_or_fails_by_an_odd_run_number(tmp_path, field):
             )
             assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
         sheetpeek.render(sheet, "markdown", on_notice="ignore")
+
+
+# A picture's numbers, in its drawing: the anchor's cells and offsets, a size and a position,
+# the crop and the rotation. Each picture is placed by the excel layout and drawn in HTML.
+ODD_PICTURE_FIELDS = {
+    "from column": ("<xdr:col>1</xdr:col>", "<xdr:col>{}</xdr:col>"),
+    "from column offset": ("<xdr:colOff>11</xdr:colOff>", "<xdr:colOff>{}</xdr:colOff>"),
+    "to row": ("<xdr:row>4</xdr:row>", "<xdr:row>{}</xdr:row>"),
+    "to row offset": ("<xdr:rowOff>14</xdr:rowOff>", "<xdr:rowOff>{}</xdr:rowOff>"),
+    "size": ('<xdr:ext cx="508000"', '<xdr:ext cx="{}"'),
+    "position": ('<xdr:pos x="1270000"', '<xdr:pos x="{}"'),
+    "crop": ('l="15"', 'l="{}"'),
+    "rotation": ('rot="60000"', 'rot="{}"'),
+}
+
+
+@pytest.mark.parametrize("field", ODD_PICTURE_FIELDS)
+@bounded
+def test_no_mode_allocates_or_fails_by_an_odd_picture_number(tmp_path, field):
+    # One bounded child for each field, trying every odd number (as above).
+    from capture.drawing import EMU, Pic, add_pictures, png
+
+    wb = openpyxl.Workbook()
+    wb.active["A1"], wb.active["F8"] = 1, 2
+    path = save(wb, tmp_path / "plain.xlsx")
+    add_pictures(path, [
+        Pic("twoCell", (1, 11, 1, 12), (3, 13, 4, 14), image=png(4, 4), crop=(15, 0, 0, 0),
+            rotation=1),
+        Pic("oneCell", (2, 0, 2, 0), ext=(40 * EMU, 20 * EMU), image=png(4, 4)),
+        Pic("absolute", pos=(100 * EMU, 20 * EMU), ext=(40 * EMU, 20 * EMU), image=png(4, 4)),
+    ])  # fmt: skip
+    plain = path.read_bytes()
+    old, new = ODD_PICTURE_FIELDS[field]
+    for value in ODD_NUMBERS:
+        path.write_bytes(plain)
+        drawing = "xl/drawings/drawing1.xml"
+        rewrite(path, drawing, lambda text, v=value: text.replace(old, new.format(v), 1))
+        try:
+            sheet = sheetpeek.read(path)
+        except PackageError:
+            continue
+        for mode in ("excel", "characters", "none"):
+            sheetpeek.render(
+                sheet.layout(mode),
+                {"excel": "html", "characters": "text"}.get(mode, "csv"),
+                on_notice="ignore",
+            )

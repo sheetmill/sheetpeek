@@ -9,96 +9,180 @@ drawn. As captured on both platforms (``picture_place``).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, TypeAlias
 
+import xlformat
 import xlio
 
-from sheetpeek._picture_model import PictureDraw
+from sheetpeek._model import Row
+from sheetpeek._picture_model import Picture, PictureDraw
+from sheetpeek._read_pictures import Loader
+from sheetpeek._rows import row_height
 
 if TYPE_CHECKING:
     from sheetpeek._layout import Draft
+    from sheetpeek._rendered import RenderedSheet
 
 EMU = 12_700
 
+DRAWN_TYPES = frozenset({"image/png", "image/jpeg", "image/jpg", "image/gif", "image/bmp"})
+"""The content types a browser draws (with SVG, which a picture's ``svgBlip`` holds)."""
+
+Kind: TypeAlias = Literal["image", "linked", "format", "unread"]
+
+
+def kind(picture: Picture) -> Kind:
+    """What an output can draw of a picture, told without reading its image.
+
+    ``image``: its image (or SVG version); ``linked``: a linked picture, never fetched;
+    ``format``: an image a browser does not draw (EMF, WMF, TIFF); ``unread``: its image part is
+    missing, or the book is closed.
+    """
+    image, loader = picture.image, picture._load
+    svg = image.svg is not None if image is not None else isinstance(loader, Loader) and loader.svg
+    if image is None and picture.content_type is None and not svg:
+        return "linked" if picture.link_target is not None else "unread"
+    if not svg and (picture.content_type or "").lower() not in DRAWN_TYPES:
+        return "format"
+    if image is None and (loader is None or (isinstance(loader, Loader) and loader.closed())):
+        return "unread"
+    return "image"
+
+
+def transformed(picture: Picture) -> bool:
+    """Whether the picture is cropped, rotated or flipped."""
+    crop = picture.crop is not None and any(picture.crop)
+    return crop or picture.rotation % 360 != 0 or picture.flip_h or picture.flip_v
+
+
+def presence(rendered: RenderedSheet) -> dict[str, int]:
+    """The census's picture codes and their counts.
+
+    In ``excel`` mode the pictures placed, and how each can be drawn; in the others, which place
+    none, only the count of the pictures the sheet draws.
+    """
+    if rendered.mode != "excel":
+        return {"picture": sum(1 for p in rendered.sheet.pictures if not p.hidden)}
+    pictures = [draw.picture for draw in rendered.pictures]
+    counts = {"picture": len(pictures), "picture.transform": 0}
+    for picture in pictures:
+        found = kind(picture)
+        if found != "image":
+            code = f"picture.{found}"
+            counts[code] = counts.get(code, 0) + 1
+        elif transformed(picture):
+            counts["picture.transform"] += 1
+    return counts
+
 
 def pictures_pass(draft: Draft) -> None:
-    """Each picture of the sheet the rendered range shows, placed, in z-order."""
+    """Each picture of the sheet the rendered range shows, placed, in z-order.
+
+    A corner past the range lies on the columns and rows beyond it at their default sizes, as
+    the columns added for spilled text are (``range_edge``): the range was not read past its
+    edge. A picture that reaches past the range is drawn as far as its edge, and reported.
+    """
     sheet = draft.sheet
     if draft.mode != "excel" or not sheet.pictures or not draft.rows or not draft.columns:
         return
-    columns = _axis([(c.index, c.x_pt or 0.0, 0.0 if c.hidden else c.width_pt or 0.0)
-                     for c in draft.columns])  # fmt: skip
-    rows = _axis([(r.index, r.y_pt or 0.0, r.height_pt or 0.0) for r in draft.rows])
+    columns = _Axis([(c.index, c.x_pt or 0.0, 0.0 if c.hidden else c.width_pt or 0.0)
+                     for c in draft.columns], _default_width(draft))  # fmt: skip
+    rows = _Axis([(r.index, r.y_pt or 0.0, r.height_pt or 0.0) for r in draft.rows],
+                 row_height(Row(1), sheet))  # an unlisted row  # fmt: skip
     corner = (draft.columns[0].index, draft.rows[0].index)
-    last_column, last_row = draft.columns[-1], draft.rows[-1]
-    wide = (last_column.x_pt or 0.0) + (last_column.width_pt or 0.0)
-    tall = (last_row.y_pt or 0.0) + (last_row.height_pt or 0.0)
     placed = []
     for picture in sheet.pictures:
         if picture.hidden:
             continue
         box = _box(picture.anchor, columns, rows, corner == (1, 1))
-        if box is not None and (box[0] >= wide or box[1] >= tall):
-            box = None  # wholly past the range: drawn where it meets the range, else reported
+        if box is not None:
+            left, top, width, height = box
+            if width <= 0 or height <= 0:
+                continue  # Excel draws nothing
+            right, bottom = left + width, top + height
+            if left >= columns.end or top >= rows.end or right <= 0 or bottom <= 0:
+                box = None  # wholly past the range
+            elif left < 0 or top < 0 or right > columns.end or bottom > rows.end:
+                draft.notes.add(
+                    "picture.cut", "approximated", "not_implemented", detail=picture.name or ""
+                )
         if box is None:
             draft.notes.add(
                 "picture.outside", "omitted", "not_implemented", detail=picture.name or ""
             )
             continue
-        left, top, width, height = box
-        if width > 0 and height > 0:
-            placed.append(PictureDraw(picture, left, top, width, height))
+        placed.append(PictureDraw(picture, *box))
     draft.extra["pictures"] = tuple(placed)
 
 
-def _axis(found: list[tuple[int, float, float]]) -> dict[int, tuple[float, float]]:
-    """Each index of the range to its start and size.
+def _default_width(draft: Draft) -> float:
+    """A column's default width in points, as the columns added past the range take it."""
+    sheet = draft.sheet
+    return float(
+        xlformat.file_column_metrics(
+            None,
+            base_col_width=sheet.base_column_width,
+            default_col_width=sheet.default_column_width,
+            normal_font=draft.fonts.get(sheet.normal_font),
+            platform=sheet.platform,
+        ).points
+    )
 
-    An index the range skips (a hidden row) starts where the next one shown does, with no size.
+
+class _Axis:
+    """The range's columns or rows: each index's start and size in points.
+
+    An index the range skips (a hidden row) starts where the next one shown does, with no size;
+    one before or past the range lies on indices of the default size.
     """
-    out: dict[int, tuple[float, float]] = {}
-    found.sort()
-    for (index, start, size), after in zip(found, [*found[1:], None], strict=True):
-        out[index] = (start, size)
-        if after is not None:
-            for skipped in range(index + 1, after[0]):
-                out[skipped] = (after[1], 0.0)
-    return out
+
+    def __init__(self, found: list[tuple[int, float, float]], default: float) -> None:
+        self.at: dict[int, tuple[float, float]] = {}
+        found.sort()
+        for (index, start, size), after in zip(found, [*found[1:], None], strict=True):
+            self.at[index] = (start, size)
+            if after is not None:
+                for skipped in range(index + 1, after[0]):
+                    self.at[skipped] = (after[1], 0.0)
+        self.first = found[0][0]
+        self.last = found[-1][0]
+        self.end = found[-1][1] + found[-1][2]
+        """Where the range ends, in points from its start."""
+        self.default = default
+
+    def get(self, index: int) -> tuple[float, float]:
+        found = self.at.get(index)
+        if found is not None:
+            return found
+        if index < self.first:
+            return (index - self.first) * self.default, self.default
+        return self.end + (index - self.last - 1) * self.default, self.default
 
 
-def _at(
-    marker: xlio.Marker,
-    columns: dict[int, tuple[float, float]],
-    rows: dict[int, tuple[float, float]],
-) -> tuple[float, float] | None:
+def _at(marker: xlio.Marker, columns: _Axis, rows: _Axis) -> tuple[float, float]:
     """A marker's point: its cell's corner plus its offsets, each clamped to its cell."""
     column, row = columns.get(marker.column + 1), rows.get(marker.row + 1)
-    if column is None or row is None:
-        return None
     x = column[0] + min(max(marker.column_offset / EMU, 0.0), column[1])
     y = row[0] + min(max(marker.row_offset / EMU, 0.0), row[1])
     return x, y
 
 
 def _box(
-    anchor: xlio.Anchor,
-    columns: dict[int, tuple[float, float]],
-    rows: dict[int, tuple[float, float]],
-    from_a1: bool,
+    anchor: xlio.Anchor, columns: _Axis, rows: _Axis, from_a1: bool
 ) -> tuple[float, float, float, float] | None:
-    """Left, top, width and height in points from the range's corner; ``None``: outside it."""
+    """Left, top, width and height in points from the range's corner; ``None``: not placed."""
     if anchor.kind == "absolute":
         if anchor.pos is None or anchor.ext is None or not from_a1:
             return None  # a position from the sheet's corner needs the range to start there
         return anchor.pos[0] / EMU, anchor.pos[1] / EMU, anchor.ext[0] / EMU, anchor.ext[1] / EMU
-    start = _at(anchor.from_, columns, rows) if anchor.from_ is not None else None
-    if start is None:
+    if anchor.from_ is None:
         return None
+    start = _at(anchor.from_, columns, rows)
     if anchor.kind == "oneCell":
         if anchor.ext is None:
             return None
         return start[0], start[1], anchor.ext[0] / EMU, anchor.ext[1] / EMU
-    end = _at(anchor.to, columns, rows) if anchor.to is not None else None
-    if end is None:
+    if anchor.to is None:
         return None
+    end = _at(anchor.to, columns, rows)
     return start[0], start[1], end[0] - start[0], end[1] - start[1]
