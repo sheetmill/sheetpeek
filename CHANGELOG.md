@@ -36,15 +36,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the axis's place and color; `length` is `end - start`). Extension bars draw solid or fading,
   with a border, with negative values from an axis placed where zero falls (or at the middle),
   their own colors, and right to left; `DataBar` gains the extension's fields under xlio's names.
-  An extension bar with lengths other than 0 and 100 is reported, not drawn. The other outputs
-  report the bars they leave out as `cf.data_bar`.
+  An extension bar with lengths other than 0 and 100 is reported, not drawn. The rich output
+  draws a bar as the background of its share of the cell's characters; the other outputs report
+  the bars they leave out as `cf.data_bar`.
 - Icon sets (`iconSet` rules of Excel 2007's 17 sets and the extension's `3Stars`, `3Triangles`
   and `5Boxes`, and icons chosen one by one, `IconSet.icons`) are computed: `RenderedCell.icon` is an
   `IconDraw` (the set and the icon's index), the icon Excel draws for each number. The HTML
   output draws each icon at the size and place Excel draws it on the sheet's platform (its side
   follows the cell's font size, its height in the cell the vertical alignment), over a data bar,
   in sheetpeek's own artwork in Excel's colors; a left-aligned value starts after its icon, as in
-  Excel, in the layout every output uses. The other outputs report `cf.icon`.
+  Excel, in the layout every output uses. The rich output draws a character standing for each
+  icon, in its color, on the cell's first blank character; the other outputs report `cf.icon`.
   `RenderedCell.value_shown` is false where a bar or icon rule
   hides the value (`showValue="0"`), and the cell then shows no text in any output.
 - `DifferentialFormat.size`, `.vert_align`, `.number_format` and `.h_align`: what a conditional

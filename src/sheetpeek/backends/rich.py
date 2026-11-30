@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any, Literal, TextIO
 
 from sheetpeek._hyperlink import external_url
 from sheetpeek._notices import Support
-from sheetpeek._rendered import Mode, RenderedSheet
+from sheetpeek._rendered import Mode, RenderedCell, RenderedSheet
 from sheetpeek.backends import _support
 from sheetpeek.backends._buttons_text import with_button
 from sheetpeek.backends._outline_text import Gutter
@@ -136,7 +136,13 @@ class RichBackend:
                     chars = cell.lines[line]
                     if buttons and cell.button is not None:
                         chars = with_button(cell, line, row.height, chars)
-                    links.append(text, chars, style, cell.source)
+                    if cell.data_bar is None and cell.icon is None:
+                        links.append(text, chars, style, cell.source)
+                    else:
+                        last = line == row.height - 1
+                        platform = sheet.sheet.platform.name
+                        for piece, piece_style in _decorated(cell, chars, style, last, platform):
+                            links.append(text, piece, piece_style, cell.source)
                     if p < len(row.gaps):
                         gap = row.gaps[p]
                         crossing = gap.lines[line]
@@ -182,6 +188,40 @@ class _Links:
         text.append(chars[:start], style=style)
         text.append(core, style=style + link)
         text.append(chars[end:], style=style)
+
+
+def _decorated(
+    cell: RenderedCell, chars: str, style: Any, last: bool, platform: str
+) -> list[tuple[str, Any]]:
+    """``chars`` in pieces, each with its style, a data bar's and an icon's drawn in.
+
+    A data bar is the background of its share of the cell's characters, an icon a character in
+    its color on the cell's first blank one, on its last line (approximated: the terminal draws
+    in whole characters).
+    """
+    from rich.style import Style
+
+    from sheetpeek.backends.html._icons import glyph
+
+    styles = [style] * len(chars)
+    out = list(chars)
+    bar = cell.data_bar
+    if bar is not None:
+        a, b = round(bar.start * len(chars)), round(bar.end * len(chars))
+        for k in range(a, b):
+            styles[k] = styles[k] + Style(bgcolor=f"#{bar.color}")
+    if cell.icon is not None and last and chars[:1] == " ":
+        found = glyph(cell.icon.icon_set, cell.icon.index, platform)
+        if found is not None:
+            out[0] = found[0]
+            styles[0] = styles[0] + Style(color=f"#{found[1]}")
+    pieces: list[tuple[str, Any]] = []
+    for char, char_style in zip(out, styles, strict=True):
+        if pieces and pieces[-1][1] is char_style:
+            pieces[-1] = (pieces[-1][0] + char, char_style)
+        else:
+            pieces.append((char, char_style))
+    return pieces
 
 
 def _ink(font: Font | None, color: str | None, dark: str | None) -> str | None:

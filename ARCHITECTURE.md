@@ -1915,7 +1915,8 @@ drawn. `_conditional_model.bar_box` places a bar as Excel does on each platform 
 platforms): two units in from the cell's left and top edges, a unit a point on the Mac and a device
 pixel on Windows, in a room the cell's width less three units, its length rounded to a whole unit
 (a half rounded up), the cell's height less four units tall. HTML draws it with that box, fading
-toward white; the outputs that draw no bar report `cf.data_bar`. A bar joined to the extension's
+toward white; rich draws a bar as the background of its share of the cell's characters
+(`cf.data_bar` approximated), the other outputs report `cf.data_bar`. A bar joined to the extension's
 half (`DataBar.extension`; its stops, lengths and options then the extension's) is computed by
 `_cf_scale.bar_draw` into resolved shares (`DataBarDraw.start` and `.end`, left to right on the
 page) as Excel draws it on both platforms (`cf_bars_ext`): `autoMin` and `autoMax` take zero in;
@@ -1942,7 +1943,9 @@ rule that draws a cell's bar or icon has `showValue="0"`, the cell shows no text
 a data bar, `cf_bars_ext`, both platforms). The HTML output draws icons
 (`backends/html/_icons.py`), as an SVG background layer over the data bar and beneath the text,
 in sheetpeek's own artwork in the colors Excel draws (`cf_icons`: Windows' flat colors as
-measured, each Mac icon's median color for its shading); the other outputs report `cf.icon`.
+measured, each Mac icon's median color for its shading); rich draws a character standing for
+the icon in its color on the cell's first blank character (`cf.icon` approximated); the other
+outputs report `cf.icon`.
 `_conditional_model.icon_box` places it as Excel does (`cf_icon_size`, both
 platforms): a square at the cell's left whose side follows the cell's font size, about the size
 itself on the Mac (6.5 pt at 6 pt, 47 at 48) and in whole-pixel steps on Windows (9 pt for 8 to

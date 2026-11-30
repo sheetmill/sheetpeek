@@ -411,3 +411,29 @@ def test_html_draws_an_icon_alone_and_no_layer_without_artwork(tmp_path):
     assert artwork("4Stars", 0, "mac") is None  # no such set
     assert artwork("3Stars", 2, "mac") is not None  # the extension's sets are drawn
     assert artwork("3Arrows", 3, "windows") is None
+
+
+def test_rich_draws_a_bar_s_share_of_the_characters_and_an_icon_s_character(tmp_path):
+    pytest.importorskip("rich")
+    from sheetpeek.backends._support import SHOWN
+    from sheetpeek.backends.rich import RichBackend
+
+    sheet = sheetpeek.read(_book(tmp_path, _icons_and_bars), platform="windows")
+    backend = RichBackend()
+    lines = [line.plain for line in backend.lines(sheet.layout("characters"))]
+    assert [line[0] for line in lines] == ["↓", "→", "↑"]  # 3Arrows, lowest first
+
+    def barred(line):
+        return sum(
+            span.end - span.start
+            for span in line.spans
+            if span.style.bgcolor is not None
+            and span.style.bgcolor.triplet.hex.upper() == "#638EC6"
+        )
+
+    spans = [barred(line) for line in backend.lines(sheet.layout("characters"))]
+    assert spans == [1, 4, 7]  # 10 % to 90 % of 8 characters
+    support = backend.support
+    assert support["cf.data_bar"] != SHOWN
+    assert support["cf.icon"] != SHOWN
+    assert support["cf.icon"].outcome == support["cf.data_bar"].outcome == "approximated"

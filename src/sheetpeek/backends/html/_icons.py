@@ -10,6 +10,7 @@ icon's median color.
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 from urllib.parse import quote
 
@@ -227,6 +228,54 @@ def artwork(icon_set: str, index: int, platform: str) -> str | None:
     if shape is None:
         return None
     return f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'>{shape}</svg>"
+
+
+GLYPHS: dict[str, tuple[str, ...]] = {
+    "Arrows3": ("↓", "→", "↑"),
+    "Arrows4": ("↓", "↘", "↗", "↑"),
+    "Arrows5": ("↓", "↘", "→", "↗", "↑"),
+    "3Flags": ("⚑", "⚑", "⚑"),
+    "3TrafficLights1": ("●", "●", "●"),
+    "3TrafficLights2": ("●", "●", "●"),
+    "4TrafficLights": ("●", "●", "●", "●"),
+    "4RedToBlack": ("●", "●", "●", "●"),
+    "3Signs": ("◆", "▲", "●"),
+    "3Symbols": ("✖", "!", "✔"),
+    "3Symbols2": ("✖", "!", "✔"),
+    "4Rating": ("▂", "▄", "▆", "█"),
+    "5Rating": (" ", "▂", "▄", "▆", "█"),
+    "5Quarters": ("○", "◔", "◑", "◕", "●"),
+    "3Stars": ("☆", "★", "★"),
+    "3Triangles": ("▼", "▬", "▲"),
+    "5Boxes": ("□", "▖", "▌", "▙", "█"),
+}
+"""One character standing for each icon, for outputs drawn in characters."""
+
+
+def glyph(icon_set: str, index: int, platform: str) -> tuple[str, str] | None:
+    """A character standing for ``icon_set``'s icon ``index``, and its color (``RRGGBB``).
+
+    The color is the artwork's: a rating's or a box set's filled color (the character shows how
+    many), a star's gold (its outline's gray when empty), else the one color the icon is drawn
+    in. ``None`` where there is no artwork.
+    """
+    svg = artwork(icon_set, index, platform)
+    if svg is None:
+        return None
+    colors = PALETTES.get(platform, PALETTES["windows"])
+    name = icon_set[1:]
+    key = f"Arrows{icon_set[0]}" if name in ("Arrows", "ArrowsGray") else icon_set
+    if icon_set in ("4Rating", "5Rating"):
+        color = colors["rating"][0]
+    elif icon_set == "5Boxes":
+        color = colors["boxes"][0]
+    elif icon_set == "3Stars":
+        color = colors["stars"][0 if index else 1]
+    else:
+        neutral = ("FFFFFF", "404040", "727272")
+        color = next(c for c in re.findall(r"(?:fill|stroke)='#([0-9A-F]{6})'", svg)
+                     if c not in neutral)  # fmt: skip
+    return GLYPHS[key][index], color
 
 
 def layer(platform: str, row: RenderedRow, cell: RenderedCell, icon: IconDraw) -> Layer | None:
