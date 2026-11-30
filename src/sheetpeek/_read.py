@@ -61,6 +61,7 @@ from sheetpeek._page import MAX_COLUMN, MAX_ROW, manual_breaks, print_areas
 from sheetpeek._picture_model import Image, Picture
 from sheetpeek._platform import PlatformLike, covers, regional
 from sheetpeek._platform import resolve as resolve_platform
+from sheetpeek._read_comments import read_comments
 from sheetpeek._read_conditional import read_conditional
 from sheetpeek._read_filters import read_autofilters
 from sheetpeek._read_links import Found as Links
@@ -494,6 +495,7 @@ class Book:
                     if self._info.show_objects != "none"  # Excel hides every object
                     else ()
                 )
+                comments, threads = read_comments(source, self._comment_spans)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()
                 cells = self._grid(kept, ref, structure, notes) if ref else ()
@@ -541,6 +543,8 @@ class Book:
             tables=tables,
             conditional_formats=conditional,
             pictures=pictures,
+            comments=comments,
+            threaded_comments=threads,
             table_styles=table_styles,
             notices=notes.notices(),
             max_cells=self._limits.max_cells,
@@ -985,6 +989,33 @@ class Book:
         if not crosses:
             self._run_cache[id(rich)] = (rich, font, runs)  # the string keeps its id from reuse
         return runs
+
+    def _comment_spans(self, rich: xlio.RichString | None) -> tuple[TextSpan, ...]:
+        """A note's runs in their fonts, adjacent runs in one font joined.
+
+        A run with properties is resolved as a cell's is; one without takes the Normal font
+        (unverified, no capture in this repository yet: Excel writes every run of a note it
+        makes with properties). A note's runs are not entries of the cells' font table.
+        """
+        if rich is None:
+            return ()
+        runs = rich.runs or (xlio.Run(rich.text),)
+        spans: list[TextSpan] = []
+        for run in runs:
+            if run.font is None:
+                own = self._normal_font
+            else:
+                own = font_aspect.to_font(
+                    run.font, self._normal_font, self._cell_color, self._theme_fonts
+                )
+            if not run.text:
+                continue
+            text = whole_characters(run.text)
+            if spans and spans[-1].font == own:
+                spans[-1] = TextSpan(spans[-1].text + text, own)
+            else:
+                spans.append(TextSpan(text, own))
+        return tuple(spans)
 
     def _cut(self) -> int:
         """The first font table entry Excel draws in ``CUT_FONT`` on this platform.

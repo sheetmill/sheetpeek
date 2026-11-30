@@ -710,6 +710,28 @@ def picture_svg(tmp_path):
     return _picture(tmp_path, svg=body)
 
 
+def _note(tmp_path, **fields):
+    from capture.notes import Note, Run, add_notes
+
+    wb = openpyxl.Workbook()
+    wb.active["A1"] = "x"
+    path = save(wb, tmp_path / "book.xlsx")
+    add_notes(path, [Note("A1", (Run(fields.pop("text", "a note")),), visible=True, **fields)])
+    return path
+
+
+def note_author(tmp_path):
+    return _note(tmp_path, author=PAYLOAD)
+
+
+def note_text(tmp_path):
+    return _note(tmp_path, text=PAYLOAD)
+
+
+def note_fill(tmp_path):
+    return _note(tmp_path, fill=escape(PAYLOAD).replace('"', "&quot;"))
+
+
 SOURCES = [
     inline, cached, computed, error_text, error_shaped, date_text, shared, escaped_in_file,
     line_breaks, wrapped, filled_alignment, justified, spilled_left, merged, filled_and_bordered,
@@ -725,6 +747,7 @@ SOURCES = [
     theme_dark, table_name, table_style_name, table_column_name, table_totals_label,
     table_dxf_rgb, table_own_style_name,
     picture_description, picture_name, picture_content_type, picture_sniffed_type, picture_svg,
+    note_author, note_text, note_fill,
 ]  # fmt: skip
 # Whichever of these openpyxl validates, it refuses when it loads the file: nothing is shown.
 BACKENDS = {
@@ -773,6 +796,7 @@ REACHES = {
         "other_sheet_name", "theme_dark", "table_name", "table_style_name", "table_column_name",
         "table_totals_label", "table_dxf_rgb", "table_own_style_name",
         "picture_name", "picture_content_type", "picture_sniffed_type", "picture_svg",
+        "note_author", "note_text", "note_fill",  # notes are not drawn yet
     },
     "attribute": {
         "normal_font_name", "hyperlink_target", "hyperlink_mailto", "hyperlink_tooltip",

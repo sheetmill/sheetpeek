@@ -71,6 +71,7 @@ LABELS: dict[str, tuple[str, ...]] = {
     ),
     "src/sheetpeek/_layout.py": ("Normal font's (unverified, no capture in this repository yet).",),
     "src/sheetpeek/_read.py": (
+        "(unverified, no capture in this repository yet: Excel writes every run of a note it",
         "``windows/font_faces``, ``windows/font_aptos``; Excel's own test is unverified, as the",
     ),
     "src/sheetpeek/_rows.py": (

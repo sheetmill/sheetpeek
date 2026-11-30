@@ -2082,8 +2082,17 @@ Pictures inside a group are not read yet: the reader reports them (`drawing.pict
 
 A note (the comments part, its box in the legacy VML drawing) and a threaded comment (the
 threaded comments part, its persons in the workbook's persons part, and a placeholder note of
-author `tc={id}` beside it for older Excel) are reported, not read into the model yet: the
-reader's `comment` and `comment.threaded` notices count them on their cells.
+author `tc={id}` beside it for older Excel) are read into `Sheet.comments` of `Comment` (what
+Excel calls a note) and `Sheet.threaded_comments` of `ThreadedComment`, the fields under xlio's
+names (`_read_comments`). A `Comment` joins xlio's `Comment` and its box's `VmlShape`, as `Picture`
+joins its drawing object and picture: the box is the VML shape of object type `Note` at the note's
+row and column, its `anchor`, `visible`, `style`, `attributes` (where `fillcolor` is), `fill`,
+`stroke` and `shadow` as xlio gives them. A note's text is in runs (`TextSpan`), a run with
+properties resolved as a cell's is, one without in the Normal font (unverified, no capture in this
+repository yet); a note's runs are not entries of the cells' font table. A thread's placeholder
+note stays in `comments` as the file holds it. The notes are not drawn yet: the reader's `comment`
+and `comment.threaded` notices count them on their cells, every note of the sheet when no range
+is given.
 
 What Excel draws, on both platforms unless a platform is named (`note_marks`, `note_boxes` and
 their Windows twins, the parts written as Excel writes them by `capture/notes.py`):

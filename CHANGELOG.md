@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cannot be read (its part missing, or the book closed before rendering: `picture.unread`) are
   drawn as an empty box. The other outputs draw no pictures and report them (`picture`). A
   workbook that hides its objects (`showObjects="none"`) has no pictures.
+- `Sheet.comments`: the sheet's notes in file order, each a `Comment` (what Excel calls a note)
+  whose fields take xlio's names: its cell, author, text in runs (`TextSpan`) and `uid`, and its
+  box from the VML drawing (`anchor`, `visible`, `style`, `attributes`, `fill`, `stroke`,
+  `shadow`); and `Sheet.threaded_comments`, each a `ThreadedComment` (cell, ids, person, date,
+  `done`, text). Notes are not drawn yet and stay reported.
 - `Sheet.conditional_formats`: the sheet's conditional formatting rules whose ranges touch the range
   read, by priority, each a `ConditionalRule` (priority, type, areas, `stop_if_true`, its format,
   formulas, `cellIs` operator, `time_period`, `color_scale`, and `status`, whether sheetpeek
