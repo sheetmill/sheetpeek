@@ -566,7 +566,8 @@ area to both sides, a blocked side cut.
 the default width and marks `added` (`range_edge="extend"`, the default; the alternatives are in
 §9). Columns are added only past the used range, where the sheet is known to be empty; where an
 explicit `ref` cuts through the data, the spill is clipped at the edge, because the cells beyond
-it were not read.
+it were not read. A picture reaching past the range extends it the same way, by columns and
+rows (`RenderedRow.added`, at the default height; §4.22).
 
 Layout computes spill in the mode's units: points with xlformat's glyph measure in `excel` mode
 (§3.6), characters in `characters` mode.
@@ -2029,11 +2030,16 @@ on loading; a hidden picture is not drawn. Excel snaps each edge to a device pix
 on the Mac, three quarters on Windows); measured against the cells' gridlines on screen, a box's
 top and bottom lie a device pixel above the layout's on the Mac and at them on Windows (the
 median of each), its sides at the layout's on both; the layout
-keeps exact points, and an output snaps them to its own pixels. A corner past the range lies on
-the columns and rows beyond it at their default sizes, as the columns added for spilled text are
-(§4.1): the range was not read past its edge. A picture that reaches past the range is drawn as far
-as its edge and reported `picture.cut`; one wholly outside it (or an absolute one in a range that
-does not start at A1) is reported `picture.outside`. A picture scales with the sheet's zoom on both
+keeps exact points, and an output snaps them to its own pixels. A picture reaching past the used
+range extends the range, as spilled text does (`range_edge`, §4.1): empty columns at the default
+width and empty rows at the default height (`RenderedRow.added`) are added as far as the picture
+reaches (`_pass_pictures.reach`, walking a one-cell picture's size and an absolute one's place over
+the range's sizes and the default ones beyond, clamped to the sheet's grid), at most
+`_excel.PICTURE_CELLS` empty cells, so that a picture anchored far from the data costs nothing.
+Where a given range cuts through the data, or past that bound, a corner past the range lies on
+the columns and rows beyond it at their default sizes, the picture is drawn as far as the range's
+edge and reported `picture.cut`; one wholly outside it (or an absolute one in a range that does not
+start at A1) is reported `picture.outside`. A picture scales with the sheet's zoom on both
 platforms (`picture_zoom`): at zoom 200 each edge lies where it does at 100 in sheet points, within
 a device pixel of the layout's box, so an output draws the box at its own zoom (HTML's `zoom`).
 
@@ -2924,8 +2930,9 @@ with one right answer are not listed: Excel's behavior is the only rendering (hi
 crossed whatever they hold, three Normal-font spaces per indent level, a merge's text at the bottom by default).
 
 **Spill at the edge of the range** (`range_edge`; §4.1). Default `"extend"`: empty
-columns at the default width past the used range, marked `added`. One option for text and, when
-drawn, objects reaching past the edge (decided), hence its general name.
+columns at the default width past the used range, marked `added`, and for a picture empty
+columns and rows (§4.22). One option for text and objects reaching past the edge, hence its
+general name.
 - *Alternatives:* `"margin"` (a borderless overflow margin past the last column, not a column);
   `"widen"` (the last column widened to hold its spill); `"clip"`, with an `ellipsis` of `"…"`,
   `"..."` or a custom string.

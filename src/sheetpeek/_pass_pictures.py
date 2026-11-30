@@ -10,6 +10,7 @@ drawn. As captured on both platforms (``picture_place``).
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, TypeAlias
 
@@ -17,12 +18,14 @@ import xlformat
 import xlio
 
 from sheetpeek._model import Row
+from sheetpeek._page import MAX_COLUMN, MAX_ROW
 from sheetpeek._picture_model import Picture, PictureDraw
 from sheetpeek._read_pictures import Loader
 from sheetpeek._rows import row_height
 
 if TYPE_CHECKING:
     from sheetpeek._layout import Draft
+    from sheetpeek._model import Sheet
     from sheetpeek._rendered import RenderedSheet
 
 EMU = 12_700
@@ -81,9 +84,10 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
 def pictures_pass(draft: Draft) -> None:
     """Each picture of the sheet the rendered range shows, placed, in z-order.
 
-    A corner past the range lies on the columns and rows beyond it at their default sizes, as
-    the columns added for spilled text are (``range_edge``): the range was not read past its
-    edge. A picture that reaches past the range is drawn as far as its edge, and reported.
+    The layout has added columns and rows past the used range as far as the pictures reach
+    (``reach``, ``range_edge``). Where it did not (a given range cutting through the data, or too
+    many cells), a corner past the range lies on the columns and rows beyond it at their default
+    sizes, and the picture is drawn as far as the range's edge and reported.
     """
     sheet = draft.sheet
     if draft.mode != "excel" or not sheet.pictures or not draft.rows or not draft.columns:
@@ -245,3 +249,74 @@ def point(found: Frame, u: float, v: float) -> tuple[float, float]:
         cx + dx * math.cos(turn) - dy * math.sin(turn),
         cy + dx * math.sin(turn) + dy * math.cos(turn),
     )
+
+
+def reach(
+    sheet: Sheet,
+    columns: Callable[[int], float],
+    rows: Callable[[int], float],
+    from_a1: bool,
+) -> tuple[int, int, int, int] | None:
+    """The cells the sheet's shown pictures cover, or ``None`` without one.
+
+    First column, first row, last column and last row, 1-based; ``columns`` and ``rows`` give an
+    index's size in points.
+
+    A one-cell picture's size and an absolute one's place are walked over the sizes, clamped to
+    the sheet's grid, so that no number in the file can ask for more of it.
+    """
+    found = None
+    for picture in sheet.pictures:
+        anchor = picture.anchor
+        if picture.hidden:
+            continue
+        if anchor.kind == "absolute":
+            if anchor.pos is None or anchor.ext is None or not from_a1:
+                continue
+            c0, x = _walk(columns, 1, anchor.pos[0] / EMU, MAX_COLUMN)
+            r0, y = _walk(rows, 1, anchor.pos[1] / EMU, MAX_ROW)
+            c1 = _walk(columns, c0, x + anchor.ext[0] / EMU, MAX_COLUMN, last=True)[0]
+            r1 = _walk(rows, r0, y + anchor.ext[1] / EMU, MAX_ROW, last=True)[0]
+        elif anchor.from_ is None:
+            continue
+        else:
+            c0 = min(anchor.from_.column + 1, MAX_COLUMN)
+            r0 = min(anchor.from_.row + 1, MAX_ROW)
+            if anchor.kind == "oneCell":
+                if anchor.ext is None:
+                    continue
+                dx = max(anchor.from_.column_offset, 0) / EMU + anchor.ext[0] / EMU
+                dy = max(anchor.from_.row_offset, 0) / EMU + anchor.ext[1] / EMU
+                c1 = _walk(columns, c0, dx, MAX_COLUMN, last=True)[0]
+                r1 = _walk(rows, r0, dy, MAX_ROW, last=True)[0]
+            elif anchor.to is None:
+                continue
+            else:  # a corner on a cell's edge ends the box in the cell before
+                c1 = min(anchor.to.column + (anchor.to.column_offset > 0), MAX_COLUMN)
+                r1 = min(anchor.to.row + (anchor.to.row_offset > 0), MAX_ROW)
+        box = (c0, r0, max(c0, c1), max(r0, r1))
+        found = box if found is None else (
+            min(found[0], box[0]), min(found[1], box[1]),
+            max(found[2], box[2]), max(found[3], box[3]),
+        )  # fmt: skip
+    return found
+
+
+def _walk(
+    size: Callable[[int], float], start: int, distance: float, end: int, last: bool = False
+) -> tuple[int, float]:
+    """The index ``distance`` points on from ``start``'s near edge, and how far into it.
+
+    With ``last``, a distance that ends on an edge ends in the index before it. Sizes repeat past
+    a few thousand indices (the default size past the range read), so the walk divides there.
+    """
+    index, left = start, max(distance, 0.0)
+    for _ in range(4096):
+        width = size(index)
+        if left < width or (last and left <= width) or index >= end:
+            return index, left
+        left -= width
+        index += 1
+    width = size(index) or 1.0
+    steps = int(left // width)
+    return min(index + steps, end), left - steps * width

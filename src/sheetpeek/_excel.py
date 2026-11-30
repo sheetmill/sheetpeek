@@ -35,6 +35,7 @@ from sheetpeek._layout import (
 )
 from sheetpeek._model import Column, Font, Row, Sheet
 from sheetpeek._pass_borders import slant_shift, slants
+from sheetpeek._pass_pictures import reach
 from sheetpeek._rendered import RenderedCell, RenderedColumn, RenderedRow, TextRun
 from sheetpeek._rows import (
     TALLEST_ROW,
@@ -114,6 +115,9 @@ def lay_out(draft: Draft) -> tuple[tuple[RenderedColumn, ...], tuple[RenderedRow
         return _placed(rendered), ()
     # Added columns are at the default width; a text spills at most twice a digit per character.
     before, after = _edge_columns(sheet, max(1, int(base.points // (2 * base.digit_width))))
+    grown = _picture_edges(sheet, columns, rows, metrics, len(before) + len(after))
+    before, after, keep = _with_columns(before, after, grown)
+    rows = [*grown[2], *rows, *grown[3]]
     every = before + columns + after
     widths = [_points(c, metrics) for c in every]
     added = set(range(len(before))) | set(range(len(before) + len(columns), len(every)))
@@ -146,6 +150,8 @@ def lay_out(draft: Draft) -> tuple[tuple[RenderedColumn, ...], tuple[RenderedRow
         return blocks[key]
 
     grid.units = units
+    grid.added_rows = set(range(len(grown[2]))) | set(range(len(rows) - len(grown[3]), len(rows)))
+    grid.keep = {p for p, c in enumerate(every) if c.index in keep}
     read = [p for p in range(len(every)) if p not in added]
     # Hidden columns the grid leaves out still set each row's bottom (captured, row_bottoms).
     shown = {c.index for c in every}
@@ -469,6 +475,71 @@ def _upright_height(width: float, size: float) -> float:
     return min(TALLEST_ROW, whole + max(0, whole // 30 - 2) + pad)
 
 
+PICTURE_CELLS = 100_000
+"""The most empty cells added past the range to show pictures: a picture anchored far from the
+data (a file can say a billion rows down) is cut at the range's edge instead."""
+
+
+def _picture_edges(
+    sheet: Sheet, columns: list[Column], rows: list[Row], metrics: Any, spilled: int
+) -> tuple[list[Column], list[Column], list[Row], list[Row]]:
+    """Empty columns and rows past the range, at the default sizes, as far as pictures reach.
+
+    Only past the edge of the used range, as for spilled text (``range_edge``): a range that cuts
+    through the data cuts the picture (``picture.cut``). Columns before and after, rows before
+    and after; none when they would add more than ``PICTURE_CELLS`` empty cells or the grid would
+    pass the sheet's ``max_cells``, the picture then cut at the range's edge and reported.
+    """
+    ref, used = sheet.ref, sheet.used_range
+    if not sheet.pictures or ref is None or used is None:
+        return [], [], [], []
+    known = {c.index: _points(c, metrics) for c in columns}
+    default = float(metrics(Column(1)).points)
+    heights = {r.index: row_height(r, sheet) for r in rows}
+    standard = row_height(Row(1), sheet)
+
+    def width(index: int) -> float:
+        return known.get(index, 0.0 if ref.min_col <= index <= ref.max_col else default)
+
+    def height(index: int) -> float:
+        return heights.get(index, 0.0 if ref.min_row <= index <= ref.max_row else standard)
+
+    found = reach(sheet, width, height, ref.min_col == 1 and ref.min_row == 1)
+    if found is None:
+        return [], [], [], []
+    c0, r0, c1, r1 = found
+    left = range(c0, ref.min_col) if ref.min_col <= used.min_col else range(0)
+    right = range(ref.max_col + 1, c1 + 1) if ref.max_col >= used.max_col else range(0)
+    up = range(r0, ref.min_row) if ref.min_row <= used.min_row else range(0)
+    down = range(ref.max_row + 1, r1 + 1) if ref.max_row >= used.max_row else range(0)
+    wide = len(columns) + max(len(left) + len(right), spilled)
+    tall = len(rows) + len(up) + len(down)
+    added = wide * tall - len(columns) * len(rows)
+    if added > PICTURE_CELLS or (sheet.max_cells is not None and wide * tall > sheet.max_cells):
+        return [], [], [], []
+    return (
+        [Column(i) for i in left],
+        [Column(i) for i in right],
+        [Row(i) for i in up],
+        [Row(i) for i in down],
+    )
+
+
+def _with_columns(
+    before: list[Column],
+    after: list[Column],
+    grown: tuple[list[Column], list[Column], list[Row], list[Row]],
+) -> tuple[list[Column], list[Column], set[int]]:
+    """Spilled text's and pictures' added columns together, and the pictures' indices."""
+    keep = {c.index for c in (*grown[0], *grown[1])}
+    if grown[0] and (not before or grown[0][0].index < before[0].index):
+        before = [Column(i) for i in range(grown[0][0].index, grown[0][-1].index + 1)]
+    if grown[1] and (not after or grown[1][-1].index > after[-1].index):
+        start = after[0].index if after else grown[1][0].index
+        after = [Column(i) for i in range(start, grown[1][-1].index + 1)]
+    return before, after, keep
+
+
 def _points(column: Column, metrics: Any) -> float:
     return 0.0 if _column_hidden(column) else float(metrics(column).points)
 
@@ -577,6 +648,7 @@ class _Points:
         spans.extend(self.slant_spans(origins))
         real = [p for p in range(len(grid.columns)) if p not in grid.added]
         reached = [p for low, high in spans for p in (low, high) if p in grid.added]
+        reached += grid.keep  # the columns added for a picture
         kept = list(range(min([*reached, real[0]]), max([*reached, real[-1]]) + 1))
         check_area(grid.sheet, len(grid.rows), len(kept))
         x0 = self.xs[kept[0]]
@@ -618,6 +690,7 @@ class _Points:
                     self.heights[i],
                     row_runs,
                     tuple((i, p) in crossed for p in kept[:-1]),
+                    i in grid.added_rows,
                 )
             )
         return tuple(result), kept

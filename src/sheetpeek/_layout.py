@@ -583,6 +583,8 @@ class _Grid:
         self.rows = rows
         self.columns = columns
         self.added = added  # positions of the empty columns added past the range
+        self.added_rows: set[int] = set()  # positions of the empty rows added past the range
+        self.keep: set[int] = set()  # added columns' positions a picture reaches (excel mode)
         self.empty_style = CellStyle("General", sheet.normal_font)
         self.characters = characters
         self.gap = gap
@@ -614,13 +616,13 @@ class _Grid:
 
     def cell(self, i: int, p: int) -> Cell:
         """The cell at grid position (i, p), in its displayed style."""
-        if p in self.added:
+        if p in self.added or i in self.added_rows:
             return Cell(self.rows[i].index, self.columns[p].index, None, "empty", self.empty_style)
         return self.at(self.rows[i].index, self.columns[p].index)
 
     def file_cell(self, i: int, p: int) -> Cell:
         """The cell at grid position (i, p) as the file states it."""
-        if p in self.added:
+        if p in self.added or i in self.added_rows:
             return Cell(self.rows[i].index, self.columns[p].index, None, "empty", self.empty_style)
         return self.sheet.cell(self.rows[i].index, self.columns[p].index)
 

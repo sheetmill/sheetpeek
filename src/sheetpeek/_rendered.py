@@ -30,10 +30,9 @@ if TYPE_CHECKING:
 
 Mode: TypeAlias = Literal["excel", "characters", "none"]
 RangeEdge: TypeAlias = Literal["extend"]
-"""What spilled text does at the edge of the range read. Only ``"extend"`` exists so far (see
-``Sheet.layout``); the planned alternatives are listed in ``ARCHITECTURE.md`` ("Planned
-options"). Pictures do not extend the range yet: one reaching past it is drawn as far as its edge
-and reported (``picture.cut``)."""
+"""What spilled text and pictures do at the edge of the range read. Only ``"extend"`` exists so
+far (see ``Sheet.layout``); the planned alternatives are listed in ``ARCHITECTURE.md`` ("Planned
+options")."""
 SpillEdge: TypeAlias = RangeEdge
 """Deprecated: ``RangeEdge`` under its former name; removed in 1.0."""
 Alignment: TypeAlias = Literal["left", "center", "right", "fill", "justify", "distributed"]
@@ -211,6 +210,8 @@ class RenderedRow:
     crossed: tuple[bool, ...] = ()
     """In ``excel`` mode, per boundary between two visible cells, whether text or a merge
     crosses it, so that no vertical gridline is drawn there."""
+    added: bool = False
+    """An empty row past the range read, added at the default height to show a picture."""
 
 
 @dataclass(frozen=True, slots=True)

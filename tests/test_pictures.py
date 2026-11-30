@@ -78,11 +78,19 @@ def test_a_sheet_without_a_drawing_has_no_pictures(tmp_path):
     assert sheetpeek.read(tmp_path / "plain.xlsx").pictures == ()
 
 
-def test_a_picture_anchored_outside_the_range_is_reported(book):
-    sheet = sheetpeek.read(book, ref="A1:B2")
-    rendered = sheet.layout("excel")
+def test_a_picture_anchored_outside_a_range_cutting_the_data_is_reported(book, tmp_path):
+    path = tmp_path / "cut.xlsx"
+    path.write_bytes(book.read_bytes())
+    wb = openpyxl.load_workbook(path)
+    wb.active["H12"] = "data past the pictures"  # the range A1:B2 now cuts through the data
+    wb.save(tmp_path / "plain.xlsx")
+    add_pictures(tmp_path / "plain.xlsx", [
+        Pic("twoCell", (2, 0, 3, 0), (4, 10 * EMU, 6, 0), image=QUAD),
+        Pic("absolute", pos=(100 * EMU, 200 * EMU), ext=(40 * EMU, 20 * EMU), image=QUAD),
+    ])  # fmt: skip
+    rendered = sheetpeek.read(tmp_path / "plain.xlsx", ref="A1:B2").layout("excel")
     assert rendered.pictures == ()
-    # the two-cell picture's anchor and the absolute one lie past B2; the one-cell is hidden
+    assert not any(r.added for r in rendered.rows)
     found = [n for n in rendered.notices if n.code == "picture.outside"]
     assert sum(n.count for n in found) == 2  # one notice a picture, named
 
@@ -216,18 +224,45 @@ def test_outputs_that_draw_no_pictures_report_them_once(tmp_path):
         assert (found["picture"].outcome, found["picture"].count) == ("omitted", 2)
 
 
-def test_a_picture_reaching_past_the_range_is_cut_at_its_edge(tmp_path):
-    path = _book(tmp_path, Pic("twoCell", (1, 0, 1, 0), (5, 0, 3, 0), image=QUAD), cells="A1:C3")
+def test_a_picture_past_the_used_range_extends_it(tmp_path):
+    path = _book(tmp_path, Pic("twoCell", (1, 0, 1, 0), (5, 0, 4, 0), image=QUAD), cells="A1:C3")
     sheet = sheetpeek.read(path)
     rendered = sheet.layout("excel")
+    # B2 to E4, the cells it covers: columns D and E and row 4 are added, empty, at the
+    # default sizes, as columns are for spilled text
+    assert [(c.index, c.added) for c in rendered.columns] == [
+        (1, False), (2, False), (3, False), (4, True), (5, True)]  # fmt: skip
+    assert [(r.index, r.added) for r in rendered.rows] == [
+        (1, False), (2, False), (3, False), (4, True)]  # fmt: skip
+    assert rendered.rows[3].height_pt == 15.0
+    assert all(c.cell.kind == "empty" for c in rendered.rows[3].cells)
     [draw] = rendered.pictures
-    # B2 to F4: D to F lie past the range at the default width
+    assert (draw.left, draw.top, draw.width, draw.height) == (48.0, 15.0, 192.0, 45.0)
+    assert not [n for n in rendered.notices if n.code.startswith("picture")]
+    page = _html(sheet)
+    assert 'class="sp-pictures" style="left:0px;top:0px;width:320px;height:80px"' in page
+
+
+def test_a_given_range_cutting_the_data_cuts_the_picture(tmp_path):
+    path = _book(tmp_path, Pic("twoCell", (1, 0, 1, 0), (5, 0, 3, 0), image=QUAD), cells="A1:F8")
+    rendered = sheetpeek.read(path, ref="A1:C3").layout("excel")
+    assert not any(c.added for c in rendered.columns)
+    assert not any(r.added for r in rendered.rows)
+    [draw] = rendered.pictures
+    # B2 to F4: D to F lie past the range at the default width, cut at its edge
     assert (draw.left, draw.top, draw.width, draw.height) == (48.0, 15.0, 192.0, 30.0)
     assert [n.code for n in rendered.notices] == ["picture.cut"]
-    page = _html(sheet)
+    page = _html(sheetpeek.read(path, ref="A1:C3"))
     assert 'class="sp-pictures" style="left:0px;top:0px;width:192px;height:60px"' in page
-    [(_, _, _, style)] = _images(page)
-    assert style == "left:64px;top:20px;width:256px;height:40px"
+
+
+def test_a_picture_too_far_from_the_data_is_cut_not_reached(tmp_path):
+    # Reaching row 100,000 would add 5 by 99,997 empty cells: past PICTURE_CELLS
+    path = _book(tmp_path, Pic("twoCell", (1, 0, 1, 0), (2, 0, 99_999, 0), image=QUAD),
+                 cells="A1:E3")  # fmt: skip
+    rendered = sheetpeek.read(path).layout("excel")
+    assert len(rendered.rows) == 3
+    assert [n.code for n in rendered.notices] == ["picture.cut"]
 
 
 def test_a_picture_starting_before_the_range_is_cut_at_its_edge(tmp_path):
@@ -274,3 +309,33 @@ def test_html_draws_a_picture_at_its_zoom(tmp_path):
     path = _book(tmp_path, Pic("twoCell", (1, 0, 1, 0), (3, 0, 4, 0), image=QUAD))
     [(_, _, _, style)] = _images(_html(sheetpeek.read(path), zoom=200))
     assert style == "left:128px;top:40px;width:256px;height:120px"
+
+
+def test_rows_added_for_a_picture_draw_with_every_feature_of_the_page(tmp_path):
+    from openpyxl.formatting.rule import DataBarRule
+    from openpyxl.styles import Border, Side
+    from openpyxl.worksheet.table import Table
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    for row in range(1, 5):
+        ws.append([f"h{row}", row, row * 2])
+    thick = Side("thick")
+    ws["C4"].border = Border(bottom=thick, right=thick)
+    ws.add_table(Table(displayName="T", ref="A1:C3"))
+    ws.conditional_formatting.add("B2:B4", DataBarRule("min", None, "max", None, "FF638EC6"))
+    ws.row_dimensions.group(2, 3, outline_level=1)
+    ws.freeze_panes = "B2"
+    path = tmp_path / "features.xlsx"
+    wb.save(path)
+    add_pictures(path, [Pic("twoCell", (1, 0, 2, 0), (5, 0, 7, 0), image=QUAD)])
+    sheet = sheetpeek.read(path)
+    rendered = sheet.layout("excel")
+    assert [r.index for r in rendered.rows if r.added] == [5, 6, 7]
+    assert [c.index for c in rendered.columns if c.added] == [4, 5]
+    for options in ({}, {"column_headings": True, "row_headings": True}, {"freeze": "static"}):
+        page = _html(sheet, **options)
+        assert len(_images(page)) >= 1, options
+    for name in ("text", "rich", "markdown", "csv"):
+        pytest.importorskip("rich") if name == "rich" else None
+        sheetpeek.render(sheet, name, on_notice="ignore")

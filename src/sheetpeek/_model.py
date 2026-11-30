@@ -474,11 +474,13 @@ class Sheet:
             scale: Multiplies every column's width in characters (``characters`` mode only).
                 A column is never wider than 255 characters, Excel's own limit.
             max_width: Caps every column's width in characters (``characters`` mode only).
-            range_edge: What text spilling past the edge of the range does. ``"extend"`` (the
-                default, as Excel shows it) adds empty columns at the default width past the
-                range, marked ``added``, as far as the spill reaches. Columns are added only past
-                the used range, where the sheet is known to be empty; a range that cuts through
-                the data clips the spill at its edge.
+            range_edge: What text spilling past the edge of the range, and a picture reaching
+                past it, do. ``"extend"`` (the default, as Excel shows it) adds empty columns at
+                the default width past the range, marked ``added``, as far as the spill reaches,
+                and in ``excel`` mode empty columns and rows (``RenderedRow.added``, at the
+                default height) as far as a picture reaches. They are added only past the used
+                range, where the sheet is known to be empty; a range that cuts through the data
+                clips the spill and cuts the picture at its edge.
             spill_edge: Deprecated: ``range_edge`` under its former name, with a
                 :class:`DeprecationWarning`; removed in 1.0.
 

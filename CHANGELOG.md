@@ -14,8 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   demand from the open book with `Book.image`; `sheetpeek.read` reads the images of the sheet it
   returns before it closes the file. The `excel` layout places them as Excel does on both
   platforms (`RenderedSheet.pictures` of `PictureDraw`: the picture and its box in points). A
-  corner past the range lies on the columns and rows beyond it at their default sizes; a picture
-  that reaches past the range is reported `picture.cut`, one wholly outside it `picture.outside`.
+  picture reaching past the used range extends it as spilled text does: empty columns and rows
+  at the default sizes, the rows marked by the new `RenderedRow.added`, up to 100,000 empty
+  cells. A picture cut by a given range is drawn as far as its edge and reported `picture.cut`,
+  one wholly outside it `picture.outside`.
 - The HTML output draws pictures over the cells, in z-order, each an `<img>` with its image as a
   `data:` URI (its SVG version where it has one, as Excel draws it; the type taken from the
   image's bytes) and its alt text, cut at the edge of the range. Crop, rotation and flips are
