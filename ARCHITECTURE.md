@@ -1995,8 +1995,8 @@ placement in every output, as the cell's own would.
 Captured on both platforms, which agree cell for cell (`cf_rules`, `cf_stacking`, §4.9): the cells
 `cellIs` and `expression` rules mark over numbers, numbers as text, text, logicals, blanks and
 errors, a rule's relative references measured from the top-left of the box around all its areas
-whatever their order (280 cells as sheetpeek marks them but one: Excel's `COUNTIF` with a number
-criterion also counts that number stored as text, xlrecalc's does not), and the cells the text,
+whatever their order (all 280 cells as sheetpeek marks them, `COUNTIF` with a number criterion
+counting that number stored as text too, as Excel's does), and the cells the text,
 blank and error rules mark (92 cells as sheetpeek marks them but two: `notContainsBlanks` marks an
 error cell, where its formula `LEN(TRIM(c))>0` gives an error), and the dates the ten time periods
 mark around the day of the capture (143 cells as sheetpeek marks them), and every color scale's

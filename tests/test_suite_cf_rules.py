@@ -30,8 +30,6 @@ KNOWN = {
     (platform, cell): reason
     for platform in ("mac", "windows")
     for cell, reason in {
-        "D28": 'COUNTIF($B28:$K28,D28) with D28 the number 3 counts the text "3" in G28 in '
-        "Excel (two, so the cell is marked); xlrecalc's COUNTIF counts the number only",
         **{
             cell: f"notContainsBlanks marks the error in {cell} in Excel, where its formula "
             "LEN(TRIM(c))>0 gives an error: the rule's own semantics, not its formula's, which "
