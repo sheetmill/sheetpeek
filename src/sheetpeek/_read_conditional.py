@@ -25,6 +25,14 @@ from sheetpeek._style.fill import color
 
 _MAX_ROW, _MAX_COL = 1_048_576, 16_384
 _AREA = re.compile(r"^\$?([A-Za-z]{1,3})?\$?(\d{1,7})?(?::\$?([A-Za-z]{1,3})?\$?(\d{1,7})?)?$")
+TYPES = frozenset({
+    "expression", "cellIs", "colorScale", "dataBar", "iconSet", "top10", "uniqueValues",
+    "duplicateValues", "containsText", "notContainsText", "beginsWith", "endsWith",
+    "containsBlanks", "notContainsBlanks", "containsErrors", "notContainsErrors", "timePeriod",
+    "aboveAverage",
+})  # fmt: skip
+"""Excel's rule types (ECMA-376's ``ST_CfType``). A rule of another type, which a newer Excel or
+a hand-written file can hold, xlio reads with no type and sheetpeek leaves out, reported ``cf``."""
 FORMULA_TYPES = (
     "expression",
     "containsText",

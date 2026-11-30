@@ -412,12 +412,19 @@ def _sheet_views(context: SheetContext, child: ET.Element) -> None:
 
 @rule("conditionalFormatting")
 def _conditional(context: SheetContext, child: ET.Element) -> None:
-    # The types the layout draws are reported there, where one cannot be computed (§4.21).
-    from sheetpeek._read_conditional import COMPUTED
+    # A rule of a type Excel knows is reported by the layout where it cannot be computed
+    # (§4.21); one of another type is left out, reported here.
+    _unknown_rules(context.collector, child.iter(f"{{{_MAIN}}}cfRule"))
 
-    rules = child.iter(f"{{{_MAIN}}}cfRule")
-    if count := sum(1 for r in rules if r.get("type") not in COMPUTED):
-        _report(context.collector, "cf", count=count)
+
+def _unknown_rules(collector: Collector, rules: Iterable[ET.Element]) -> None:
+    """Report the rules of a type Excel does not know, with the types' names."""
+    from sheetpeek._read_conditional import TYPES
+
+    unknown = [r.get("type") or "" for r in rules if r.get("type") not in TYPES]
+    if unknown:
+        names = ", ".join(sorted(set(unknown))) or "(none)"
+        _report(collector, "cf", count=len(unknown), context={"types": names})
 
 
 @rule("oleObjects", "controls")
@@ -494,9 +501,7 @@ def _extensions(collector: Collector, ext_list: Iterable[ET.Element]) -> None:
             continue
         uri = ext.get("uri", "")
         if uri == _CF_URI:
-            rules = sum(1 for e in ext.iter() if _local(e)[0] == "cfRule")
-            if rules:
-                _report(collector, "cf", count=rules)
+            _unknown_rules(collector, [e for e in ext.iter() if _local(e)[0] == "cfRule"])
         elif uri.upper() == _CF_URI.upper():
             continue  # Excel ignores the extension unless its URI matches exactly (captured)
         elif uri.upper() in _URIS_ANY_CASE:

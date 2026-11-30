@@ -52,6 +52,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `DifferentialFormat.size`, `.vert_align`, `.number_format` and `.h_align`: what a conditional
   format's `<dxf>` may set besides fonts, fills and borders. A table style's leaves them `None`.
 
+### Changed
+- The notice `cf` now reports only conditional formatting rules of a type Excel does not know (a
+  newer Excel's, or a hand-written file's), with the types' names in its context: sheetpeek leaves
+  such a rule out. A rule of one of Excel's types that sheetpeek does not draw is reported by the
+  layout as `cf.formula` on the cells it would draw.
+
+
 ## [0.8.0] - 2026-11-28
 
 ### Changed

@@ -180,7 +180,7 @@ def test_a_reference_past_the_range_read_is_not_guessed(tmp_path):
     assert "cf.formula" in _codes(rendered)
 
 
-def test_cf_counts_only_the_rules_not_drawn(tmp_path):
+def test_a_known_type_not_drawn_is_the_layout_s_to_report(tmp_path):
     def build(ws):
         ws["A1"] = 1
         ws.conditional_formatting.add("A1", CellIsRule(operator="equal", formula=["1"], fill=RED))
@@ -189,8 +189,10 @@ def test_cf_counts_only_the_rules_not_drawn(tmp_path):
             Rule(type="top10", rank=1, dxf=DifferentialStyle(fill=RED)),
         )
 
-    notices = sheetpeek.read(_book(tmp_path, build), platform="mac").notices
-    assert [n.count for n in notices if n.code == "cf"] == [1]
+    sheet = sheetpeek.read(_book(tmp_path, build), platform="mac")
+    assert [n for n in sheet.notices if n.code == "cf"] == []  # top10 is a type Excel knows
+    laid = sheet.layout("excel").notices
+    assert [n.count for n in laid if n.code == "cf.formula"] == [1]
 
 
 def test_a_whole_column_reads_as_the_range_read_then_blank(tmp_path):
@@ -437,3 +439,48 @@ def test_rich_draws_a_bar_s_share_of_the_characters_and_an_icon_s_character(tmp_
     assert support["cf.data_bar"] != SHOWN
     assert support["cf.icon"] != SHOWN
     assert support["cf.icon"].outcome == support["cf.data_bar"].outcome == "approximated"
+
+
+def _retyped(path, old, new):
+    """``path`` with its rule's type rewritten in the sheet's XML (openpyxl writes only known
+    types)."""
+    import zipfile
+
+    from capture import xmlform
+
+    with zipfile.ZipFile(path) as archive:
+        items = [(i, archive.read(i.filename)) for i in archive.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for info, data in items:
+            if info.filename == "xl/worksheets/sheet1.xml":
+                text = xmlform.standard_form(data.decode("utf-8"))
+                assert text.count(f'type="{old}"') == 1
+                data = text.replace(f'type="{old}"', f'type="{new}"').encode("utf-8")
+            archive.writestr(info, data)
+    return path
+
+
+def test_cf_reports_a_rule_of_a_type_excel_does_not_know(tmp_path):
+    def build(ws):
+        ws["A1"] = 1
+        ws.conditional_formatting.add("A1", FormulaRule(formula=["TRUE"], fill=RED))
+
+    path = _retyped(_book(tmp_path, build), "expression", "futureRule")
+    sheet = sheetpeek.read(path, platform="mac")
+    assert sheet.conditional_formats == ()  # xlio reads it with no type: left out
+    found = [n for n in sheet.notices if n.code == "cf"]
+    assert [(n.count, dict(n.context)) for n in found] == [(1, {"types": "futureRule"})]
+
+
+def test_cf_leaves_known_types_to_the_layout_and_extension_rules_it_draws(tmp_path):
+    from capture import cf_bars_ext
+
+    def build(ws):
+        for row in range(1, 4):
+            ws.cell(row, 1, row)
+        ws.conditional_formatting.add("A1:A3", Rule(type="top10", rank=1))
+
+    sheet = sheetpeek.read(_book(tmp_path, build), platform="mac")
+    assert [n for n in sheet.notices if n.code == "cf"] == []
+    bars = sheetpeek.read(cf_bars_ext.build(tmp_path / "bars.xlsx") and tmp_path / "bars.xlsx")
+    assert [n for n in bars.notices if n.code == "cf"] == []

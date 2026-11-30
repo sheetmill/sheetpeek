@@ -194,7 +194,7 @@ for _code, _name, _level in (
     ("view.formulas", "formulas shown in cells", "sheet"),
     ("view.page_layout", "page layout and page break views", "sheet"),
     ("view.panes", "split panes", "sheet"),
-    ("cf", "conditional formatting", "sheet"),
+    ("cf", "conditional formatting rules of a type Excel does not know", "sheet"),
     ("sparkline", "sparklines", "sheet"),
     ("slicer", "slicers", "sheet"),
     ("timeline", "timelines", "sheet"),

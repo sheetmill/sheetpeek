@@ -1961,8 +1961,11 @@ reads a sheet's
 conditional formatting extension only under its URI exactly as Excel writes it (another case, or
 no braces, and its rules are not read), as xlio reads it; and it joins a base rule with its
 extension rule by `x14:id` whatever the ids' case, where xlio joins them only when they match
-exactly, so such a bar is drawn as its 2007 half alone (`cf_package`, both platforms). Every other type is "not
-computed by sheetpeek yet" and reported under `cf`.
+exactly, so such a bar is drawn as its 2007 half alone (`cf_package`, both platforms). Every other
+of Excel's 18 types (`_read_conditional.TYPES`) is "not computed by sheetpeek yet", and the layout
+reports it under `cf.formula` on each cell it would draw. A rule of a type Excel does not know (a
+newer Excel's, or a hand-written file's) xlio reads with no type and sheetpeek leaves out; the
+detector, reading the sheet's XML, reports it under `cf` with the type's name.
 
 The layout's conditional pass (`_pass_conditional`, after the tables pass) takes the rules by
 priority on each cell of their areas in the range laid out. A computed rule that is true there
