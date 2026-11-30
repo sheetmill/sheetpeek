@@ -102,6 +102,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the notes' cells as before.
 
 ### Fixed
+- `sheetpeek serve` pages draw their images: the pages' Content-Security-Policy allowed no images,
+  so a browser left out pattern fills' tiles; it now allows `data:` images (`img-src data:`),
+  which is how the page holds every image (pattern tiles, icons, pictures, note marks), and still
+  nothing fetched.
 - A sheet read without a range reports every note and threaded comment, those on empty cells
   past the used range too; only a range the caller gives leaves notes out. Before, notes outside
   the used range went unreported.

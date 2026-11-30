@@ -39,6 +39,9 @@ from sheetpeek.backends.html import CSS, HTMLBackend
 _READS_AT_ONCE = 2
 _SLOT_WAIT = 2.0  # seconds; a request that gets no slot in time is turned away, not queued
 _RETRY_AFTER = "5"
+_POLICY = "default-src 'none'; style-src 'unsafe-inline'; img-src data:"
+"""The pages' Content-Security-Policy: no script and nothing fetched; images only as the
+``data:`` URIs the page holds (pictures, note marks, icons, bars and pattern tiles)."""
 _LOOPBACK_NAMES = frozenset({"localhost", "127.0.0.1", "[::1]"})
 _HOST = re.compile(r"(\[[^\]]*\]|[^:\[\]]+)(?::\d*)?")
 _PAGE_CSS = """\
@@ -133,7 +136,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
+        self.send_header("Content-Security-Policy", _POLICY)
         if status == HTTPStatus.SERVICE_UNAVAILABLE:
             self.send_header("Retry-After", _RETRY_AFTER)
         self.end_headers()

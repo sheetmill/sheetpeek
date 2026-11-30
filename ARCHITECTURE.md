@@ -2944,8 +2944,9 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
   refused or unreadable file is a 422, a request with another host name a 403 and one that gets no
   read slot a 503 (§5.5). There is no authentication, and it is not for production: `http.server`
   is not recommended for it, and a production service calls the Python API with `limits=`.
-  Pages carry `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'`, since
-  they have no script.
+  Pages carry `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src
+  data:`, since they have no script and fetch nothing: their images (pattern tiles, icons,
+  pictures, note marks) are `data:` URIs in the page.
 
 ### 8.3 Dependencies
 

@@ -92,6 +92,19 @@ def test_sheet_pages(server):
     assert get(server, "/view/book.xlsx", method="HEAD")[1] == ""
 
 
+def test_the_policy_allows_the_pages_own_images_and_nothing_else(server, folder):
+    from openpyxl.styles import PatternFill
+
+    wb = openpyxl.Workbook()
+    wb.active["A1"].fill = PatternFill("gray125")
+    save(wb, folder / "tiles.xlsx")
+    status, body, response = get(server, "/view/tiles.xlsx")
+    assert status == 200
+    assert 'url("data:image/svg+xml,' in body  # the pattern's tile, a CSS image
+    policy = response.getheader("Content-Security-Policy")
+    assert policy == "default-src 'none'; style-src 'unsafe-inline'; img-src data:"
+
+
 @pytest.mark.parametrize(
     "path",
     [
