@@ -236,8 +236,9 @@ class RenderedSheet:
     pictures: tuple[PictureDraw, ...] = ()
     """In ``excel`` mode, the pictures the range shows, placed, in z-order (§4.22)."""
     notes: tuple[NoteDraw, ...] = ()
-    """In ``excel`` mode under ``Sheet.layout``'s ``notes``, the notes and threads of the cells
-    laid out, in file order, notes first (§4.23)."""
+    """Under ``Sheet.layout``'s ``notes``, the notes and threads of the cells laid out, in file
+    order, notes first (§4.23); placed in ``excel`` mode, with no places (zeros, no box) in the
+    others, for an output to list."""
     extra: dict[str, Any] = field(default_factory=dict, compare=False)
     """What features' own layout passes add, by feature (``Draft.extra``), for features that
     keep their result here rather than in a field of their own."""

@@ -13,6 +13,7 @@ from sheetpeek._notices import Support
 from sheetpeek._rendered import Mode, RenderedCell, RenderedSheet
 from sheetpeek.backends import _support
 from sheetpeek.backends._buttons_text import with_button
+from sheetpeek.backends._notes_text import footnotes
 from sheetpeek.backends._outline_text import Gutter
 
 if TYPE_CHECKING:
@@ -156,6 +157,13 @@ class RichBackend:
                         else:
                             text.append(self.separator, style=_style(None, grid, gap.fill))
                 yield text
+        listed = footnotes(sheet)
+        if listed:
+            yield Text("", end="\n")
+            for place, said in listed:
+                note = Text(place, style="bold", end="\n")
+                note.append("  " + said)
+                yield note
 
 
 class _Links:

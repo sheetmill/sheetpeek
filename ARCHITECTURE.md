@@ -2123,7 +2123,12 @@ default inset (unverified); the line from the cell as a thin rotated `div` in th
 Under `"hover"` a box the file does not show is hidden until the pointer is on its cell, by CSS
 alone. A thread is drawn as its mark: Excel shows its comments in a card of its own, which is
 Excel's interface, not the sheet. HTML reports `comment` and `comment.threaded` as approximated
-for these reasons; the other outputs leave notes out.
+for these reasons. The text, `rich` and Markdown outputs, which have no place over the cells, list
+the notes and threads after the table by cell (`backends/_notes_text.py`): a note's text as written
+(Excel begins it with its author), a thread's comments in order with their authors, a resolved one
+marked so; in their modes the layout gives `NoteDraw`s with no places for this (`characters` and
+`none`), the same notes the census counts. A delimited file holds the cells alone and leaves notes
+out. `render` lays a sheet given in another mode out again with the same `notes`.
 
 What Excel draws, on both platforms unless a platform is named (`note_marks`, `note_boxes` and
 their Windows twins, the parts written as Excel writes them by `capture/notes.py`):

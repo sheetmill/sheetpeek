@@ -9,6 +9,7 @@ from sheetpeek._notices import Support
 from sheetpeek._rendered import Mode, RenderedSheet
 from sheetpeek.backends import _support
 from sheetpeek.backends._buttons_text import with_button
+from sheetpeek.backends._notes_text import footnotes
 from sheetpeek.backends._outline_text import Gutter
 
 Buttons = Literal["none", "static"]
@@ -93,3 +94,7 @@ class TextBackend:
                     number = str(row.index) if line == 0 else ""
                     text = number.rjust(label) + self.separator + text
                 yield gutter.row(row.index, line, row.height) + text
+        listed = footnotes(sheet)
+        if listed:
+            yield ""
+            yield from (f"{cell}  {text}" for cell, text in listed)

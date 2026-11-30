@@ -256,7 +256,10 @@ def _laid_out(
     reading: dict[str, Any],
 ) -> RenderedSheet:
     if isinstance(source, RenderedSheet):
-        return source if source.mode == backend.mode else source.sheet.layout(backend.mode)
+        if source.mode == backend.mode:
+            return source
+        notes = source.extra.get("notes_option", "off")  # the notes it was laid out with
+        return source.sheet.layout(backend.mode, notes=notes)
     if not isinstance(source, Sheet):
         from sheetpeek._read import read
 

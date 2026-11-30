@@ -14,7 +14,8 @@ from __future__ import annotations
 
 import math
 import re
-from typing import TYPE_CHECKING
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Any
 
 from sheetpeek._comment_model import Comment, NoteDraw, NoteMark, ThreadedComment
 from sheetpeek._model import Row
@@ -52,9 +53,12 @@ def notes_pass(draft: Draft) -> None:
     """Each note's and thread's mark, and the boxes the option draws."""
     sheet = draft.sheet
     option = draft.extra.get("notes_option", "off")
-    if draft.mode != "excel" or option == "off" or not draft.rows or not draft.columns:
+    if option == "off" or not draft.rows or not draft.columns:
         return
     if not sheet.comments and not sheet.threaded_comments:
+        return
+    if draft.mode != "excel":
+        draft.extra["notes"] = _listed(draft)
         return
     platform = "windows" if sheet.platform.name == "windows" else "mac"
     shown_columns = {c.index: c for c in draft.columns if not c.hidden}
@@ -200,29 +204,17 @@ def _shadow(note: Comment) -> bool:
     return shadow is not None and shadow.get("on", "f").lower() in ("t", "true")
 
 
-def presence(rendered: RenderedSheet) -> dict[str, list[tuple[int, int]]]:
-    """The census's note codes and the cells of each, in file order.
+def _counter(sheet: Sheet, rows: Any, columns: Any) -> Callable[[str], tuple[int, int] | None]:
+    """A test of whether a note's cell counts, giving its row and column.
 
-    Laid out (``excel`` mode under ``notes``): the notes' and threads' cells laid out. Else the
-    notes and threads of the cells laid out, every one of the sheet's when it was read without a
-    range (those on empty cells past the used range too; a hidden cell inside the range, no):
-    ``comment.off`` under ``"off"``, the two codes of what is laid out under the others.
+    A cell laid out counts; read without a range, one past it too (a hidden cell inside the range
+    does not: Excel shows nothing of it).
     """
-    sheet = rendered.sheet
-    if not sheet.comments and not sheet.threaded_comments:
-        return {}
-    option = rendered.extra.get("notes_option", "off")
-    if rendered.mode == "excel" and option != "off":
-        return {
-            "comment": [(d.row, d.column) for d in rendered.notes if d.comment is not None],
-            "comment.threaded": [(d.row, d.column) for d in rendered.notes if d.comment is None],
-        }
     ref = sheet.ref
     whole = ref is None or ref == sheet.used_range
-    shown = {(r.index, c.index) for r in rendered.rows for c in rendered.columns if not c.hidden}
+    shown = {(r.index, c.index) for r in rows for c in columns if not c.hidden}
 
     def counted(cell: str) -> tuple[int, int] | None:
-        """On a cell laid out; or, read without a range, past it (a hidden cell inside: no)."""
         at = _position(cell)
         if at is None:
             return None
@@ -232,25 +224,71 @@ def presence(rendered: RenderedSheet) -> dict[str, list[tuple[int, int]]]:
         inside = (
             ref is not None
             and ref.min_row <= row <= ref.max_row
-            and (ref.min_col <= column <= ref.max_col)
+            and ref.min_col <= column <= ref.max_col
         )
         return (row, column) if whole and not inside else None
 
-    threads: dict[str, tuple[int, int]] = {}
+    return counted
+
+
+def _counted(
+    sheet: Sheet, counted: Callable[[str], tuple[int, int] | None]
+) -> tuple[
+    list[tuple[Comment, tuple[int, int]]], dict[str, tuple[tuple[int, int], list[ThreadedComment]]]
+]:
+    """The notes (a thread's placeholder left out) and the threads, by cell, that count."""
+    threads: dict[str, tuple[tuple[int, int], list[ThreadedComment]]] = {}
     for comment in sheet.threaded_comments:
         found = counted(comment.ref)
         if found is not None:
-            threads.setdefault(comment.ref.upper(), found)
+            threads.setdefault(comment.ref.upper(), (found, []))[1].append(comment)
     notes = []
     for note in sheet.comments:
         if note.ref.upper() in threads and (note.author or "").startswith("tc="):
             continue
         found = counted(note.ref)
         if found is not None:
-            notes.append(found)
+            notes.append((note, found))
+    return notes, threads
+
+
+def _listed(draft: Draft) -> tuple[NoteDraw, ...]:
+    """The notes and threads that count, with no places, to be listed.
+
+    In ``characters`` and ``none`` modes, where nothing is placed.
+    """
+    notes, threads = _counted(draft.sheet, _counter(draft.sheet, draft.rows, draft.columns))
+    found = [NoteDraw(r, c, note, (), "note", 0.0, 0.0, 0.0) for note, (r, c) in notes]
+    for (row, column), comments in threads.values():
+        first = next((c for c in comments if c.parent_id is None), comments[0])
+        ordered = (first, *(c for c in comments if c is not first))
+        mark: NoteMark = "resolved" if first.done else "thread"
+        found.append(NoteDraw(row, column, None, ordered, mark, 0.0, 0.0, 0.0))
+    return tuple(found)
+
+
+def presence(rendered: RenderedSheet) -> dict[str, list[tuple[int, int]]]:
+    """The census's note codes and the cells of each, in file order.
+
+    Laid out (under ``notes``, ``excel`` or ``characters`` mode): the notes and threads laid out.
+    Else those that count (``_counter``): ``comment.off`` under ``"off"``, the two codes of what
+    would be laid out under the others.
+    """
+    sheet = rendered.sheet
+    if not sheet.comments and not sheet.threaded_comments:
+        return {}
+    option = rendered.extra.get("notes_option", "off")
+    if option != "off":
+        return {
+            "comment": [(d.row, d.column) for d in rendered.notes if d.comment is not None],
+            "comment.threaded": [(d.row, d.column) for d in rendered.notes if d.comment is None],
+        }
+    notes, threads = _counted(sheet, _counter(sheet, rendered.rows, rendered.columns))
+    places = [at for _, at in notes]
+    thread_places = [at for at, _ in threads.values()]
     if option == "off":
-        return {"comment.off": sorted([*notes, *threads.values()])}
-    return {"comment": notes, "comment.threaded": list(threads.values())}
+        return {"comment.off": sorted([*places, *thread_places])}
+    return {"comment": places, "comment.threaded": thread_places}
 
 
 def reach(sheet: Sheet, option: str) -> tuple[int, int, int, int] | None:

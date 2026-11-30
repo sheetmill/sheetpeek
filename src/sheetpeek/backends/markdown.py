@@ -13,6 +13,7 @@ from sheetpeek._rendered import Mode, RenderedCell, RenderedSheet
 from sheetpeek._runs import drawn_spans
 from sheetpeek._runs_model import TextSpan
 from sheetpeek.backends import _support
+from sheetpeek.backends._notes_text import footnotes
 
 _RULE = {"right": "---:", "center": ":---:"}
 # What makes text act as markup inside a table cell, which holds inline content only, so line-start
@@ -84,6 +85,11 @@ class MarkdownBackend:
         out.write(_line([_RULE.get(cell.align, "---") for cell in first]))
         for row in body:
             out.write(_line([self.cell_text(cell) for cell in row]))
+        listed = footnotes(sheet)
+        if listed:
+            out.write("\n")
+            for cell, said in listed:
+                out.write(f"- {cell}: {_escape(said)}\n")
 
     def cell_text(self, cell: RenderedCell) -> str:
         """A cell's text escaped for a table cell, with emphasis if asked for.

@@ -144,7 +144,7 @@ def test_notes_are_reported_by_the_option_that_leaves_them_out(tmp_path):
     assert "comment.off" not in shown
     text = _codes(sheetpeek.read(tmp_path / "notes0.xlsx").layout("characters", notes="all"),
                   "text")  # fmt: skip
-    assert (text["comment"].reason, text["comment"].count) == ("not_implemented", 2)
+    assert (text["comment"].outcome, text["comment"].count) == ("approximated", 2)  # listed
 
 
 def test_notes_past_the_used_range_extend_it_under_the_option(tmp_path):
@@ -182,3 +182,28 @@ def test_html_draws_marks_and_boxes_and_hides_the_others_until_hover(tmp_path):
     assert "a thread" not in page  # a thread's comments are not drawn
     off = sheetpeek.render(_laid_out(tmp_path, "off"), "html", on_notice="ignore")
     assert "sp-mark" not in off.split("</style>", 1)[1]
+
+
+def test_text_outputs_list_the_notes_after_the_table(tmp_path):
+    path = _book(tmp_path, Note("B2", (Run("Ann:", bold=True), Run("\nfirst line\nsecond"),)),
+                 Note("C3", thread=Thread((("Ann", "a thread"), ("Bob", "a reply")), done=True)),
+                 cells=("A1", "D4"))  # fmt: skip
+    sheet = sheetpeek.read(path)
+    text = sheetpeek.render(sheet.layout("characters", notes="shown"), "text", on_notice="ignore")
+    assert text.splitlines()[-2:] == [
+        "B2  Ann: first line second", "C3  Ann: a thread | Bob: a reply (resolved)"]  # fmt: skip
+    markdown = sheetpeek.render(sheet.layout("characters", notes="all"), "markdown",
+                                on_notice="ignore")  # fmt: skip
+    listed = markdown.splitlines()[-2:]
+    assert listed[0] == "- B2: Ann: first line second"
+    assert listed[1].startswith("- C3: Ann: a thread ")
+    assert listed[1].endswith("(resolved)")
+    off = sheetpeek.render(sheet.layout("characters"), "text", on_notice="ignore")
+    assert "first line" not in off
+    found = _codes(sheet.layout("characters", notes="shown"), "text")
+    assert (found["comment"].outcome, found["comment.threaded"].count) == ("approximated", 1)
+    csv = _codes(sheet.layout("none", notes="shown"), "csv")
+    assert csv["comment"].reason == "not_representable"
+    pytest.importorskip("rich")
+    shown = sheetpeek.render(sheet.layout("characters", notes="shown"), "rich", on_notice="ignore")
+    assert "B2  Ann: first line second" in shown

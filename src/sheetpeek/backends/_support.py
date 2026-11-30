@@ -38,11 +38,18 @@ _PICTURE_CODES = (
 
 
 _NOTES_OFF = _omit("option", "laid out only with Sheet.layout(notes='shown', 'hover' or 'all')")
-_NOTES = {
-    "comment": _omit("not_implemented", "notes are laid out but not drawn yet"),
-    "comment.threaded": _omit(
-        "not_implemented", "threaded comments are laid out but not drawn yet"
+_NOTES_LISTED = {
+    "comment": _approx("listed after the table: cell and text", "not_representable"),
+    "comment.threaded": _approx(
+        "listed after the table: its comments in order with their authors", "not_representable"
     ),
+    "comment.off": _omit(
+        "option", "listed only with Sheet.layout(notes='shown', 'hover' or 'all')"
+    ),
+}
+_NOTES_CELLS_ONLY = {
+    "comment": _omit("not_representable", "a delimited file holds the cells alone"),
+    "comment.threaded": _omit("not_representable", "a delimited file holds the cells alone"),
     "comment.off": _NOTES_OFF,
 }
 
@@ -208,7 +215,7 @@ def rich(
         "cf.data_bar": _approx("a background over the bar's share of the cell's characters"),
         "cf.icon": _approx("a character in the icon's color on the cell's first blank one"),
         **_no_pictures(),
-        **_NOTES,
+        **_NOTES_LISTED,
         "border": _no_borders(),
         "border.diagonal": _no_borders(),
         "border.slant_dash_dot": _no_borders(),
@@ -249,7 +256,7 @@ def text(*, headings: bool, buttons: str = "static") -> dict[str, Support]:
         "cf.data_bar": _no_bars(),
         "cf.icon": _no_icons(),
         **_no_pictures(),
-        **_NOTES,
+        **_NOTES_LISTED,
         "border": _no_borders(),
         "border.diagonal": _no_borders(),
         "border.slant_dash_dot": _no_borders(),
@@ -291,7 +298,7 @@ def markdown(*, emphasis: bool, letters: bool, local_links: bool = False) -> dic
         "cf.data_bar": _no_bars(),
         "cf.icon": _no_icons(),
         **_no_pictures(),
-        **_NOTES,
+        **_NOTES_LISTED,
         "border": plain,
         "border.diagonal": plain,
         "border.slant_dash_dot": plain,
@@ -340,7 +347,7 @@ def delimited() -> dict[str, Support]:
         "cf.data_bar": _no_bars(),
         "cf.icon": _no_icons(),
         **_no_pictures(),
-        **_NOTES,
+        **_NOTES_CELLS_ONLY,
         "border": plain,
         "border.diagonal": plain,
         "border.slant_dash_dot": plain,
