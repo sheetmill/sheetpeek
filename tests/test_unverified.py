@@ -34,7 +34,6 @@ LABELS: dict[str, tuple[str, ...]] = {
     "tests/test_windows_captures.py": (
         'SMALL_PPEM = "xlformat\'s Windows widths below 11 ppem (8 pt) are unverified"',
     ),
-    "tests/test_suite_row_bottoms.py": ('"pt are unverified",',),
     "capture/extensions.py": (
         "are matched ignoring case until captured (unverified), and ``_detect._URIS_ANY_CASE`` "
         "follows",

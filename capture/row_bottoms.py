@@ -415,7 +415,7 @@ probe on 31 - 6."""
 FITTED_HEIGHTS = {"column style, fitted row": {"counted": 31, "not counted": 15}}
 """The fitted row's height under each candidate."""
 FITTED_ONLY: dict[str, dict[str, float]] = {
-    "90 degrees at 5 pt, fitted": {"held at 7": 43, "scaled": 41},
+    "90 degrees at 5 pt, fitted": {"held at 7": 43, "scaled": 38},
     "90 degrees at 6 pt, fitted": {"held at 7": 49, "scaled": 47},
     "90 degrees at 7 pt, fitted": {"held at 7": 55, "scaled": 53},
     "90 degrees at 8 pt, fitted": {"held at 7": 65, "scaled": 63},

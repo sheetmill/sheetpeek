@@ -98,6 +98,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   format's `<dxf>` may set besides fonts, fills and borders. A table style's leaves them `None`.
 
 ### Changed
+- Requires xlio 0.7 (`xlio==0.7.*`) and xlformat 0.14 (`xlformat>=0.14,<1`). With them:
+  - a data bar whose 2007 rule and Excel 2010 extension rule name their `x14:id` in different
+    cases is drawn as the extension's bar, as Excel draws it (capture `cf_package`); before, as
+    its 2007 half alone;
+  - on the Mac, rows of text in Consolas, Haettenschweiler and Impact are fitted by xlformat's
+    rows for those faces, no longer as Calibri's (no `font.no_metrics` notice for their rows);
+    their underlines are still Calibri's;
+  - under a Courier Normal font on Windows, columns are laid out by Courier's digit, so wrapped
+    rows there fit as Excel fits them (capture `windows/wrap_steps`, every row);
+  - a row fitted to 90-degree text at 5 points is 38 points, as Excel fits it (capture
+    `row_bottoms`); before, 41.
 - The notice `cf` now reports only conditional formatting rules of a type Excel does not know (a
   newer Excel's, or a hand-written file's), with the types' names in its context: sheetpeek leaves
   such a rule out. A rule of one of Excel's types that sheetpeek does not draw is reported by the

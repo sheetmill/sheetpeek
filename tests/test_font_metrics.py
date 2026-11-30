@@ -146,15 +146,11 @@ def test_a_face_without_insets_is_placed_between_calibris(monkeypatch, platform)
 
 
 @pytest.mark.usefixtures("clear_caches")
-def test_a_face_measured_only_for_widths_on_the_mac():
-    # xlformat measures Consolas' glyphs and insets on the Mac, not its rows or lines
+def test_a_face_measured_for_rows_and_not_lines_on_the_mac():
+    # xlformat measures Consolas' glyphs, insets and rows on the Mac, not its lines
     rendered = lay_out("Consolas", "mac")
-    assert no_metrics(rendered) == [
-        {"font": "Consolas", "function": "row_metrics"},
-        {"font": "Consolas", "function": "rule_metrics"},
-    ]
+    assert no_metrics(rendered) == [{"font": "Consolas", "function": "rule_metrics"}]
     calibri = lay_out("Calibri", "mac")
-    assert [r.height_pt for r in rendered.rows] == [r.height_pt for r in calibri.rows]
     assert rules(rendered) == rules(calibri)
 
 
@@ -234,9 +230,9 @@ def test_a_face_spelled_in_two_cases_gives_one_notice_a_function(tmp_path, platf
 
     wb = openpyxl.Workbook()
     wb.active["A1"] = "x"
-    wb.active["A1"].font = Font(name="Consolas", sz=11)
+    wb.active["A1"].font = Font(name="Consolas", sz=11, u="single")  # its lines are not measured
     wb.active["A2"] = "x"
-    wb.active["A2"].font = Font(name="consolas", sz=11)
+    wb.active["A2"].font = Font(name="consolas", sz=11, u="single")
     wb.save(tmp_path / "faces.xlsx")
     rendered = sheetpeek.read(tmp_path / "faces.xlsx", platform=platform).layout("excel")
     found = no_metrics(rendered)

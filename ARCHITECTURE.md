@@ -859,8 +859,8 @@ distributed text of one to six lines fits the rows of its lines, 20 px a line of
 with the wrap flag or without it (96 of 96 rows as sheetpeek's): the alignment alone adds no
 line: `windows/text_style`'s distributed and justified rows a line taller hold a line in the band
 `wrap_band` shows (above). `windows/wrap_band` and `windows/wrap_steps`: rows fitted by autofit's
-measure, as on the Mac (§4.7), but under a Courier 10 Normal font, which xlformat does not
-measure on Windows. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
+measure, as on the Mac (§4.7), under a Courier 10 Normal font too, every row as sheetpeek
+fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
@@ -1304,10 +1304,8 @@ indents. xlformat counts the bonus from a step on; the rows count it only past o
 `wrap_band` shows at the first step on each platform (W of 90 pt on the Mac, 84 px on Windows)
 and `wrap_steps` at the second and third (Mac 120 and 150 pt, Windows 112 and 140 px: 168 of 168
 rows on each platform). Under a Courier 10 Normal font with Arial 10 cells the rule holds too
-(`wrap_steps`: 220 of 220 rows on the Mac as sheetpeek's); on Windows, where xlformat does not
-measure Courier, sheetpeek lays the column out by Calibri's digit, 7 px where Excel takes
-Courier's 8, and fits 114 of those rows a line too many (known deviations; with Excel's widths
-and an 8 px digit the rule gives all 220). An italic cell and a rich-text cell, which fits the
+(`wrap_steps` and `windows/wrap_steps`: 220 of 220 rows on each platform as sheetpeek's, the
+column laid out by Courier's digit, 8 px on Windows). An italic cell and a rich-text cell, which fits the
 lines it draws, are unverified. xlformat's Mac autofit departs from
 Excel's at 1 to 5 and 383 to 409 points, and these rows with it (no capture of their own).
 
@@ -1632,8 +1630,7 @@ boxes match a rigid rotation of the upright box (captured: 45°, 58.5 × 57.5 pt
   every row at 90° and −90° matches exactly, where `W·|sin θ| + S·|cos θ| + 7` was short by up
   to 9 pt, and so does every row at the other sizes from 13 to 36, where xlformat measures `W` by
   its per-glyph rule. Below 9 pt the pad is 5, as the formula gives (`row_bottoms` group
-  `labels`: 6 to 8 pt; at 5 pt Excel fits 38 where sheetpeek fits 41, xlformat's Mac widths
-  below 6 pt being unverified). Turned text in a merge does not count for a fitted row, merged
+  `labels`: 5 to 8 pt, 38 pt at 5). Turned text in a merge does not count for a fitted row, merged
   across columns or rows, wrapped or not (`labels` and `windows/row_labels`: the Normal font's
   15 pt on both platforms). The 90-degree row is autofit's width of the text, xlformat's
   `autofit_width` under the Normal font, on both platforms: on the Mac it equals the formula
@@ -1972,8 +1969,8 @@ icons chosen one by one (`IconSet.custom`, `IconSet.icons`) give each cell the c
 reads a sheet's
 conditional formatting extension only under its URI exactly as Excel writes it (another case, or
 no braces, and its rules are not read), as xlio reads it; and it joins a base rule with its
-extension rule by `x14:id` whatever the ids' case, where xlio joins them only when they match
-exactly, so such a bar is drawn as its 2007 half alone (`cf_package`, both platforms). Every other
+extension rule by `x14:id` whatever the ids' case, as xlio joins them (`cf_package`, both
+platforms). Every other
 of Excel's 18 types (`_read_conditional.TYPES`) is "not computed by sheetpeek yet", and the layout
 reports it under `cf.formula` on each cell it would draw. A rule of a type Excel does not know (a
 newer Excel's, or a hand-written file's) xlio reads with no type and sheetpeek leaves out; the
@@ -2168,7 +2165,7 @@ their Windows twins, the parts written as Excel writes them by `capture/notes.py
 
 ## 5. Reading
 
-sheetpeek reads a workbook through xlio (`xlio==0.6.*`), the sheetmill project's xlsx reader, after a check
+sheetpeek reads a workbook through xlio (`xlio==0.7.*`), the sheetmill project's xlsx reader, after a check
 of its own (§5.5). openpyxl is not imported at run time; the tests and the documentation's
 examples build workbooks with it.
 
@@ -2971,9 +2968,9 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
 
 ### 8.3 Dependencies
 
-- `xlio==0.6.*` (§5): the sheetmill project's reader, pinned to a minor.
+- `xlio==0.7.*` (§5): the sheetmill project's reader, pinned to a minor.
 - `xlrecalc>=0.14,<1` (§5.7), imported normally: it is required.
-- `xlformat>=0.13,<1` (§6.4), imported normally: it is required.
+- `xlformat>=0.14,<1` (§6.4), imported normally: it is required.
 - openpyxl is a dev dependency only: the tests and the documentation's examples build workbooks
   with it, and the tests that need it are left out without it.
 - Extra `sheetpeek[rich]`: `rich>=13`.

@@ -112,11 +112,11 @@ def test_wrapped_rows_follow_xlformats_row_model(tmp_path):
         ws["B2"].font = Font(size=20)
         ws["A3"] = "one"
         ws["A3"].alignment = Alignment(wrap_text=True)
-        ws["A3"].font = Font(name="Consolas", size=11)  # no Mac row metrics: Calibri's (§6.2)
+        ws["A3"].font = Font(name="Consolas", size=11)  # xlformat's Mac rows: 16 pt, as Calibri
 
     rendered = lay_out(tmp_path, build, ref="A1:B3")
     assert [r.height_pt for r in rendered.rows] == [16, 3 * 16 + 2, 16]
-    assert {n.context["function"] for n in rendered.notices} == {"row_metrics"}
+    assert [n.code for n in rendered.notices if n.code == "font.no_metrics"] == []
 
 
 def test_rows_fit_their_cells(tmp_path):
