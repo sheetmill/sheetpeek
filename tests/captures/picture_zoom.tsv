@@ -1,0 +1,23 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-11-29
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# zooms: 100,200
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: picture_zoom
+zoom	group	case	region	color	left	top	right	bottom
+100	zoom	two-cell on corners	B2:E6	E6194B	105.61	29.53	158.722	59.593
+100	zoom	two-cell with offsets	F2:I6	3CB44B	324.625	32.537	381.745	64.604
+100	zoom	one-cell	B7:E11	0082C8	107.113	106.034	157.218	136.097
+100	zoom	absolute	F7:I11	F58230	269.509	119.562	309.593	139.604
+200	zoom	two-cell on corners	B2:E6	E6194B	105.805	29.765	158.861	59.797
+200	zoom	two-cell with offsets	F2:I6	3CB44B	324.813	32.769	381.873	64.802
+200	zoom	one-cell	B7:E11	0082C8	107.307	106.267	157.359	136.299
+200	zoom	absolute	F7:I11	F58230	269.755	119.781	309.797	139.802
