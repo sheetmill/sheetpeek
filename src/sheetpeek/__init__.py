@@ -62,6 +62,7 @@ from sheetpeek._notices import (
 )
 from sheetpeek._outline_model import Outline, OutlineMark, OutlineMarkKind, RenderedOutline
 from sheetpeek._package import LimitError, PackageError, ReadLimits
+from sheetpeek._picture_model import Image, Picture
 from sheetpeek._read import Book, open, read  # noqa: A004 - sheetpeek.open, like gzip.open
 from sheetpeek._rendered import (
     Alignment,
@@ -125,6 +126,7 @@ __all__ = [
     "Hyperlink",
     "IconDraw",
     "IconSet",
+    "Image",
     "LimitError",
     "LinkSource",
     "Mode",
@@ -138,6 +140,7 @@ __all__ = [
     "PackageError",
     "Pattern",
     "PatternKind",
+    "Picture",
     "Presence",
     "RangeEdge",
     "ReadLimits",

@@ -58,6 +58,7 @@ from sheetpeek._package import (
     worksheet_parts,
 )
 from sheetpeek._page import MAX_COLUMN, MAX_ROW, manual_breaks, print_areas
+from sheetpeek._picture_model import Image, Picture
 from sheetpeek._platform import PlatformLike, covers, regional
 from sheetpeek._platform import resolve as resolve_platform
 from sheetpeek._read_conditional import read_conditional
@@ -66,6 +67,7 @@ from sheetpeek._read_links import Found as Links
 from sheetpeek._read_links import add_formula, cell_links, with_elements, with_formulas
 from sheetpeek._read_links import report as report_links
 from sheetpeek._read_outline import read_outline, with_levels
+from sheetpeek._read_pictures import read_pictures
 from sheetpeek._read_tables import read_tables
 from sheetpeek._read_view import sheet_view
 from sheetpeek._recalc import KEPT, Recalc, RecalcOnLoad, recalc_mode, shown, why_not
@@ -362,6 +364,30 @@ class Book:
         """
         return self._sheet(name, ref)
 
+    def image(self, picture: Picture) -> Image | None:
+        """A picture's image, read from this book while it is open (§4.22).
+
+        :meth:`sheet` leaves the images in the book, since only an output that draws pictures
+        needs them; :func:`read` reads them before it closes the file.
+
+        Args:
+            picture: One of a sheet's ``pictures``, read from this book.
+
+        Returns:
+            The image, or ``None`` for a picture without one (linked only, or its part missing).
+
+        Raises:
+            ValueError: The book is closed.
+        """
+        if picture.image is not None:
+            return picture.image
+        if picture._load is None:
+            return None
+        if self._handle.closed:
+            raise ValueError("the book is closed: read its pictures' images before closing it")
+        with self._xlio_errors():
+            return picture._load()
+
     def _print_area_sheets(self, name: str | None) -> tuple[tuple[Sheet, ...], str | None]:
         """A sheet's print areas, each read as a sheet of its own, in the file's order.
 
@@ -458,6 +484,7 @@ class Book:
                     source, ref, self._book.styles.table_style, self._context
                 )
                 conditional = read_conditional(source, ref, self._context)
+                pictures = read_pictures(source, self._book.parts)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()
                 cells = self._grid(kept, ref, structure, notes) if ref else ()
@@ -504,6 +531,7 @@ class Book:
             autofilters=autofilters,
             tables=tables,
             conditional_formats=conditional,
+            pictures=pictures,
             table_styles=table_styles,
             notices=notes.notices(),
             max_cells=self._limits.max_cells,
@@ -1106,6 +1134,10 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
 ) -> Book:
     """Open a workbook to read several sheets with one load.
 
+    A sheet's pictures' images stay in the book until asked for
+    (:meth:`~sheetpeek.Book.image`), so that a caller that does not draw pictures never holds
+    them: render a sheet's pictures while its book is open.
+
     Args:
         source: A path, or a binary file object (read into memory).
         limits: What reading may cost. By default, ``ReadLimits()``; lower them for files from
@@ -1153,6 +1185,9 @@ def read(
 ) -> Sheet:
     """Read one sheet of a workbook.
 
+    The file is closed before this returns, so the sheet's pictures' images are read with it
+    (``Picture.image``); :func:`open` leaves them in the book until asked for.
+
     Args:
         source: A path, or a binary file object (read into memory).
         sheet: The sheet's name. By default, the sheet Excel opens on.
@@ -1181,7 +1216,12 @@ def read(
         platform=platform,
         regional_settings=regional_settings,
     ) as book:
-        return book.sheet(sheet, ref=ref)
+        found = book.sheet(sheet, ref=ref)
+        if not found.pictures:
+            return found
+        # The book closes here: its pictures' images are read now (Book.sheet reads them later).
+        pictures = tuple(dataclasses.replace(p, image=book.image(p)) for p in found.pictures)
+        return dataclasses.replace(found, pictures=pictures)
 
 
 def _clip(area: CellRange, used: CellRange | None) -> CellRange | None:

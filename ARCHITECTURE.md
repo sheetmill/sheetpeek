@@ -2003,6 +2003,18 @@ still shows. Known deviation:
 Excel gives two cells size 16 whose rules set no size, the size of a rule on the row above (not
 explained yet).
 
+### 4.22 Pictures
+
+`Sheet.pictures` holds the sheet's pictures (`xdr:pic` objects of its drawing) in z-order, each a
+`Picture` whose fields take xlio's names (`xlio.DrawingObject`, `xlio.Picture`), its anchor
+xlio's own `Anchor` in EMU as written (`_read_pictures`). Charts, shapes and the drawing's other
+objects are reported, not read. A picture's image (`Image`: the part's content type and bytes,
+and an SVG version's bytes where there is one) is read on demand from the open book
+(`Book.image`), since only an output that draws pictures needs it; `sheetpeek.read`, which closes
+the book before it returns, reads the images of the sheet it returns first. The bytes are bounded
+by `ReadLimits.max_part_bytes` (an image is a part) and `max_total_bytes`, so pictures need no
+limit of their own. A linked picture's target is given, never followed.
+
 ## 5. Reading
 
 sheetpeek reads a workbook through xlio (`xlio==0.6.*`), the sheetmill project's xlsx reader, after a check

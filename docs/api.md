@@ -8,7 +8,7 @@ Everything below is importable from `sheetpeek`.
 .. autofunction:: sheetpeek.read
 .. autofunction:: sheetpeek.open
 .. autoclass:: sheetpeek.Book
-   :members: sheet, sheet_names, sheets, date1904, notices, close
+   :members: sheet, image, sheet_names, sheets, date1904, notices, close
 .. autoclass:: sheetpeek.SheetInfo
    :members:
 .. autoexception:: sheetpeek.NotAWorksheetError
@@ -89,6 +89,10 @@ Everything below is importable from `sheetpeek`.
 .. autoclass:: sheetpeek.IconSet
    :members:
 .. autoclass:: sheetpeek.IconDraw
+   :members:
+.. autoclass:: sheetpeek.Picture
+   :members:
+.. autoclass:: sheetpeek.Image
    :members:
 .. py:data:: sheetpeek.TableStyleElementType
 

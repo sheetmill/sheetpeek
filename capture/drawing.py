@@ -1,0 +1,262 @@
+"""Pictures written into a saved workbook: a drawing part, its images and relationships.
+
+openpyxl writes pictures only through Pillow, and loses crop, rotation, flips and alt text; the
+capture suites and the tests write the drawing themselves. :func:`png` makes an image of colored
+quadrants with the standard library, so that a drawn picture's quadrants show its scale, crop,
+rotation and flips at once. :func:`add_pictures` adds one drawing to a sheet of a saved workbook.
+
+All positions are in EMU (12,700 a point), as the file holds them; columns and rows 0-based.
+"""
+
+from __future__ import annotations
+
+import re
+import struct
+import zipfile
+import zlib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from capture import xmlform
+
+EMU = 12_700
+XDR = "http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
+A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+ASVG = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
+SVG_EXT = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
+REL_IMAGE = f"{R}/image"
+REL_DRAWING = f"{R}/drawing"
+QUADRANTS = ((255, 0, 0), (0, 160, 0), (0, 0, 255), (255, 192, 0))
+"""Red top left, green top right, blue bottom left, gold bottom right."""
+
+
+def png(width: int, height: int, colors: tuple[tuple[int, int, int], ...] = QUADRANTS) -> bytes:
+    """A PNG of ``width`` by ``height`` pixels: one color, or four quadrants (``QUADRANTS``)."""
+
+    def color(x: int, y: int) -> tuple[int, int, int]:
+        if len(colors) == 1:
+            return colors[0]
+        return colors[(2 if y >= height // 2 else 0) + (1 if x >= width // 2 else 0)]
+
+    raw = b"".join(
+        b"\x00" + b"".join(bytes(color(x, y)) for x in range(width)) for y in range(height)
+    )
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        body = kind + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", header)
+        + chunk(b"IDAT", zlib.compress(raw, 9))
+        + chunk(b"IEND", b"")
+    )
+
+
+def svg(width: int, height: int, colors: tuple[tuple[int, int, int], ...] = QUADRANTS) -> bytes:
+    """An SVG of four quadrants (or one color), as :func:`png` draws them."""
+    w, h = width / 2, height / 2
+    places = ((0, 0), (w, 0), (0, h), (w, h)) if len(colors) == 4 else ((0, 0),)
+    sizes = (w, h) if len(colors) == 4 else (width, height)
+    rects = "".join(
+        f'<rect x="{x:g}" y="{y:g}" width="{sizes[0]:g}" height="{sizes[1]:g}" '
+        f'fill="rgb({c[0]},{c[1]},{c[2]})"/>'
+        for (x, y), c in zip(places, colors, strict=False)
+    )
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}">{rects}</svg>'
+    ).encode()
+
+
+@dataclass(frozen=True)
+class Pic:
+    """One picture: its anchor, image and how it is shown."""
+
+    anchor: str
+    """``twoCell``, ``oneCell`` or ``absolute``."""
+    start: tuple[int, int, int, int] = (0, 0, 0, 0)
+    """The ``from`` marker: column, column offset, row, row offset (EMU)."""
+    end: tuple[int, int, int, int] = (0, 0, 0, 0)
+    """The ``to`` marker of a two-cell anchor."""
+    ext: tuple[int, int] = (0, 0)
+    """Width and height (EMU) of a one-cell or absolute anchor."""
+    pos: tuple[int, int] = (0, 0)
+    """Left and top (EMU) of an absolute anchor."""
+    image: bytes | None = None
+    content_type: str = "image/png"
+    svg: bytes | None = None
+    link: str | None = None
+    """A linked image's target (``r:link``, external)."""
+    name: str = "Picture"
+    description: str | None = None
+    hidden: bool = False
+    crop: tuple[int, int, int, int] | None = None
+    """``a:srcRect`` l, t, r, b in thousandths of a percent."""
+    rotation: int = 0
+    """Degrees, clockwise."""
+    flip_h: bool = False
+    flip_v: bool = False
+    line: tuple[int, str] | None = None
+    """A solid outline: width in EMU and ``RRGGBB``."""
+    edit_as: str | None = None
+    extra: dict[str, str] = field(default_factory=dict)
+
+
+_EXTENSIONS = {"image/png": "png", "image/jpeg": "jpeg", "image/gif": "gif", "image/bmp": "bmp",
+               "image/svg+xml": "svg"}  # fmt: skip
+
+
+def _marker(tag: str, m: tuple[int, int, int, int]) -> str:
+    return (
+        f"<xdr:{tag}><xdr:col>{m[0]}</xdr:col><xdr:colOff>{m[1]}</xdr:colOff>"
+        f"<xdr:row>{m[2]}</xdr:row><xdr:rowOff>{m[3]}</xdr:rowOff></xdr:{tag}>"
+    )
+
+
+def _pic(k: int, pic: Pic, embed: str | None, link: str | None, svg_id: str | None) -> str:
+    descr = f' descr="{pic.description}"' if pic.description is not None else ""
+    hidden = ' hidden="1"' if pic.hidden else ""
+    blip = "<a:blip"
+    if embed:
+        blip += f' r:embed="{embed}"'
+    if link:
+        blip += f' r:link="{link}"'
+    if svg_id:
+        blip += (
+            f'><a:extLst><a:ext uri="{SVG_EXT}"><asvg:svgBlip xmlns:asvg="{ASVG}" '
+            f'r:embed="{svg_id}"/></a:ext></a:extLst></a:blip>'
+        )
+    else:
+        blip += "/>"
+    crop = ""
+    if pic.crop is not None:
+        left, top, right, bottom = pic.crop
+        crop = f'<a:srcRect l="{left}" t="{top}" r="{right}" b="{bottom}"/>'
+    xfrm = ""
+    rot = f' rot="{pic.rotation * 60000}"' if pic.rotation else ""
+    flips = (' flipH="1"' if pic.flip_h else "") + (' flipV="1"' if pic.flip_v else "")
+    if rot or flips:
+        xfrm = f'<a:xfrm{rot}{flips}><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></a:xfrm>'
+    line = ""
+    if pic.line is not None:
+        width, color = pic.line
+        fill = f'<a:solidFill><a:srgbClr val="{color}"/></a:solidFill>'
+        line = f'<a:ln w="{width}">{fill}</a:ln>'
+    return (
+        f'<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="{k + 2}" name="{pic.name} {k + 1}"{descr}{hidden}/>'
+        "<xdr:cNvPicPr/></xdr:nvPicPr>"
+        f"<xdr:blipFill>{blip}{crop}<a:stretch><a:fillRect/></a:stretch></xdr:blipFill>"
+        f'<xdr:spPr>{xfrm}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>{line}</xdr:spPr>'
+        "</xdr:pic>"
+    )
+
+
+def _anchor(k: int, pic: Pic, embed: str | None, link: str | None, svg_id: str | None) -> str:
+    body = _pic(k, pic, embed, link, svg_id) + "<xdr:clientData/>"
+    if pic.anchor == "twoCell":
+        edit = f' editAs="{pic.edit_as}"' if pic.edit_as else ""
+        return (
+            f"<xdr:twoCellAnchor{edit}>{_marker('from', pic.start)}{_marker('to', pic.end)}"
+            f"{body}</xdr:twoCellAnchor>"
+        )
+    ext = f'<xdr:ext cx="{pic.ext[0]}" cy="{pic.ext[1]}"/>'
+    if pic.anchor == "oneCell":
+        return f"<xdr:oneCellAnchor>{_marker('from', pic.start)}{ext}{body}</xdr:oneCellAnchor>"
+    pos = f'<xdr:pos x="{pic.pos[0]}" y="{pic.pos[1]}"/>'
+    return f"<xdr:absoluteAnchor>{pos}{ext}{body}</xdr:absoluteAnchor>"
+
+
+def add_pictures(path: Path, pictures: list[Pic] | tuple[Pic, ...], sheet: int = 1) -> None:
+    """Add a drawing holding ``pictures`` (in z-order) to sheet ``sheet`` of the saved workbook."""
+    with zipfile.ZipFile(path) as archive:
+        items = [(info, archive.read(info.filename)) for info in archive.infolist()]
+    names = {info.filename for info, _ in items}
+    drawing = f"xl/drawings/drawing{sheet}.xml"
+    if drawing in names:
+        raise ValueError(f"{drawing} exists already")
+    rels: list[str] = []
+    media: dict[str, bytes] = {}
+    anchors = []
+    for k, pic in enumerate(pictures):
+        embed = link = svg_id = None
+        if pic.image is not None:
+            name = f"image{sheet}_{k + 1}.{_EXTENSIONS[pic.content_type]}"
+            media[f"xl/media/{name}"] = pic.image
+            embed = f"rId{len(rels) + 1}"
+            rels.append(f'<Relationship Id="{embed}" Type="{REL_IMAGE}" Target="../media/{name}"/>')
+        if pic.svg is not None:
+            name = f"image{sheet}_{k + 1}s.svg"
+            media[f"xl/media/{name}"] = pic.svg
+            svg_id = f"rId{len(rels) + 1}"
+            rels.append(
+                f'<Relationship Id="{svg_id}" Type="{REL_IMAGE}" Target="../media/{name}"/>'
+            )
+        if pic.link is not None:
+            link = f"rId{len(rels) + 1}"
+            rels.append(
+                f'<Relationship Id="{link}" Type="{REL_IMAGE}" Target="{pic.link}" '
+                'TargetMode="External"/>'
+            )
+        anchors.append(_anchor(k, pic, embed, link, svg_id))
+    drawing_xml = (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+        f'<xdr:wsDr xmlns:xdr="{XDR}" xmlns:a="{A}" xmlns:r="{R}">{"".join(anchors)}</xdr:wsDr>'
+    )
+    drawing_rels = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        f"{''.join(rels)}</Relationships>"
+    )
+    sheet_part = f"xl/worksheets/sheet{sheet}.xml"
+    sheet_rels = f"xl/worksheets/_rels/sheet{sheet}.xml.rels"
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for info, data in items:
+            if info.filename == sheet_part:
+                text = xmlform.standard_form(data.decode("utf-8"))
+                tag = '<drawing r:id="rIdDrawing1"/>'
+                if 'xmlns:r="' not in text.split(">", 2)[1] + text.split(">", 2)[0]:
+                    text = text.replace("<worksheet ", f'<worksheet xmlns:r="{R}" ', 1)
+                # <drawing> goes after the page setup and breaks, before legacyDrawing and extLst
+                later = (
+                    "legacyDrawing|legacyDrawingHF|drawingHF|picture|oleObjects|controls|"
+                    "webPublishItems|tableParts|extLst"
+                )
+                anchor = re.search(rf"<({later})\b", text)
+                at = anchor.start() if anchor else text.rindex("</worksheet>")
+                data = (text[:at] + tag + text[at:]).encode("utf-8")
+            elif info.filename == "[Content_Types].xml":
+                text = data.decode("utf-8")
+                defaults = "".join(
+                    f'<Default Extension="{ext}" ContentType="{ct}"/>'
+                    for ct, ext in _EXTENSIONS.items()
+                    if f'Extension="{ext}"' not in text
+                )
+                override = (
+                    f'<Override PartName="/{drawing}" '
+                    'ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>'
+                )
+                data = text.replace("</Types>", defaults + override + "</Types>").encode("utf-8")
+            elif info.filename == sheet_rels:
+                text = data.decode("utf-8")
+                rel = (
+                    f'<Relationship Id="rIdDrawing1" Type="{REL_DRAWING}" '
+                    f'Target="../drawings/drawing{sheet}.xml"/>'
+                )
+                data = text.replace("</Relationships>", rel + "</Relationships>").encode("utf-8")
+            archive.writestr(info, data)
+        if sheet_rels not in names:
+            archive.writestr(
+                sheet_rels,
+                '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+                '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                f'<Relationship Id="rIdDrawing1" Type="{REL_DRAWING}" '
+                f'Target="../drawings/drawing{sheet}.xml"/></Relationships>',
+            )
+        archive.writestr(drawing, drawing_xml)
+        archive.writestr(f"xl/drawings/_rels/drawing{sheet}.xml.rels", drawing_rels)
+        for name, data in media.items():
+            archive.writestr(name, data)

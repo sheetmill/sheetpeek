@@ -25,6 +25,7 @@ if TYPE_CHECKING:
     from sheetpeek._conditional_model import ConditionalRule
     from sheetpeek._filter_model import AutoFilter
     from sheetpeek._notices import Notice
+    from sheetpeek._picture_model import Picture
     from sheetpeek._rendered import Mode, RangeEdge, RenderedSheet, SpillEdge
     from sheetpeek._runs_model import TextSpan
     from sheetpeek._table_model import Table, TableStyle
@@ -392,6 +393,8 @@ class Sheet:
     tables: tuple[Table, ...] = ()
     """The sheet's tables that touch ``ref``, in file order (§4.20)."""
     conditional_formats: tuple[ConditionalRule, ...] = ()
+    pictures: tuple[Picture, ...] = ()
+    """The sheet's pictures in z-order (§4.22); their images are read on demand."""
     """The conditional formatting rules whose ranges touch ``ref``, by priority (§4.21)."""
     table_styles: tuple[TableStyle, ...] = ()
     """The styles those tables name, the workbook's own or Excel's presets, colors resolved
