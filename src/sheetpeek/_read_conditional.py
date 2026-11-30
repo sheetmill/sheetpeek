@@ -46,9 +46,14 @@ FORMULA_TYPES = (
 )
 """The rule types whose stored formula decides where they apply: Excel follows a text, blank or
 error rule's formula, not its attributes (capture ``windows/cf_rules``)."""
-COMPUTED = ("cellIs", "timePeriod", "colorScale", "dataBar", "iconSet", *FORMULA_TYPES)
+STATISTICS = ("top10", "aboveAverage", "duplicateValues", "uniqueValues")
+"""The rule types decided by the values of their whole range."""
+COMPUTED = (
+    "cellIs", "timePeriod", "colorScale", "dataBar", "iconSet", *STATISTICS, *FORMULA_TYPES,
+)  # fmt: skip
 """The rule types sheetpeek computes: ``cellIs`` and the formula types through xlrecalc's
-``ConditionalFormula``; ``timePeriod``, color scales, data bars and icon sets in sheetpeek."""
+``ConditionalFormula``; ``timePeriod``, the statistics (with xlrecalc's ``equal``), color scales,
+data bars and icon sets in sheetpeek."""
 NOT_COMPUTED = "not computed by sheetpeek yet"
 """The status of every other rule type."""
 
@@ -119,6 +124,12 @@ def _rule(rule: Any, ranges: tuple[CellRange, ...], context: Context) -> Conditi
         color_scale=_scale(rule.color_scale, context),
         data_bar=_bar(rule.data_bar, context, rule.x14.data_bar if rule.x14 is not None else None),
         icon_set=_icons(rule.icon_set),
+        rank=rule.rank,
+        percent=bool(rule.percent),
+        bottom=bool(rule.bottom),
+        above_average=bool(rule.above_average),
+        equal_average=bool(rule.equal_average),
+        std_dev=rule.std_dev,
         status=SHOWN if _computed(rule) else NOT_COMPUTED,
     )
 
@@ -162,6 +173,8 @@ def _computed(rule: Any) -> bool:
                 else ICON_SETS.get(icons.icon_set) == len(icons.cfvos)
             )
         )
+    if rule.type == "top10":
+        return isinstance(rule.rank, int) and rule.rank >= 1
     return rule.type in COMPUTED
 
 

@@ -46,7 +46,7 @@ def test_the_rules_are_read_by_priority_with_their_formats(tmp_path):
         ws.conditional_formatting.add("C1:C9", FormulaRule(formula=["$A1=2"], stopIfTrue=True))
         ws.conditional_formatting.add(
             "A1:A5",
-            Rule(type="top10", rank=1, dxf=DifferentialStyle(fill=RED)),
+            Rule(type="top10", dxf=DifferentialStyle(fill=RED)),  # no rank: not computed,
         )
 
     sheet = sheetpeek.read(_book(tmp_path, build), platform="mac")
@@ -180,19 +180,19 @@ def test_a_reference_past_the_range_read_is_not_guessed(tmp_path):
     assert "cf.formula" in _codes(rendered)
 
 
-def test_a_known_type_not_drawn_is_the_layout_s_to_report(tmp_path):
+def test_every_type_is_computed_and_a_rule_that_cannot_be_is_reported(tmp_path):
     def build(ws):
         ws["A1"] = 1
         ws.conditional_formatting.add("A1", CellIsRule(operator="equal", formula=["1"], fill=RED))
         ws.conditional_formatting.add(
             "A1",
-            Rule(type="top10", rank=1, dxf=DifferentialStyle(fill=RED)),
+            Rule(type="top10", dxf=DifferentialStyle(fill=RED)),  # no rank: not computed,
         )
 
     sheet = sheetpeek.read(_book(tmp_path, build), platform="mac")
-    assert [n for n in sheet.notices if n.code == "cf"] == []  # top10 is a type Excel knows
+    assert [n.code for n in sheet.notices if n.code == "cf"] == []  # every type is computed
     laid = sheet.layout("excel").notices
-    assert [n.count for n in laid if n.code == "cf.formula"] == [1]
+    assert [n.count for n in laid if n.code == "cf.formula"] == [1]  # the rule without a rank
 
 
 def test_a_whole_column_reads_as_the_range_read_then_blank(tmp_path):

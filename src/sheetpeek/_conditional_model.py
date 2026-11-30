@@ -322,6 +322,18 @@ class ConditionalRule:
     """A ``dataBar`` rule's bar, or ``None``."""
     icon_set: IconSet | None = None
     """An ``iconSet`` rule's set, or ``None``."""
+    rank: int | None = None
+    """A ``top10`` rule's N, or ``None``."""
+    percent: bool = False
+    """A ``top10`` rule's ``rank`` is a percentage."""
+    bottom: bool = False
+    """A ``top10`` rule takes the bottom N rather than the top."""
+    above_average: bool = True
+    """An ``aboveAverage`` rule marks above (rather than below) the average."""
+    equal_average: bool = False
+    """An ``aboveAverage`` rule includes the average itself."""
+    std_dev: int | None = None
+    """An ``aboveAverage`` rule's distance from the average in standard deviations, or ``None``."""
     status: str = SHOWN
     """``"shown"`` when sheetpeek computes the rule, else why it does not."""
 

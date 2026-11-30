@@ -25,7 +25,7 @@ from sheetpeek import _cf_period, _cf_scale
 from sheetpeek._conditional_model import SHOWN, ColorScale, ConditionalRule, DataBarDraw, IconDraw
 from sheetpeek._dxf import overlay
 from sheetpeek._fill_border_model import Pattern
-from sheetpeek._read_conditional import FORMULA_TYPES
+from sheetpeek._read_conditional import FORMULA_TYPES, STATISTICS
 from sheetpeek._table_model import DifferentialFormat
 
 if TYPE_CHECKING:
@@ -209,6 +209,27 @@ def _scale_colors(
     return colors
 
 
+def _statistic(rule: ConditionalRule, sheet: Sheet) -> set[tuple[int, int]] | None:
+    """The cells a statistics rule marks, or ``None`` when its range is not all read."""
+    ref = sheet.ref
+    if ref is None:
+        return None
+    if not _whole(sheet) and any(
+        a.min_row < ref.min_row or a.min_col < ref.min_col
+        or a.max_row > ref.max_row or a.max_col > ref.max_col
+        for a in rule.ranges
+    ):  # fmt: skip
+        return None
+    cells = {
+        (row, column): sheet.cell(row, column).value
+        for area in rule.ranges
+        if area.intersects(ref)
+        for row in range(max(area.min_row, ref.min_row), min(area.max_row, ref.max_row) + 1)
+        for column in range(max(area.min_col, ref.min_col), min(area.max_col, ref.max_col) + 1)
+    }
+    return _cf_scale.statistic_marks(rule, cells, sheet.platform.name)
+
+
 def _set(layer: DifferentialFormat | None) -> set[str]:
     """The properties a rule's format sets."""
     if layer is None:
@@ -225,6 +246,9 @@ def conditional_pass(draft: Draft) -> None:
         return
     formulas = {id(r): _formula(r, sheet) if r.status == SHOWN else None for r in rules}
     resolve = _resolver(sheet)
+    statistics = {
+        id(r): _statistic(r, sheet) for r in rules if r.type in STATISTICS and r.status == SHOWN
+    }
     scales = {
         id(r): _scale_colors(r, sheet, resolve)
         for r in rules
@@ -251,7 +275,10 @@ def conditional_pass(draft: Draft) -> None:
             formula = formulas[id(rule)]
             true: bool | None = None
             layer = rule.format
-            if id(rule) in scales:
+            if id(rule) in statistics:
+                marked = statistics[id(rule)]
+                true = None if marked is None else (row, column) in marked
+            elif id(rule) in scales:
                 colors = scales[id(rule)]
                 if colors is not None:
                     color = colors.get((row, column))

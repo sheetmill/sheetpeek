@@ -1965,14 +1965,23 @@ shorter than its icon clips it on Windows; the Mac draws it whole, past the row'
 HTML output clips it to the row. Excel for Mac draws its own, shaded artwork, Excel for Windows
 flat icons in one color each. The extension's sets (`3Stars`, `3Triangles`, `5Boxes`) are computed as Excel 2007's, and
 icons chosen one by one (`IconSet.custom`, `IconSet.icons`) give each cell the chosen set's icon,
-`NoIcons` none, with `reverse` leaving them in their order (`cf_icons_ext`, both platforms). Excel
+`NoIcons` none, with `reverse` leaving them in their order (`cf_icons_ext`, both platforms).
+`top10`, `aboveAverage`, `duplicateValues` and `uniqueValues` rules are decided by the values of
+their whole range, all of its areas together, in `_cf_scale.statistic_marks`: `top10` marks the
+numbers at or past the Nth largest (smallest with `bottom`), ties in, N with `percent` the
+percentage of the numbers' count rounded down and at least 1; `aboveAverage` the numbers past the
+mean (at it too with `equal_average`), or `std_dev` population standard deviations past it;
+`duplicateValues` and `uniqueValues` the cells whose count of their kind over the range, by
+xlrecalc's duplicate rule (`xlrecalc.equal`, asked of the cell itself) and themselves included,
+is more than one or exactly one, blanks neither (`cf_rules`, both platforms, all 114 cells). Excel
 reads a sheet's
 conditional formatting extension only under its URI exactly as Excel writes it (another case, or
 no braces, and its rules are not read), as xlio reads it; and it joins a base rule with its
 extension rule by `x14:id` whatever the ids' case, as xlio joins them (`cf_package`, both
-platforms). Every other
-of Excel's 18 types (`_read_conditional.TYPES`) is "not computed by sheetpeek yet", and the layout
-reports it under `cf.formula` on each cell it would draw. A rule of a type Excel does not know (a
+platforms). Every one of Excel's 18 types (`_read_conditional.TYPES`) is computed; a rule
+sheetpeek cannot compute (a `top10` rule without a rank, a bar or icon set of a form not drawn,
+a formula xlrecalc does not compute) is "not computed by sheetpeek yet", and the layout reports it
+under `cf.formula` on each cell it would draw. A rule of a type Excel does not know (a
 newer Excel's, or a hand-written file's) xlio reads with no type and sheetpeek leaves out; the
 detector, reading the sheet's XML, reports it under `cf` with the type's name.
 

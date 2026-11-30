@@ -200,6 +200,8 @@ it. sheetpeek computes these types, through
   `containsBlanks`, `notContainsBlanks`, `containsErrors`, `notContainsErrors`), by the formula the
   file stores for them;
 - `timePeriod`, by its period, from the system's date;
+- `top10`, `aboveAverage`, `duplicateValues` and `uniqueValues`, by the values of the rule's
+  whole range;
 - `colorScale`: each number of the scale's ranges takes its color as its fill;
 - `dataBar`, Excel 2007's bars and those with the Excel 2010 extension (an axis for negative
   numbers, solid or fading fills, borders, right to left):
@@ -217,10 +219,9 @@ sheetpeek's own artwork in Excel's colors; `rich` draws a bar as the background 
 cell's characters and an icon as a character in its color; the other outputs report them
 (`cf.data_bar`, `cf.icon`).
 
-The other types (`top10`, `aboveAverage`, `duplicateValues`, `uniqueValues`), and a rule whose
-formula uses a function xlrecalc does not compute or reads past the range read or another sheet,
-are not computed: their `status` says so, and the layout reports them (`cf.formula`) on the cells
-they would draw. Lower rules then leave out the properties such a rule sets (`cf.suppressed`),
+A rule whose formula uses a function xlrecalc does not compute or reads past the range read or
+another sheet, or a `top10` rule without a rank, is not computed: its `status` says so, and the
+layout reports it (`cf.formula`) on the cells it would draw. Lower rules then leave out the properties such a rule sets (`cf.suppressed`),
 since it may be true there. A rule of a type Excel does not know is left out and reported (`cf`).
 
 ## Pictures

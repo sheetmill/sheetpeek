@@ -65,11 +65,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in Sunday-to-Saturday weeks): where a rule is true (computed by xlrecalc), its format's font, fill
   (a gradient included) and borders show in the cell's `display_style`, the higher-priority rule
   winning each property and `stopIfTrue` stopping lower rules, as in Excel. A rule sheetpeek cannot
-  compute (another type, a function xlrecalc does not compute, a reference past the range read or to
-  another sheet) is reported `cf.formula`, and the properties it would hold back from lower rules
+  compute (a function xlrecalc does not compute, a reference past the range read or to another
+  sheet) is reported `cf.formula`, and the properties it would hold back from lower rules
   `cf.suppressed`. A rule's font color is drawn over a number format's color section, as Excel
   draws it. A true rule's number format and horizontal alignment change the cell's text and
-  its alignment in every output. Other rule types are still reported under `cf`.
+  its alignment in every output.
 - Color scales (`colorScale` rules) are drawn: each number of a scale's range takes its color as
   its fill, from stops at the minimum, maximum, a number, a percent, a percentile or a formula, as
   Excel computes them (to the unit of each channel), the fill competing with other rules' fills
@@ -94,6 +94,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   icon, in its color, on the cell's first blank character; the other outputs report `cf.icon`.
   `RenderedCell.value_shown` is false where a bar or icon rule
   hides the value (`showValue="0"`), and the cell then shows no text in any output.
+- `top10`, `aboveAverage`, `duplicateValues` and `uniqueValues` rules are drawn, as Excel decides
+  them over their whole range (capture `cf_rules`, both platforms), so that every one of Excel's
+  rule types is computed; `ConditionalRule.rank`, `percent`, `bottom`, `above_average`,
+  `equal_average` and `std_dev` hold their attributes.
 - `DifferentialFormat.size`, `.vert_align`, `.number_format` and `.h_align`: what a conditional
   format's `<dxf>` may set besides fonts, fills and borders. A table style's leaves them `None`.
 

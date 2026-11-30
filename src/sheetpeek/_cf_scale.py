@@ -189,3 +189,59 @@ def icon_index(value: float, at: list[float], gte: list[bool], reverse: bool) ->
         if value > at[k] or (gte[k] and value == at[k]):
             index = k
     return len(at) - 1 - index if reverse else index
+
+
+def statistic_marks(
+    rule: Any, cells: dict[tuple[int, int], Any], platform: str
+) -> set[tuple[int, int]]:
+    """The cells a statistics rule marks among ``cells``, its whole range (capture ``cf_rules``).
+
+    ``top10``: the numbers at or past the Nth largest (smallest with ``bottom``), ties in, N a
+    percentage of the count of numbers rounded down and at least 1 with ``percent``.
+    ``aboveAverage``: the numbers past the numbers' mean (at it too with ``equal_average``), or
+    ``std_dev`` population standard deviations past it. ``duplicateValues`` and
+    ``uniqueValues``: the cells whose count of their kind over the range, by xlrecalc's duplicate
+    rule and themselves included, is more than one, or exactly one; blanks are neither.
+    """
+    import xlformat
+    import xlrecalc
+
+    if rule.type in ("duplicateValues", "uniqueValues"):
+        filled = {
+            p: xlrecalc.ErrorValue(v.text, v.error_type)
+            if isinstance(v, xlformat.ExcelError)
+            else v
+            for p, v in cells.items()
+            if v is not None and v != ""
+        }
+        values = list(filled.values())
+        marks = set()
+        for position, value in filled.items():
+            count = sum(
+                xlrecalc.equal(value, other, rule="duplicates", platform=platform)
+                for other in values
+            )
+            if (count > 1) == (rule.type == "duplicateValues"):
+                marks.add(position)
+        return marks
+    numeric = {p: n[0] for p, v in cells.items() if (n := numbers([v]))}
+    found = list(numeric.values())
+    if not found:
+        return set()
+    if rule.type == "top10":
+        count = len(found)
+        wanted = max(1, math.floor(count * rule.rank / 100)) if rule.percent else rule.rank
+        ordered = sorted(found, reverse=not rule.bottom)
+        limit = ordered[min(wanted, count) - 1]
+        if rule.bottom:
+            return {p for p, v in numeric.items() if v <= limit}
+        return {p for p, v in numeric.items() if v >= limit}
+    mean = sum(found) / len(found)
+    spread = 0.0
+    if rule.std_dev:
+        spread = rule.std_dev * math.sqrt(sum((v - mean) ** 2 for v in found) / len(found))
+    if rule.above_average:
+        line = mean + spread
+        return {p for p, v in numeric.items() if v > line or (rule.equal_average and v == line)}
+    line = mean - spread
+    return {p for p, v in numeric.items() if v < line or (rule.equal_average and v == line)}

@@ -6,8 +6,7 @@ The workbook is built and laid out with sheetpeek. Where sheetpeek computes a ru
 on the cell),
 the cells it marks must be the ones Excel marks in ``tests/captures/cf_rules.tsv`` (Excel for
 Mac) and ``tests/captures/windows/cf_rules.tsv``, but for :data:`KNOWN`; the two platforms mark
-the same cells. The other rule types are reported, not drawn; what Excel marks for them is the
-reference for their build.
+the same cells. Every rule type of the suite is computed.
 """
 
 import datetime as dt
@@ -119,8 +118,9 @@ def test_sheetpeek_marks_the_cells_excel_marks(built, platform, monkeypatch):
     }
     assert set(wrong) == {cell for (p, cell) in KNOWN if p == platform}, wrong
     computed = sum(m is not None for m in marks.values())
-    # cellIs 128, expression 137 (INFO's row not), base 15, text 64, blanks 28, period 143
-    assert computed == 515
+    # cellIs 128, expression 137 (INFO's row not), base 15, text 64, blanks 28, period 143,
+    # rank 88, unique 26: every cell
+    assert computed == 629
 
 
 @pytest.mark.excel
