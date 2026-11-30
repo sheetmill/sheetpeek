@@ -26,35 +26,64 @@ A = "http://schemas.openxmlformats.org/drawingml/2006/main"
 R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 ASVG = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
 SVG_EXT = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
+MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+UNKNOWN = "http://example.com/unknown-drawing-extension"
+"""A namespace no Excel knows, for a choice it must skip."""
+_REQUIRED = {"a14": "http://schemas.microsoft.com/office/drawing/2010/main"}
 REL_IMAGE = f"{R}/image"
 REL_DRAWING = f"{R}/drawing"
 QUADRANTS = ((255, 0, 0), (0, 160, 0), (0, 0, 255), (255, 192, 0))
 """Red top left, green top right, blue bottom left, gold bottom right."""
 
 
-def png(width: int, height: int, colors: tuple[tuple[int, int, int], ...] = QUADRANTS) -> bytes:
-    """A PNG of ``width`` by ``height`` pixels: one color, or four quadrants (``QUADRANTS``)."""
+def _color(
+    colors: tuple[tuple[int, int, int], ...], x: int, y: int, w: int, h: int
+) -> tuple[int, ...]:
+    if len(colors) == 1:
+        return colors[0]
+    return colors[(2 if y >= h // 2 else 0) + (1 if x >= w // 2 else 0)]
 
-    def color(x: int, y: int) -> tuple[int, int, int]:
-        if len(colors) == 1:
-            return colors[0]
-        return colors[(2 if y >= height // 2 else 0) + (1 if x >= width // 2 else 0)]
 
+def png(
+    width: int,
+    height: int,
+    colors: tuple[tuple[int, int, int], ...] = QUADRANTS,
+    alpha: int | None = None,
+) -> bytes:
+    """A PNG of ``width`` by ``height`` pixels: one color, or four quadrants (``QUADRANTS``).
+
+    With ``alpha`` (0 to 255), every pixel has that opacity.
+    """
+    extra = b"" if alpha is None else bytes((alpha,))
     raw = b"".join(
-        b"\x00" + b"".join(bytes(color(x, y)) for x in range(width)) for y in range(height)
+        b"\x00" + b"".join(bytes(_color(colors, x, y, width, height)) + extra for x in range(width))
+        for y in range(height)
     )
 
     def chunk(kind: bytes, data: bytes) -> bytes:
         body = kind + data
         return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
 
-    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    header = struct.pack(">IIBBBBB", width, height, 8, 2 if alpha is None else 6, 0, 0, 0)
     return (
         b"\x89PNG\r\n\x1a\n"
         + chunk(b"IHDR", header)
         + chunk(b"IDAT", zlib.compress(raw, 9))
         + chunk(b"IEND", b"")
     )
+
+
+def bmp(width: int, height: int, colors: tuple[tuple[int, int, int], ...] = QUADRANTS) -> bytes:
+    """A 24-bit BMP of the same picture as :func:`png`."""
+    stride = (width * 3 + 3) // 4 * 4
+    rows = []
+    for y in reversed(range(height)):  # bottom-up
+        row = b"".join(bytes(reversed(_color(colors, x, y, width, height))) for x in range(width))
+        rows.append(row + b"\x00" * (stride - len(row)))
+    pixels = b"".join(rows)
+    info = struct.pack("<IiiHHIIiiII", 40, width, height, 1, 24, 0, len(pixels), 2835, 2835, 0, 0)
+    head = struct.pack("<2sIHHI", b"BM", 14 + len(info) + len(pixels), 0, 0, 14 + len(info))
+    return head + info + pixels
 
 
 def svg(width: int, height: int, colors: tuple[tuple[int, int, int], ...] = QUADRANTS) -> bytes:
@@ -105,6 +134,13 @@ class Pic:
     """A solid outline: width in EMU and ``RRGGBB``."""
     edit_as: str | None = None
     extra: dict[str, str] = field(default_factory=dict)
+    frame: tuple[int, int, int, int] | None = None
+    """The shape's own ``a:xfrm`` offset and size (EMU), as Excel writes them; else zeros."""
+    fallback: Pic | None = None
+    """Written as ``mc:AlternateContent``: this picture's anchor the choice (``requires``), the
+    fallback's anchor the fallback."""
+    requires: str = "a14"
+    """The choice's ``Requires`` prefix: ``a14`` (which Excel knows) or one it does not."""
 
 
 _EXTENSIONS = {"image/png": "png", "image/jpeg": "jpeg", "image/gif": "gif", "image/bmp": "bmp",
@@ -144,8 +180,9 @@ def _pic(k: int, pic: Pic, embed: str | None, link: str | None, svg_id: str | No
     xfrm = ""
     rot = f' rot="{pic.rotation * 60000}"' if pic.rotation else ""
     flips = (' flipH="1"' if pic.flip_h else "") + (' flipV="1"' if pic.flip_v else "")
-    if rot or flips:
-        xfrm = f'<a:xfrm{rot}{flips}><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></a:xfrm>'
+    if rot or flips or pic.frame is not None:
+        x, y, cx, cy = pic.frame or (0, 0, 0, 0)
+        xfrm = f'<a:xfrm{rot}{flips}><a:off x="{x}" y="{y}"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
     line = ""
     if pic.line is not None:
         width, color = pic.line
@@ -186,16 +223,16 @@ def add_pictures(path: Path, pictures: list[Pic] | tuple[Pic, ...], sheet: int =
         raise ValueError(f"{drawing} exists already")
     rels: list[str] = []
     media: dict[str, bytes] = {}
-    anchors = []
-    for k, pic in enumerate(pictures):
+
+    def written(k: int, pic: Pic, tag: str = "") -> str:
         embed = link = svg_id = None
         if pic.image is not None:
-            name = f"image{sheet}_{k + 1}.{_EXTENSIONS[pic.content_type]}"
+            name = f"image{sheet}_{k + 1}{tag}.{_EXTENSIONS[pic.content_type]}"
             media[f"xl/media/{name}"] = pic.image
             embed = f"rId{len(rels) + 1}"
             rels.append(f'<Relationship Id="{embed}" Type="{REL_IMAGE}" Target="../media/{name}"/>')
         if pic.svg is not None:
-            name = f"image{sheet}_{k + 1}s.svg"
+            name = f"image{sheet}_{k + 1}{tag}s.svg"
             media[f"xl/media/{name}"] = pic.svg
             svg_id = f"rId{len(rels) + 1}"
             rels.append(
@@ -207,7 +244,19 @@ def add_pictures(path: Path, pictures: list[Pic] | tuple[Pic, ...], sheet: int =
                 f'<Relationship Id="{link}" Type="{REL_IMAGE}" Target="{pic.link}" '
                 'TargetMode="External"/>'
             )
-        anchors.append(_anchor(k, pic, embed, link, svg_id))
+        return _anchor(k, pic, embed, link, svg_id)
+
+    anchors = []
+    for k, pic in enumerate(pictures):
+        markup = written(k, pic)
+        if pic.fallback is not None:
+            markup = (
+                f'<mc:AlternateContent xmlns:mc="{MC}"><mc:Choice Requires="{pic.requires}" '
+                f'xmlns:{pic.requires}="{_REQUIRED.get(pic.requires, UNKNOWN)}">{markup}'
+                f"</mc:Choice><mc:Fallback>{written(k, pic.fallback, 'f')}</mc:Fallback>"
+                "</mc:AlternateContent>"
+            )
+        anchors.append(markup)
     drawing_xml = (
         f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
         f'<xdr:wsDr xmlns:xdr="{XDR}" xmlns:a="{A}" xmlns:r="{R}">{"".join(anchors)}</xdr:wsDr>'
