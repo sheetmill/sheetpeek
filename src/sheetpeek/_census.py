@@ -62,7 +62,9 @@ def census(
             row, column = cell.row, cell.column
             for code in fill_border_codes(sheet, rendered_cell):
                 add(code, row, column)
-            if rendered_cell.data_bar is not None and rendered_cell.data_bar.length > 0:
+            if (bar := rendered_cell.data_bar) is not None and (
+                bar.length > 0 or bar.axis is not None
+            ):
                 add("cf.data_bar", row, column)
             if rendered_cell.icon is not None:
                 add("cf.icon", row, column)

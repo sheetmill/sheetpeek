@@ -25,8 +25,11 @@ def test_each_case_is_one_rule_extended_where_it_says(built):
         if case.ext is None:  # a 2007 bar alone: computed, its showValue read
             assert rule.status == "shown", case.name
             assert rule.data_bar.show_value == case.show_value, case.name
-        else:  # the extension's half is not computed yet
+        elif "minLength" in case.ext:  # lengths other than 0 and 100: no rule captured yet
             assert rule.status == NOT_COMPUTED, case.name
+        else:
+            assert rule.status == "shown", case.name
+            assert rule.data_bar.extension, case.name
 
 
 def test_the_extension_is_joined_to_each_extended_rule(built):
@@ -84,3 +87,99 @@ def test_a_data_bar_with_show_value_0_hides_the_value_as_excel_does(built, platf
         assert rendered.cell(*_position(cell)).value_shown == drawn_text, cell
         checked += 1
     assert checked == 6
+
+
+SHORT = (
+    "Excel for Mac draws this 2007 bar's 90 % 189 pt long of a 213 pt room, where cf_bars' 90 % "
+    "bar in the same room is 192, as sheetpeek draws it; the 10 % and 46 % bars of the same rule "
+    "match, and Windows matches: the cause is not found"
+)
+KNOWN = {("mac", "I21"): SHORT, ("mac", "I25"): SHORT}
+"""Known deviations of the bar's box: (platform, cell) and the reason."""
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(CAPTURES))
+def test_bar_box_and_axis_box_place_every_captured_bar(built, platform):
+    from sheetpeek._conditional_model import BAR_UNIT, axis_box, bar_box
+
+    unit = BAR_UNIT[platform]
+    captured = _captured(platform)
+    rendered = sheetpeek.read(built, platform=platform).layout("excel")
+    wrong = []
+    for case, cell, _ in suite.cases():
+        if case.ext is not None and "minLength" in case.ext:
+            continue
+        record = captured[cell]
+        width = float(record["inside_width"]) + unit
+        height = float(record["inside_height"]) + unit
+        bar = rendered.cell(*_position(cell)).data_bar
+        box = None if bar is None else bar_box(bar, width, height, platform)
+        axis = None if bar is None else axis_box(bar, width, height, platform)
+        if box is None:
+            got = None
+        else:
+            left, _, wide, _ = box
+            got = (left - unit, left - unit + wide)
+        first = record["runs"].split(" ")[0].split("-") if record["runs"] else None
+        want = (
+            (float(first[0]), float(first[1]))  # the bar's own run: a shown value's text follows
+            if first and record["bar_left"] != record["axis_left"]
+            else None
+        )
+        if record["axis_left"] and want is not None:  # the axis's unit is not the bar's
+            if want[0] == float(record["axis_left"]):
+                want = (float(record["axis_right"]), want[1])
+            elif want[1] == float(record["axis_right"]):
+                want = (want[0], float(record["axis_left"]))
+        if got != want and (platform, cell) not in KNOWN:
+            wrong.append((cell, "bar", got, want))
+        got_axis = None if axis is None else (axis[0] - unit, axis[0] - unit + axis[2])
+        want_axis = (
+            (float(record["axis_left"]), float(record["axis_right"]))
+            if record["axis_left"]
+            else None
+        )
+        if got_axis != want_axis:
+            wrong.append((cell, "axis", got_axis, want_axis))
+        if axis is not None and bar.axis_color != record["axis_color"]:
+            wrong.append((cell, "axis color", bar.axis_color, record["axis_color"]))
+        if box is not None:
+            if not bar.gradient and bar.color != record["color_start"]:
+                wrong.append((cell, "fill", bar.color, record["color_start"]))
+            edge = bar.border or bar.color
+            if not bar.gradient and edge != record["edge_color"]:
+                wrong.append((cell, "edge", edge, record["edge_color"]))
+    assert wrong == [], "\n".join(map(str, wrong))
+
+
+@pytest.mark.excel
+def test_the_known_deviations_are_still_deviations(built):
+    from sheetpeek._conditional_model import BAR_UNIT, bar_box
+
+    rendered = sheetpeek.read(built, platform="mac").layout("excel")
+    for platform, cell in KNOWN:
+        record = _captured(platform)[cell]
+        unit = BAR_UNIT[platform]
+        width = float(record["inside_width"]) + unit
+        height = float(record["inside_height"]) + unit
+        left, _, wide, _ = bar_box(
+            rendered.cell(*_position(cell)).data_bar, width, height, platform
+        )
+        assert left - unit + wide != float(record["runs"].split(" ")[0].split("-")[1]), cell
+
+
+def test_html_draws_the_axis_dashed_and_the_border_under_the_fill(built):
+    import re
+
+    html = sheetpeek.render(sheetpeek.read(built, platform="windows"), "html")
+    images = re.findall(r"background-image:([^;\"]*)", html)
+    axes = [i for i in images if i.startswith("repeating-linear-gradient(#000000")]
+    # the axis is drawn in every cell of a rule that has one, a zero's included
+    with_axis = {"axis automatic", "axis middle", "negative border", "axis off center"}
+    assert len(axes) == sum(len(c.values) for c in suite.CASES if c.name in with_axis)
+    red = [i for i in images if i.startswith("repeating-linear-gradient(#FF0000")]
+    assert len(red) == 5  # negative fill the positive's: the axis in the negative fill
+    bordered = [i for i in images if "linear-gradient(#FF0000,#FF0000)" in i]
+    assert len(bordered) == 4 + 4 + 2  # two bordered cases' bars, the negative border's positives
+    assert all(i.index("linear-gradient(to right") < i.index("#FF0000,#FF0000") for i in bordered)

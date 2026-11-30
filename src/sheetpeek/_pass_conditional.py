@@ -194,8 +194,7 @@ def _scale_colors(
         if not number:
             continue
         if bar is not None:
-            length = _cf_scale.bar_length(number[0], at, bar.min_length, bar.max_length)
-            colors[position] = DataBarDraw(length, bar.color, bar.gradient, rule.priority)
+            colors[position] = _cf_scale.bar_draw(number[0], at, bar, rule.priority)
         else:
             colors[position] = _cf_scale.color_at(number[0], at, scale.colors)
     return colors

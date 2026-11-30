@@ -29,10 +29,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its fill, from stops at the minimum, maximum, a number, a percent, a percentile or a formula, as
   Excel computes them (to the unit of each channel), the fill competing with other rules' fills
   by priority.
-- Data bars (`dataBar` rules of Excel 2007's form) are drawn in HTML, placed and sized as Excel
-  draws them on the sheet's platform: `RenderedCell.data_bar` is a `DataBarDraw` (the share of the
-  cell's bar room, the color, the gradient and the rule's priority). The other outputs report the
-  bars they leave out as `cf.data_bar`.
+- Data bars (`dataBar` rules, Excel 2007's and those joined to the Excel 2010 extension's half)
+  are drawn in HTML, placed and sized as Excel draws them on the sheet's platform:
+  `RenderedCell.data_bar` is a `DataBarDraw` whose geometry and colors are resolved (`start` and
+  `end`, shares of the cell's bar room left to right on the page; the color and border drawn;
+  the axis's place and color; `length` is `end - start`). Extension bars draw solid or fading,
+  with a border, with negative values from an axis placed where zero falls (or at the middle),
+  their own colors, and right to left; `DataBar` gains the extension's fields under xlio's names.
+  An extension bar with lengths other than 0 and 100 is reported, not drawn. The other outputs
+  report the bars they leave out as `cf.data_bar`.
 - Icon sets (`iconSet` rules of Excel 2007's 17 sets) are computed: `RenderedCell.icon` is an
   `IconDraw` (the set and the icon's index), the icon Excel draws for each number. The HTML
   output draws each icon at the size and place Excel draws it on the sheet's platform (its side

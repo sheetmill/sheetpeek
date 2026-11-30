@@ -298,7 +298,7 @@ class Page:
         if cell.icon is not None:
             layers.append(_icons.layer(self.platform, rows[i], cell, cell.icon))
         if cell.data_bar is not None:
-            layers.append(_bars.layer(self, rows[i], self.sheet.columns[p], cell.data_bar))
+            layers += _bars.layers(self, rows[i], self.sheet.columns[p], cell.data_bar)
         style += _bars.style(self, [layer for layer in layers if layer is not None])
         attrs = ""
         found = self.ids.get((i, p)) if self.ids and not self.copy else None

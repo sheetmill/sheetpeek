@@ -17,10 +17,14 @@ import math
 from collections.abc import Callable, Iterable
 from typing import Any
 
-from sheetpeek._conditional_model import Cfvo, ColorScale
+from sheetpeek._conditional_model import Cfvo, ColorScale, DataBar, DataBarDraw
 
 STOPS = ("min", "max", "num", "percent", "percentile", "formula")
 """The stop types sheetpeek computes."""
+BAR_STOPS = (*STOPS, "autoMin", "autoMax")
+"""A data bar's: the extension's ``autoMin`` and ``autoMax`` are the lowest and highest numbers
+with zero (capture ``cf_bars_ext``: all-positive bars start at nothing, all-negative ones end
+at nothing)."""
 
 
 def numbers(values: Iterable[Any]) -> list[float]:
@@ -62,6 +66,10 @@ def thresholds(
             out.append(low)
         elif cfvo.type == "max":
             out.append(high)
+        elif cfvo.type == "autoMin":
+            out.append(min(low, 0.0))
+        elif cfvo.type == "autoMax":
+            out.append(max(high, 0.0))
         elif cfvo.type in ("num", "formula", "percent", "percentile"):
             number = value_of(cfvo.value or "")
             if number is None or not math.isfinite(number):
@@ -109,6 +117,65 @@ def bar_length(value: float, at: list[float], min_length: int, max_length: int) 
     lo, hi = at[0], at[-1]
     place = 0.5 if hi == lo else min(max((value - lo) / (hi - lo), 0.0), 1.0)
     return (low + (high - low) * place) / 100
+
+
+def bar_draw(value: float, at: list[float], bar: DataBar, priority: int) -> DataBarDraw:
+    """The bar ``value`` draws on stops ``at`` (captures ``cf_bars`` and ``cf_bars_ext``).
+
+    Without an axis (``axis_position`` ``none``, a 2007 bar, or numbers all on one side of zero)
+    a bar runs from the room's left by ``bar_length``, or, where the stops are both at or below
+    zero, from its right by the number's share of the lowest stop. With an axis it lies at zero's
+    place between the stops (``automatic``) or at the middle (``middle``, each side then scaled to
+    the larger of the stops' sizes), and a bar runs from it left or right by the number's share of
+    its side's stop. ``rightToLeft`` mirrors all of it. A negative bar takes the negative fill and
+    border unless the rule gives them as the positive's; where it gives the fill so, the axis is
+    drawn in the negative fill's color.
+    """
+    lo, hi = at[0], at[-1]
+    axis: float | None = None
+    if bar.axis_position == "none" or lo >= 0:
+        start, end = 0.0, bar_length(value, at, bar.min_length, bar.max_length)
+    elif hi <= 0:
+        share = 0.5 if hi == lo else min(max((hi - value) / (hi - lo), 0.0), 1.0)
+        start, end = 1.0 - share, 1.0
+    else:
+        if bar.axis_position == "middle":
+            axis, low_side, high_side = 0.5, max(-lo, hi), max(-lo, hi)
+        else:
+            axis, low_side, high_side = -lo / (hi - lo), -lo, hi
+        if value < 0:
+            start, end = axis - axis * min(-value / low_side, 1.0), axis
+        else:
+            start, end = axis, axis + (1 - axis) * min(value / high_side, 1.0)
+    if bar.direction == "rightToLeft":
+        start, end = 1.0 - end, 1.0 - start
+        axis = None if axis is None else 1.0 - axis
+    negative = value < 0
+    fill = bar.color
+    if negative and not bar.negative_bar_color_same_as_positive:
+        fill = bar.negative_fill_color or "FF0000"
+    border = None
+    if bar.border:
+        border = bar.border_color or bar.color
+        if negative and not bar.negative_bar_border_color_same_as_positive:
+            border = bar.negative_border_color or border
+    axis_color = None
+    if axis is not None:
+        axis_color = bar.axis_color or "000000"
+        if bar.negative_bar_color_same_as_positive and bar.negative_fill_color:
+            # Excel draws the axis in the negative fill then, on both platforms (cf_bars_ext,
+            # one case: negative fill red, axis black).
+            axis_color = bar.negative_fill_color
+    return DataBarDraw(
+        start,
+        end,
+        fill,
+        bar.gradient,
+        priority,
+        border=border,
+        axis=axis,
+        axis_color=axis_color,
+    )
 
 
 def icon_index(value: float, at: list[float], gte: list[bool], reverse: bool) -> int:

@@ -1915,8 +1915,22 @@ drawn. `_conditional_model.bar_box` places a bar as Excel does on each platform 
 platforms): two units in from the cell's left and top edges, a unit a point on the Mac and a device
 pixel on Windows, in a room the cell's width less three units, its length rounded to a whole unit
 (a half rounded up), the cell's height less four units tall. HTML draws it with that box, fading
-toward white; the outputs that draw no bar report `cf.data_bar`. A bar with the extension's half
-(solid fills, borders, negative bars, an axis) is not computed yet. An `iconSet` rule of one of
+toward white; the outputs that draw no bar report `cf.data_bar`. A bar joined to the extension's
+half (`DataBar.extension`; its stops, lengths and options then the extension's) is computed by
+`_cf_scale.bar_draw` into resolved shares (`DataBarDraw.start` and `.end`, left to right on the
+page) as Excel draws it on both platforms (`cf_bars_ext`): `autoMin` and `autoMax` take zero in;
+with numbers on both sides of zero an axis lies at zero's place (`automatic`) or the middle
+(`middle`), and a bar runs from it by the number's share of its side; numbers all at or below
+zero run from the room's right; `rightToLeft` mirrors; a negative bar takes the negative fill and
+border unless they are the positive's, and then the axis takes the negative fill's color (one
+case). `bar_box` rounds as Excel does: a bar from an end by whole units, a half up; the axis after
+the whole units of its share of the room less a unit, rounded down, one unit wide (`axis_box`),
+each side's bar its share of that side's units. HTML draws a border a unit wide inside the box and
+the axis dashed (three units on, one off: its pattern is not captured). Unverified (no capture in
+this repository yet): a fading negative bar's direction (HTML fades it left to right), `middle`
+with numbers on one side of zero, and lengths other than 0 and 100, which stay not computed.
+Excel for Mac drew one 90 % 2007 bar 3 pt short of the same bar in `cf_bars` (pinned in the
+test with its reason). An `iconSet` rule of one of
 Excel 2007's 17 sets (`ConditionalRule.icon_set`, an `IconSet`) gives each number the icon of the
 highest threshold it reaches (at or past it, past it where `gte` is false; the first threshold
 always counts), its thresholds computed as a scale's stops but kept in their order, `reverse`

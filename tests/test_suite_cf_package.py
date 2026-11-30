@@ -6,8 +6,9 @@ every group's file (``tests/captures/cf_package.tsv``, ``tests/captures/windows/
 and agree. Excel reads the extension's rules only
 under the URI as Excel writes it: in ``uri_exact`` alone C4 is red, as sheetpeek draws it. Excel
 joins a base data bar with its extension half whatever the case of the ``x14:id``: both ``id``
-groups draw the extension's bar (solid, 0 to 100 % of the room), where sheetpeek draws no
-extension bar yet (:data:`KNOWN`) and xlio joins the pair only when the ids match exactly.
+groups draw the extension's bar (solid, 0 to 100 % of the room). sheetpeek draws it in
+``id_exact`` as Excel does; xlio joins the pair only when the ids match exactly
+(:data:`KNOWN`).
 """
 
 import pytest
@@ -22,8 +23,6 @@ CAPTURES = {
     "windows": suite.ROOT / "tests" / "captures" / "windows" / "cf_package.tsv",
 }
 KNOWN = {
-    "id_exact": "the extension's bar (solid, minLength 0, maxLength 100) is not computed by "
-    "sheetpeek yet: no bar drawn",
     "id_case": "xlio joins a base rule with its extension rule only when their ids match "
     "exactly, so sheetpeek draws the 2007 bar alone (fading, 10 to 90 %)",
 }
@@ -70,5 +69,7 @@ def test_excel_joins_a_bar_and_its_extension_whatever_the_case_of_the_id(built, 
     for group in suite.ID_GROUPS:
         rendered = sheetpeek.read(built[group], platform=platform).layout("excel")
         bars[group] = [rendered.cell(r, 3).data_bar for r in suite.BAR_ROWS]
-    assert bars["id_exact"] == [None, None, None], KNOWN["id_exact"]
+    exact = bars["id_exact"]  # the extension's bar, as Excel draws it
+    assert exact[0].length == 0
+    assert [(b.start, b.end, b.gradient) for b in exact[1:]] == [(0, 0.5, False), (0, 1, False)]
     assert [b.length for b in bars["id_case"]] == [0.1, 0.5, 0.9], KNOWN["id_case"]

@@ -8,7 +8,7 @@ from typing import Any
 import xlio
 
 from sheetpeek._cf_period import PERIODS
-from sheetpeek._cf_scale import STOPS
+from sheetpeek._cf_scale import BAR_STOPS, STOPS
 from sheetpeek._conditional_model import (
     ICON_SETS,
     SHOWN,
@@ -109,7 +109,7 @@ def _rule(rule: Any, ranges: tuple[CellRange, ...], context: Context) -> Conditi
         operator=rule.operator,
         time_period=rule.time_period,
         color_scale=_scale(rule.color_scale, context),
-        data_bar=_bar(rule.data_bar, context),
+        data_bar=_bar(rule.data_bar, context, rule.x14.data_bar if rule.x14 is not None else None),
         icon_set=_icons(rule.icon_set),
         status=SHOWN if _computed(rule) else NOT_COMPUTED,
     )
@@ -126,14 +126,18 @@ def _computed(rule: Any) -> bool:
             and len(scale.colors) == len(scale.cfvos)
             and all(c.type in STOPS for c in scale.cfvos)
         )
-    if rule.type == "dataBar":  # Excel 2007's bar; an extension's is not captured yet
-        bar = rule.data_bar
+    if rule.type == "dataBar":
+        # Excel 2007's bar, or one joined to its extension's half; an extension's with lengths
+        # other than 0 and 100 is not captured as a rule yet, nor a bar in the extension alone.
+        ext = rule.x14.data_bar if rule.x14 is not None else None
+        bar = ext or rule.data_bar
         return (
-            bar is not None
-            and rule.x14 is None
+            rule.data_bar is not None
             and not rule.extension
+            and (rule.x14 is None or ext is not None)
             and len(bar.cfvos) == 2
-            and all(c.type in STOPS for c in bar.cfvos)
+            and all(c.type in BAR_STOPS for c in bar.cfvos)
+            and (ext is None or (ext.min_length, ext.max_length) == (0, 100))
         )
     if rule.type == "iconSet":  # Excel 2007's sets; custom icons are an extension's
         icons = rule.icon_set
@@ -155,16 +159,49 @@ def _scale(scale: Any, context: Context) -> ColorScale | None:
     )
 
 
-def _bar(bar: Any, context: Context) -> DataBar | None:
+def _bar(bar: Any, context: Context, ext: Any = None) -> DataBar | None:
+    """A data bar: the 2007 ``bar`` alone, or with its extension's half ``ext``.
+
+    The extension's half, joined by ``x14:id``, gives the stops, lengths and options, and the
+    fill color where it has one.
+    """
     if bar is None:
         return None
+
+    def rgb(found: Any) -> str | None:
+        return color(found, context) if found is not None else None
+
+    base = rgb(bar.color) or "638EC6"
+    if ext is None:
+        return DataBar(
+            cfvos=tuple(Cfvo(c.type, c.value, c.gte) for c in bar.cfvos),
+            color=base,
+            min_length=bar.min_length,
+            max_length=bar.max_length,
+            show_value=bool(bar.show_value),
+            gradient=bool(bar.gradient),
+            axis_position="none",
+            negative_bar_color_same_as_positive=True,
+        )
     return DataBar(
-        cfvos=tuple(Cfvo(c.type, c.value, c.gte) for c in bar.cfvos),
-        color=(color(bar.color, context) if bar.color is not None else None) or "638EC6",
-        min_length=bar.min_length,
-        max_length=bar.max_length,
+        cfvos=tuple(Cfvo(c.type, c.value, c.gte) for c in ext.cfvos),
+        color=rgb(ext.color) or base,
+        min_length=ext.min_length,
+        max_length=ext.max_length,
         show_value=bool(bar.show_value),
-        gradient=bool(bar.gradient),
+        gradient=bool(ext.gradient),
+        border=bool(ext.border),
+        direction=ext.direction,
+        negative_bar_color_same_as_positive=bool(ext.negative_bar_color_same_as_positive),
+        negative_bar_border_color_same_as_positive=bool(
+            ext.negative_bar_border_color_same_as_positive
+        ),
+        axis_position=ext.axis_position,
+        border_color=rgb(ext.border_color),
+        negative_fill_color=rgb(ext.negative_fill_color),
+        negative_border_color=rgb(ext.negative_border_color),
+        axis_color=rgb(ext.axis_color),
+        extension=True,
     )
 
 

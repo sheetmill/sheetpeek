@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+import math
 from dataclasses import dataclass
 
 from sheetpeek._model import CellRange
@@ -49,24 +50,59 @@ class DataBar:
     """The cell's value is shown beside the bar."""
     gradient: bool = True
     """The bar fades to white (Excel 2007's); a solid bar is an extension's choice."""
+    border: bool = False
+    """The bar has a border (the extension's)."""
+    direction: str = "context"
+    """``context``, ``leftToRight`` or ``rightToLeft`` (the extension's)."""
+    negative_bar_color_same_as_positive: bool = False
+    """Negative bars take ``color`` (the extension's)."""
+    negative_bar_border_color_same_as_positive: bool = True
+    """Negative bars take ``border_color`` (the extension's)."""
+    axis_position: str = "automatic"
+    """``automatic``, ``middle`` or ``none`` (the extension's). A 2007 bar alone is read as
+    ``none`` with negative bars in ``color``: Excel draws it from its minimum to its maximum
+    (capture ``cf_bars``)."""
+    border_color: str | None = None
+    """The border's color, ``RRGGBB``."""
+    negative_fill_color: str | None = None
+    """Negative bars' fill, ``RRGGBB``."""
+    negative_border_color: str | None = None
+    """Negative bars' border, ``RRGGBB``."""
+    axis_color: str | None = None
+    """The axis's color, ``RRGGBB``."""
+    extension: bool = False
+    """The bar has the Excel 2010 extension's half, joined by ``x14:id``."""
 
 
 @dataclass(frozen=True, slots=True)
 class DataBarDraw:
     """The data bar drawn in a cell, for an output to place (§4.21).
 
-    ``length`` is the share of the cell's bar room the bar fills, from 0 to 1, its rule's
-    ``min_length`` and ``max_length`` applied; where the room lies in the cell is the output's to
-    work out on its platform.
+    Its geometry is resolved: ``start`` and ``end`` are shares of the cell's bar room, from 0 to
+    1, left to right on the page, after the bar's direction and its axis are applied; ``color``
+    and ``border`` are the colors drawn (a negative bar's own where it has them). Where the room
+    lies in the cell, in points on a platform, is ``bar_box``'s and ``axis_box``'s to work out.
     """
 
-    length: float
+    start: float
+    end: float
     color: str
     """``RRGGBB``."""
     gradient: bool
-    """It fades from ``color`` toward white along its length."""
+    """It fades from ``color`` toward white, from ``start`` to ``end``."""
     priority: int
     """The priority of the rule that draws it."""
+    border: str | None = None
+    """The border's color, ``RRGGBB``; ``None``: no border."""
+    axis: float | None = None
+    """The axis's place, a share of the room; ``None`` where Excel draws no axis."""
+    axis_color: str | None = None
+    """The axis's color, ``RRGGBB``."""
+
+    @property
+    def length(self) -> float:
+        """The share of the room the bar covers, ``end - start``."""
+        return self.end - self.start
 
 
 ICON_SETS = {
@@ -113,26 +149,74 @@ BAR_UNIT = {"mac": 1.0, "windows": 0.75}
 Windows."""
 
 
+def _half_up(units: float) -> int:
+    """``units`` rounded to a whole unit, a half up (a share's float error past it ignored)."""
+    return math.floor(units + 0.5 + 1e-9)
+
+
+def _axis_units(bar: DataBarDraw, room: float) -> int:
+    """How many whole units of the room lie before the axis.
+
+    Its share of the room less the axis's own unit, rounded down (captures ``cf_bars_ext`` and
+    ``windows/cf_bars_ext``).
+    """
+    return math.floor((bar.axis or 0.0) * (room - 1) + 1e-9)
+
+
 def bar_box(
     bar: DataBarDraw, width: float, height: float, platform: str
 ) -> tuple[float, float, float, float] | None:
     """Where ``bar`` lies in a cell ``width`` by ``height`` points: left, top, width, height.
 
-    In points from the cell's top left (its gridlines included), as Excel draws a 2007 bar on
-    ``platform`` (captures ``cf_bars`` and ``windows/cf_bars``): two units in from the left and
-    the top (past the gridline, then one unit), in a room the cell's width less three units, its
-    length rounded to a whole unit with a half rounded up, its height the cell's less four units.
-    ``None`` for a bar of no length or no height. Every output that draws geometry places a bar
-    with this.
+    In points from the cell's top left (its gridlines included), as Excel draws a bar on
+    ``platform`` (captures ``cf_bars``, ``cf_bars_ext`` and their Windows twins): two units in
+    from the left and the top (past the gridline, then one unit), in a room the cell's width less
+    three units, the cell's height less four units tall. A bar from either end of the room has
+    its length rounded to a whole unit, a half up; with an axis, the axis takes the unit after the
+    room's whole units before it (``_axis_units``), and a bar on either side has its share of that
+    side's units, rounded the same way, from the axis. ``None`` for a bar of no length or no
+    height. Every output that draws geometry places a bar with this.
     """
-    import math
-
     unit = BAR_UNIT.get(platform, BAR_UNIT["windows"])
-    length = math.floor(bar.length * (width - 3 * unit) / unit + 0.5) * unit
+    room = (width - 3 * unit) / unit
     tall = height - 4 * unit
+    if bar.axis is None:
+        if bar.start <= 0:
+            left, length = 0, _half_up(bar.end * room)
+        elif bar.end >= 1:
+            length = _half_up((1 - bar.start) * room)
+            left = round(room) - length
+        else:
+            left = _half_up(bar.start * room)
+            length = _half_up(bar.end * room) - left
+    else:
+        before = _axis_units(bar, room)
+        if bar.end <= bar.axis + 1e-9:  # left of the axis
+            side = (bar.axis - bar.start) / bar.axis if bar.axis > 0 else 0.0
+            length = _half_up(side * before)
+            left = before - length
+        else:
+            side = (bar.end - bar.axis) / (1 - bar.axis) if bar.axis < 1 else 0.0
+            length = _half_up(side * (room - 1 - before))
+            left = before + 1
     if length <= 0 or tall <= 0:
         return None
-    return 2 * unit, 2 * unit, length, tall
+    return (2 + left) * unit, 2 * unit, length * unit, tall
+
+
+def axis_box(
+    bar: DataBarDraw, width: float, height: float, platform: str
+) -> tuple[float, float, float, float] | None:
+    """Where ``bar``'s axis lies in its cell: left, top, width, height, as ``bar_box`` gives.
+
+    One unit wide, the cell's height below its top gridline (captures ``cf_bars_ext`` and
+    ``windows/cf_bars_ext``); ``None`` where Excel draws no axis.
+    """
+    if bar.axis is None:
+        return None
+    unit = BAR_UNIT.get(platform, BAR_UNIT["windows"])
+    before = _axis_units(bar, (width - 3 * unit) / unit)
+    return (2 + before) * unit, unit, unit, height - unit
 
 
 ICON_SIZES: dict[str, tuple[tuple[float, float, float, float], ...]] = {
