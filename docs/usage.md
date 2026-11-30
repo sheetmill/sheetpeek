@@ -152,6 +152,155 @@ The `html` backend draws that geometry as a static page, or as a fragment to emb
 '<!doctype html>'
 ```
 
+## Conditional formatting
+
+{attr}`Sheet.conditional_formats <sheetpeek.Sheet.conditional_formats>` holds the rules whose
+ranges touch the range read, by priority, each a {class}`~sheetpeek.ConditionalRule`: its type,
+ranges, format, formulas and, for a color scale, a data bar or an icon set, its stops and settings.
+The layout applies them, so every output shows the result as far as it can show the cell's style.
+
+```python
+>>> from openpyxl.formatting.rule import CellIsRule, ColorScaleRule, DataBarRule
+>>> from openpyxl.styles import Font, PatternFill
+>>> wb = openpyxl.Workbook()
+>>> ws = wb.active
+>>> for row, amount in enumerate([120, 480, 950], start=1):
+...     ws.append([amount, amount, amount])
+>>> ws.conditional_formatting.add("A1:A3", CellIsRule(
+...     operator="greaterThan", formula=["400"],
+...     font=Font(color="9C0006"), fill=PatternFill(bgColor="FFC7CE")))
+>>> ws.conditional_formatting.add("B1:B3", ColorScaleRule(
+...     start_type="min", start_color="F8696B", end_type="max", end_color="63BE7B"))
+>>> ws.conditional_formatting.add("C1:C3", DataBarRule(
+...     start_type="min", end_type="max", color="638EC6"))
+>>> wb.save(path)
+>>> rules = sheetpeek.read(path).conditional_formats
+>>> [(rule.priority, rule.type, str(rule.ranges[0]), rule.status) for rule in rules]
+[(1, 'cellIs', 'A1:A3', 'shown'), (2, 'colorScale', 'B1:B3', 'shown'), (3, 'dataBar', 'C1:C3', 'shown')]
+>>> excel = sheetpeek.read(path).layout("excel")
+>>> [excel.cell(row, 1).display_style.fill for row in (1, 2, 3)]
+[None, 'FFC7CE', 'FFC7CE']
+>>> excel.cell(2, 1).display_style.font.color
+'9C0006'
+>>> [excel.cell(row, 2).display_style.fill for row in (1, 2, 3)]
+['F8696B', 'B88D71', '63BE7B']
+>>> [round(excel.cell(row, 3).data_bar.end, 2) for row in (1, 2, 3)]
+[0.1, 0.45, 0.9]
+```
+
+Where a rule is true, its format's font, fill (a gradient included), borders, number format and
+horizontal alignment are laid over the cell's style in
+{attr}`RenderedCell.display_style <sheetpeek.RenderedCell.display_style>`, property by property:
+the higher-priority rule wins each property, and a true `stopIfTrue` rule stops the rules below
+it. sheetpeek computes these types, through
+[xlrecalc](https://github.com/sheetmill/xlrecalc) where a formula decides:
+
+- `cellIs` and `expression`;
+- the text, blank and error types (`containsText`, `notContainsText`, `beginsWith`, `endsWith`,
+  `containsBlanks`, `notContainsBlanks`, `containsErrors`, `notContainsErrors`), by the formula the
+  file stores for them;
+- `timePeriod`, by its period, from the system's date;
+- `colorScale`: each number of the scale's ranges takes its color as its fill;
+- `dataBar`, Excel 2007's bars and those with the Excel 2010 extension (an axis for negative
+  numbers, solid or fading fills, borders, right to left):
+  {attr}`RenderedCell.data_bar <sheetpeek.RenderedCell.data_bar>` is a
+  {class}`~sheetpeek.DataBarDraw` whose `start` and `end` are shares of the cell's bar room, left
+  to right, with the colors to draw;
+- `iconSet`, Excel 2007's 17 sets, the extension's `3Stars`, `3Triangles` and `5Boxes`, and icons
+  chosen one by one: {attr}`RenderedCell.icon <sheetpeek.RenderedCell.icon>` is an
+  {class}`~sheetpeek.IconDraw`, the set and the icon's index in it.
+
+A bar or icon rule that hides the value (`showValue="0"`) leaves the cell without text in every
+output ({attr}`RenderedCell.value_shown <sheetpeek.RenderedCell.value_shown>` is false). HTML draws
+the bars and icons at the size and place Excel draws them on the sheet's platform, the icons in
+sheetpeek's own artwork in Excel's colors; `rich` draws a bar as the background of its share of the
+cell's characters and an icon as a character in its color; the other outputs report them
+(`cf.data_bar`, `cf.icon`).
+
+The other types (`top10`, `aboveAverage`, `duplicateValues`, `uniqueValues`), and a rule whose
+formula uses a function xlrecalc does not compute or reads past the range read or another sheet,
+are not computed: their `status` says so, and the layout reports them (`cf.formula`) on the cells
+they would draw. Lower rules then leave out the properties such a rule sets (`cf.suppressed`),
+since it may be true there. A rule of a type Excel does not know is left out and reported (`cf`).
+
+## Pictures
+
+{attr}`Sheet.pictures <sheetpeek.Sheet.pictures>` holds the sheet's pictures in z-order, each a
+{class}`~sheetpeek.Picture` with its anchor, alt text, crop, rotation and flips, under the names
+[xlio](https://github.com/sheetmill/xlio) gives them. Its image, an {class}`~sheetpeek.Image` of
+the bytes the file holds and of an SVG version where there is one, is read with the sheet by
+{func}`sheetpeek.read`; a sheet from an open {class}`~sheetpeek.Book` leaves the images in the file
+until {meth}`Book.image <sheetpeek.Book.image>` reads one, which the HTML output does as it draws.
+
+In `excel` mode, {attr}`RenderedSheet.pictures <sheetpeek.RenderedSheet.pictures>` places each
+picture as a {class}`~sheetpeek.PictureDraw`: its box in points from the range's corner, where
+Excel places it on the sheet's platform. A picture that reaches past the used range extends it, as
+spilled text does: the layout adds empty columns and rows at the default sizes as far as the
+picture reaches, marked `added` ({attr}`RenderedRow.added <sheetpeek.RenderedRow.added>`), up to
+100,000 empty cells. A range you give that cuts through the data cuts the picture at its edge
+(`picture.cut`), and a picture wholly outside it is not drawn (`picture.outside`).
+
+The HTML output draws each picture over the cells as an `<img>` whose image is a `data:` URI in the
+page, the SVG version where the file has one, with the picture's alt text. Crop, rotation and flips
+are drawn as Excel draws them, and pictures scale with the zoom. A picture's outline is not drawn
+yet (`picture.line`). A linked picture is never fetched (`picture.linked`), and an EMF, WMF or TIFF
+image (`picture.format`) or an image that cannot be read (`picture.unread`, such as a sheet whose
+book was closed before rendering) is drawn as an empty box. The other outputs have no pictures and
+report them (`picture`). A workbook that hides its objects (`showObjects="none"`) shows none.
+
+## Notes and threaded comments
+
+Excel has two kinds of comment on a cell: the note, which older Excel called a comment, and the
+threaded comment, a conversation of replies. {attr}`Sheet.comments <sheetpeek.Sheet.comments>`
+holds the notes, each a {class}`~sheetpeek.Comment`: **a `Comment` is what Excel calls a note**,
+with its cell, author, text in runs and box. {attr}`Sheet.threaded_comments
+<sheetpeek.Sheet.threaded_comments>` holds the threads' comments, each a
+{class}`~sheetpeek.ThreadedComment`.
+
+Neither is shown by default, and every output reports them (`comment.off`). The `notes` option of
+{meth}`~sheetpeek.Sheet.layout` lays them out, and **it covers threaded comments too**:
+
+- `"off"` (the default): none;
+- `"shown"`: what Excel draws as the sheet opens: each note's and thread's mark in its cell's
+  corner, and the boxes of the notes the file shows;
+- `"hover"`: those, and the other notes' boxes, which the HTML page shows when the pointer is on
+  the cell (with CSS, no script);
+- `"all"`: every note's box shown, as Excel's Show All Notes does.
+
+A threaded comment has a mark and no box. Under these options a note on an empty cell past the
+used range extends the range, as a picture does. In `excel` mode
+{attr}`RenderedSheet.notes <sheetpeek.RenderedSheet.notes>` places each as a
+{class}`~sheetpeek.NoteDraw`, its mark and box at the sizes and places Excel draws them on the
+sheet's platform; the HTML output draws them. The text, `rich` and Markdown outputs list the notes
+and threads after the table, by cell; CSV and TSV hold only the cells.
+
+```python
+>>> from openpyxl.comments import Comment
+>>> wb = openpyxl.Workbook()
+>>> wb.active.append(["Region", "Sales"])
+>>> wb.active.append(["North", 1234.5])
+>>> wb.active["B2"].comment = Comment("Checked against the ledger", "Ann")
+>>> wb.save(path)
+>>> sheet = sheetpeek.read(path)
+>>> note = sheet.comments[0]
+>>> note.ref, note.author, [span.text for span in note.text]
+('B2', 'Ann', ['Checked against the ledger'])
+>>> [notice.code for notice in sheetpeek.notices(path, "text")]
+['comment.off']
+>>> print(sheetpeek.render(sheet.layout("characters", notes="shown"), "text", on_notice="ignore"))
+Region   Sales
+North      1234.5
+<BLANKLINE>
+B2  Checked against the ledger
+<BLANKLINE>
+>>> page = sheetpeek.render(sheet.layout("excel", notes="hover"), "html", on_notice="ignore")
+>>> 'class="sp-hover"' in page
+True
+```
+
+{func}`sheetpeek.render` takes the laid-out sheet, and keeps its `notes` if it lays the sheet out
+again for another mode.
+
 ## What is not shown
 
 sheetpeek never drops silently what a workbook uses. Whatever a rendering leaves out or
@@ -195,7 +344,8 @@ notice instead, or `"ignore"`.
 ```
 
 Codes are dotted, and {meth}`~sheetpeek.Notice.matches` takes a code or the area above it
-(`"font"` matches `"font.bold"`). {data}`sheetpeek.FEATURES` lists every code. A backend of your
+(`"font"` matches `"font.bold"`). {data}`sheetpeek.FEATURES` lists every code, and so does the
+{doc}`notices` page. A backend of your
 own declares what it shows in a `support` mapping from code to {class}`~sheetpeek.Support`; one
 without it has every feature reported as not shown.
 

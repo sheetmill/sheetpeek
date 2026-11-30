@@ -22,6 +22,7 @@ sheetpeek is part of the [sheetmill](https://github.com/sheetmill) project, with
 
 usage
 html
+notices
 api
 changelog
 ```

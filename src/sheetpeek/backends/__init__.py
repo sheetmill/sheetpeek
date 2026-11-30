@@ -103,7 +103,8 @@ def render(
     Args:
         source: A workbook (path or binary file object), a :class:`~sheetpeek.Sheet`, or a
             :class:`~sheetpeek.RenderedSheet`. A rendered sheet laid out in another mode than the
-            backend needs is laid out again with default options.
+            backend needs is laid out again with default options but its ``notes``, which it
+            keeps: lay a sheet out with ``Sheet.layout(notes=...)`` to show its notes.
         to: A backend name (``text``, ``html``, ``csv``, ``tsv``, ``markdown``, ``rich``) or a
             backend.
         sheet: The sheet to read, when ``source`` is a workbook.

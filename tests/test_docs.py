@@ -158,3 +158,25 @@ def test_a_release_requires_each_package_once():
         title = section.splitlines()[0]
         found = collections.Counter(re.findall(r"^- Requires (\w+)", section, flags=re.MULTILINE))
         assert [name for name, n in found.items() if n > 1] == [], title
+
+
+def test_the_notices_page_lists_every_code():
+    """``docs/notices.md`` lists every registered code, in order, under its source's heading."""
+    from sheetpeek._notices import FEATURES
+
+    page = ROOT / "docs" / "notices.md"
+    if not page.is_file():
+        pytest.skip("no docs/ here")
+    headings = {
+        "## What each output shows or not": "census",
+        "## What the file uses that sheetpeek does not read or show": "reader",
+        "## What the layout approximates": "layout",
+    }
+    listed = []
+    source = None
+    for line in page.read_text(encoding="utf-8").splitlines():
+        source = headings.get(line, source)
+        if match := re.fullmatch(r"\| `([a-z_.]+)` \| (.+) \| (\w+) \|", line):
+            listed.append((match[1], match[2], match[3], source))
+    expected = [(f.code, f.name, f.level, f.source) for f in FEATURES.values()]
+    assert listed == expected

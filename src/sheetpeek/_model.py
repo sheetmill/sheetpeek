@@ -396,12 +396,15 @@ class Sheet:
     conditional_formats: tuple[ConditionalRule, ...] = ()
     """The conditional formatting rules whose ranges touch ``ref``, by priority (§4.21)."""
     pictures: tuple[Picture, ...] = ()
-    """The sheet's pictures in z-order (§4.22); their images are read on demand."""
+    """The sheet's pictures in z-order (§4.22). :func:`~sheetpeek.read` reads their images with
+    the sheet; a sheet from an open :class:`~sheetpeek.Book` leaves them to
+    :meth:`~sheetpeek.Book.image`, which an output that draws pictures calls."""
     comments: tuple[Comment, ...] = ()
     """The sheet's notes in file order, each with its box (§4.23); a ``Comment`` is what Excel
     calls a note."""
     threaded_comments: tuple[ThreadedComment, ...] = ()
-    """The sheet's threaded comments in file order, replies after their thread's first (§4.23)."""
+    """The sheet's threaded comments in file order, replies after their thread's first (§4.23).
+    Each thread also has a placeholder note in ``comments``, as the file holds it."""
     table_styles: tuple[TableStyle, ...] = ()
     """The styles those tables name, the workbook's own or Excel's presets, colors resolved
     through the workbook's theme (§4.20)."""
@@ -490,12 +493,16 @@ class Sheet:
                 clips the spill and cuts the picture at its edge.
             spill_edge: Deprecated: ``range_edge`` under its former name, with a
                 :class:`DeprecationWarning`; removed in 1.0.
-            notes: Which notes and threaded comments are laid out, in ``excel`` mode
-                (``RenderedSheet.notes``; §4.23). ``"off"`` (the default): none, and each output
-                reports them; ``"shown"``: what Excel draws as the sheet opens, every note's and
-                thread's mark and the boxes of the notes the file shows; ``"hover"``: those, and
-                every other note's box to show on hover; ``"all"``: every note's box shown, as
-                Excel's Show All Notes. A threaded comment has a mark and no box.
+            notes: Which notes and threaded comments are laid out (``RenderedSheet.notes``;
+                §4.23): the option covers both, a note being a :class:`~sheetpeek.Comment`.
+                ``"off"`` (the default): none, and each output reports them (``comment.off``);
+                ``"shown"``: what Excel draws as the sheet opens, every note's and thread's mark
+                and the boxes of the notes the file shows; ``"hover"``: those, and every other
+                note's box to show on hover; ``"all"``: every note's box shown, as Excel's Show
+                All Notes. A threaded comment has a mark and no box. In ``excel`` mode the marks
+                and boxes are placed; in the other modes every note and thread laid out is
+                there unplaced, for the text, ``rich`` and Markdown outputs to list after the
+                table.
 
         Raises:
             ValueError: an unknown mode, a scale that is not positive, ``scale`` or

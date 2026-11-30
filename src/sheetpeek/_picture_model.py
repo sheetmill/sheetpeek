@@ -78,6 +78,13 @@ class PictureDraw:
     ``windows/picture_place``), in points from the rendered range's top-left corner; an output
     snaps it to its own pixels. What the box holds (the image, crop, rotation, flips) is the
     source ``picture``'s.
+
+    Attributes:
+        picture: The picture drawn.
+        left: The left edge of the box its anchor gives.
+        top: The box's top edge.
+        width: The box's width; a rotated picture turns about the box's center.
+        height: The box's height.
     """
 
     picture: Picture

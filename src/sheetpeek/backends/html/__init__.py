@@ -55,6 +55,11 @@ class HTMLBackend:
     ``-heading-paper``, ``-heading-ink``, ``-heading-grid``), which a caller's stylesheet can
     set.
 
+    Over the cells it draws the conditional formats' data bars and icons, then the sheet's
+    pictures in z-order, each an ``<img>`` whose image is a ``data:`` URI in the page (nothing is
+    fetched), then the notes and threaded comments the layout carries (``Sheet.layout``'s
+    ``notes``; none by default).
+
     Args:
         fragment: Write only the sheet (its stylesheet and a ``<div class="sheetpeek">``), for
             embedding, instead of a whole page.
@@ -77,10 +82,11 @@ class HTMLBackend:
             when the file shows outline symbols.
         zoom: The zoom in percent, 10 to 400, as Excel's zoom box takes it. By default
             (``None``), the zoom saved with each sheet, as Excel opens it. Cells, text, fills
-            and borders' positions and the headings scale; lines, pattern tiles and the outline's
-            symbols keep their size in screen points, as in Excel. The page scales the layout
-            Excel makes at 100 %, so text Excel wraps or places differently at another zoom (it
-            lays out each zoom in whole screen pixels) is not reproduced. Only HTML has a zoom.
+            and borders' positions, pictures and the headings scale; lines, pattern tiles and
+            the outline's symbols keep their size in screen points, as in Excel. The page scales
+            the layout Excel makes at 100 %, so text Excel wraps or places differently at another
+            zoom (it lays out each zoom in whole screen pixels) is not reproduced. Only HTML has
+            a zoom.
         freeze: How a sheet's frozen pane is drawn. ``"panes"`` keeps the frozen rows and
             columns in place while the page scrolls, through CSS ``position: sticky`` (no
             script); ``"static"`` draws only the freeze lines. By default (``None``), panes on a

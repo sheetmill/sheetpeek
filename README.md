@@ -75,6 +75,13 @@ row heights, each text's position and clip window, the `#` runs in the section's
 negative is red), and fills. `sheetpeek.render(sales, "rich")`, or `rich.print(sales)`, draws
 the fixed-width layout in a terminal with fonts, colors and fills (the optional `rich` extra).
 
+Conditional formatting shows in every output that can show the cell's style: rules marking
+cells, color scales, and in HTML data bars and icon sets as Excel draws them. HTML draws a sheet's
+pictures, cropped, turned and flipped as in Excel, from `data:` URIs in the page. Notes and
+threaded comments are left out unless asked for: `Sheet.layout(notes=...)` lays both out, a note's
+mark and box drawn in HTML, the notes and threads listed after the table in text, `rich` and
+Markdown. Whatever an output leaves out is reported, never dropped silently.
+
 From the command line:
 
 ```bash

@@ -49,7 +49,8 @@ class RenderedColumn:
     hidden: bool = False
     """Hidden in the sheet; present only when the layout was asked to show hidden columns."""
     added: bool = False
-    """An empty column past the range read, added at the default width to show spilled text."""
+    """An empty column past the range read, added at the default width to show spilled text or
+    (in ``excel`` mode) a picture."""
     x_pt: float | None = None
     """In ``excel`` mode, the x of the column's left gridline in points, from the first visible
     column's; else ``None``."""

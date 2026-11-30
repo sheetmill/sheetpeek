@@ -137,6 +137,12 @@ an API change.
 | `sp-pagebreak` | a page-break mark |
 | `sp-area` | a block of the print area, when `render(print_area=True)` shows several |
 | `sp-notices` | the `<details>` list of notices, when the backend's `notices` option asks for it |
+| `sp-pictures` | the layer of pictures over the cells |
+| `sp-picture`, `sp-placeholder` | a picture's box: an `<img>`, or a `<div>` around a cropped, turned or flipped picture's frame (`sp-frame`) and image (`sp-image`); a box with `sp-placeholder` stands for a picture the page cannot draw |
+| `sp-notes` | the layer of notes and threaded comments, over the pictures |
+| `sp-mark` | a note's or a thread's mark in its cell's corner |
+| `sp-note-box`, `sp-note-line` | a note's box, and the line from its cell to the box |
+| `sp-hover`, `sp-note-cell`, `sp-hide` | under `notes="hover"`, a note shown on hover: its cell's area, which the pointer is on, and the box it shows |
 
 A cell that a link on the page goes to has the id `sp-` and its coordinate, such as `sp-C2`; on
 the workbook page, `sp-`, the sheet's position and its coordinate, such as `sp-2-C2`.
@@ -145,6 +151,38 @@ the workbook page, `sp-`, the sheet's position and its coordinate, such as `sp-2
 /* Dark cells: the file's own fills and font colors are inline styles and stay as they are,
    so text the file colors black stays black. */
 .sheetpeek { --sheetpeek-paper: #1e1e1e; --sheetpeek-ink: #e6e6e6; --sheetpeek-grid: #3a3a3a; }
+```
+
+## Conditional formats, pictures and notes
+
+Conditional formats are drawn as the layout resolves them (the usage page's "Conditional
+formatting"): a rule's font, fill and borders as the cell's own, a data bar and an icon as
+background images of the cell, beneath its text and over its fill, at the size and place Excel
+draws them on the sheet's platform. The icons are sheetpeek's own artwork in Excel's colors.
+
+Pictures are drawn over the cells, in z-order, each an `<img>` with the picture's alt text and its
+image as a `data:` URI in the page (the SVG version where the file has one), cut at the edge of the
+range. A cropped, turned or flipped picture is an image inside a frame, turned and flipped with CSS.
+The page fetches nothing: a linked picture, an EMF, WMF or TIFF image, or an image that cannot be
+read is an empty box (`sp-placeholder`), and reported.
+
+Notes and threaded comments are drawn when the sheet is laid out with them
+(`Sheet.layout(notes=...)`, which covers threaded comments too; none by default): each mark in its
+cell's corner as an SVG image with hard edges, as Excel draws it, and a note's box with its fill,
+line, shadow and text, and the line from the cell. The browser wraps the box's text. Under
+`notes="hover"` a box the file does not show appears while the pointer is on its cell, through CSS
+alone.
+
+```python
+>>> from openpyxl.comments import Comment
+>>> wb = openpyxl.Workbook()
+>>> wb.active.append(["Total", 42])
+>>> wb.active["B1"].comment = Comment("Checked", "Ann")
+>>> wb.save(path)
+>>> laid_out = sheetpeek.read(path).layout("excel", notes="all")
+>>> page = sheetpeek.render(laid_out, "html", on_notice="ignore")
+>>> 'class="sp-mark"' in page, 'class="sp-note-box"' in page
+(True, True)
 ```
 
 ## Links

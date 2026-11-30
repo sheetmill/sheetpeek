@@ -7,7 +7,7 @@ column widths, row heights and merged ranges of one worksheet. See ``ARCHITECTUR
 from __future__ import annotations
 
 from sheetpeek._census import Presence
-from sheetpeek._comment_model import Comment, ThreadedComment
+from sheetpeek._comment_model import Comment, NoteDraw, ThreadedComment
 from sheetpeek._conditional_model import (
     Cfvo,
     ColorScale,
@@ -134,6 +134,7 @@ __all__ = [
     "Mode",
     "NotAWorksheetError",
     "NotShownWarning",
+    "NoteDraw",
     "Notice",
     "Outcome",
     "Outline",

@@ -41,9 +41,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the cell, as Excel draws them on both platforms. The HTML output draws them: the marks with hard
   edges, the boxes with their runs (wrapped by the browser), the line from the cell, and under
   `"hover"` the other boxes on hover with CSS alone; a thread as its mark. The text, `rich` and
-  Markdown outputs list the notes and threads after the table, by cell.
+  Markdown outputs list the notes and threads after the table, by cell. Under these options the
+  cells of notes past the used range, and the anchored boxes drawn, extend the range as pictures
+  do. `NoteDraw` is importable from `sheetpeek`.
+- The documentation's "Notice codes" page lists every notice code, its feature and its level.
 - `Sheet.conditional_formats`: the sheet's conditional formatting rules whose ranges touch the range
-  read, by priority, each a `ConditionalRule` (priority, type, areas, `stop_if_true`, its format,
+  read, by priority, each a `ConditionalRule` (priority, type, `ranges`, `stop_if_true`, its format,
   formulas, `cellIs` operator, `time_period`, `color_scale`, and `status`, whether sheetpeek
   computes the rule), and `ColorScale` and `Cfvo`, a color scale's stops and colors, and
   `DataBar` and `IconSet`, a data bar's and an icon set's stops and settings.

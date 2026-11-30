@@ -36,9 +36,9 @@ CLI views a file and serves a folder of workbooks as HTML.
   (fonts, fills, borders, alignment, rich-text runs), hyperlinks, outlines, theme fonts and the
   workbook palette, gridline colors and headings, sheet kinds, states and tab colors, rotated and
   stacked text, the zoom, frozen panes, hidden zeros, the print area and manual page breaks
-  (§4.18), filter and sort buttons (§4.19), table styles (§4.20). In scope and not built yet:
-  conditional formatting, notes and comments, pictures, the other sheet-view parts, the other print settings,
-  pivot tables; charts possibly as a package of their own (§11). Out of scope: editing and any interactive UI.
+  (§4.18), filter and sort buttons (§4.19), table styles (§4.20), conditional formatting (§4.21),
+  pictures (§4.22), notes and threaded comments (§4.23). In scope and not built yet: the other
+  sheet-view parts, the other print settings, pivot tables; charts possibly as a package of their own (§11). Out of scope: editing and any interactive UI.
 
 ## 2. Pipeline
 
@@ -160,6 +160,9 @@ text styles into `Font` and `CellStyle` (§4.13). Rich-text runs inside one cell
 | `show_gridlines` | xlio: `<sheetView showGridLines>` |
 | `grid_color` | xlio: `<sheetView defaultGridColor colorId>`, through the workbook palette (§4.14) |
 | `autofilters` (`AutoFilter`s, the sheet's then each table's, that touch `ref`) | xlio: the sheet's `<autoFilter>` and each table's, their `filterColumn` flags and criteria, and the `sortState` inside them, and a table's beside its `autoFilter` (§4.19) |
+| `conditional_formats` (`ConditionalRule`s whose ranges touch `ref`, by priority) | xlio: `<conditionalFormatting>` and its Excel 2010 extension's half, each rule's `<dxf>` as a `DifferentialFormat` (§4.21) |
+| `pictures` (`Picture`s in z-order) | xlio: the sheet's drawing, its `xdr:pic` objects; the images on demand (§4.22) |
+| `comments` (`Comment`s, Excel's notes) and `threaded_comments` (`ThreadedComment`s) | xlio: the comments part with each note's VML box, the threaded comments part and the persons part (§4.23) |
 | `tables` (`Table`s that touch `ref`) and `table_styles` (the `TableStyle`s they name) | xlio: each `<tablePart>`'s range, header and totals row counts and `tableStyleInfo`; the styles from the workbook's own, then Excel's 60 presets, each element's `<dxf>` as a `DifferentialFormat` of only what it sets (§4.20) |
 | `theme_colors` | xlio: the theme's `clrScheme`, twelve `RRGGBB` by the index a color's `theme` names, empty without a readable theme (§3.3) |
 | `palette` | xlio: `<indexedColors>` as the indexed colors take it (64 entries, the default's for an entry missing or not a color), `None` without it (§4.14) |
@@ -231,6 +234,10 @@ Excel draws it.
 | superscript, subscript, shrink to fit (§4.13) | drawn | full size, shrunk text clipped | as rich | plain | no |
 | underline kinds, strikethrough (§4.13) | rules at Excel's offsets and thickness (1 px for a 1 pt rule) | the terminal's underlines | no | no | no |
 | rich-text runs (§4.16) | a nested span per run | the cell's font | no | bold and italic per run, with `emphasis` | no |
+| conditional formats (§4.21) | the rules' fonts, fills and borders, as the cell's own | as the cell's own | text, number format and alignment only | as the cell's own | text only |
+| data bars and icon sets (§4.21) | background images at Excel's size and place | a bar as the background of its share of the characters; an icon as a character | no | no | no |
+| pictures (§4.22) | `<img>` from a `data:` URI, crop, rotation and flips by CSS | no | no | no | no |
+| notes and threaded comments (§4.23), under `notes=` | marks, boxes, the line to the cell, hover by CSS | listed after the table | as rich | a list after the table | no |
 
 Spill in HTML is computed in the model, not left to the browser, and the browser's font must not
 draw past it. Whatever the technique, the HTML backend shows the same spill as every other
@@ -393,21 +400,25 @@ Three producers, one for each stage:
    not carry. Styles are checked once per style, by each aspect in `_style/` (section colors
    against the workbook palette, rotation); the cell stream marks rich-text and phonetic
    cells, uncached formulas, row and column styles, and links no
-   output can follow (§4.10); the sheet's other children, its drawing, VML, comments and
-   threaded comments parts, and the workbook's sheet kinds and print names give the rest.
+   output can follow (§4.10); the sheet's other children, its drawing and VML parts, and the
+   workbook's sheet kinds and print names give the rest. Pictures and notes are not the
+   reader's: the outputs report them (3).
    Notices on cells a layout hides are dropped there (`_notices.visible`).
 2. **The layout** (`RenderedSheet.notices`) adds what every output approximates: fonts measured
    as Calibri, wholly (no glyph tables) or by the functions that have no metrics for them (§6.2),
    refused formats, unshowable values,
-   hidden rows and columns kept by `show_hidden`, and outline groups whose summary the range cuts
-   off (§4.11).
+   hidden rows and columns kept by `show_hidden`, outline groups whose summary the range cuts
+   off (§4.11), conditional format rules not computed and the properties they hold back (§4.21),
+   and pictures a given range cuts or leaves out (§4.22).
 3. **Each output**: the layout's census (`RenderedSheet.features`, `_census.py`) records the
    features the model carries that the laid-out cells use; each backend declares a `Support` per
    census code (`backends/_support.py`, the six tables side by side), and its notices are the
    census filtered through that table. A code a backend does not declare is reported as omitted,
    so a third-party backend without a table reports everything. The census counts the displayed
    style (§4.20), and leaves out what an output without colors draws anyway: a black font color
-   and a white solid fill are not counted, whatever sets them.
+   and a white solid fill are not counted, whatever sets them. Data bars, icons, pictures (§4.22)
+   and notes and threaded comments (§4.23) are census features too, the notes counted as
+   `comment.off` under the default `notes="off"`.
 
 **A file is reported for what it uses, not what it contains.** A detector fires only when the
 element states something Excel draws differently from its default:
@@ -1881,7 +1892,7 @@ are `filter.buttons` (§4.19).
 
 The reader gives a sheet's rules as `Sheet.conditional_formats`: each `ConditionalRule` with its
 priority (lower wins; a rule the file gives none comes after the others, in file order), type,
-areas (whole columns and rows included), `stopIfTrue`, formulas, `cellIs` operator and format, a
+`ranges` (whole columns and rows included), `stopIfTrue`, formulas, `cellIs` operator and format, a
 `DifferentialFormat` holding only what the rule's `<dxf>` sets, font size, sub- and superscript,
 number format and horizontal alignment included. Rules come from xlio, which joins a rule with its
 Excel 2010 (`x14`) half and reads that extension only under the URI Excel reads, compared exactly.
@@ -2107,7 +2118,8 @@ Excel's Show All Notes. A mark lies in its cell's top-right corner, a device pix
 gridline, at the platform's size below; a thread's placeholder note draws nothing. A box is placed
 by its anchor on the laid-out columns and rows (the default sizes past them, as for pictures), an
 anchor pixel at the platform's points, else by its `style`'s margins from the sheet's corner at
-its size (a length past a float left out); its fill, line color and width and shadow come from
+its size (a length past a float left out), drawn only when the range laid out starts at A1 (in
+another range a box without an anchor has no place, and only its mark is drawn); its fill, line color and width and shadow come from
 the VML (`fillcolor`, `v:stroke` or `strokecolor`/`strokeweight`, `stroked`, `v:shadow on`), a
 color that is not `#RRGGBB` taking Excel's default (unverified). The line runs from the cell's
 top-right corner to the box's top-left (the captures show black ink from the cell's edge; its
@@ -2905,6 +2917,8 @@ with sheetpeek.open("book.xlsx") as book:                         # several shee
     for info in book.sheets: info.kind, info.state, info.tab_color
 
 sheetpeek.render_workbook("book.xlsx")                            # every sheet, one HTML page
+sheet.conditional_formats, sheet.pictures, sheet.comments         # rules, pictures, notes
+sheetpeek.render(sheet.layout("excel", notes="hover"), to="html") # notes and threads shown
 
 limits = sheetpeek.ReadLimits(max_part_bytes=2**28, max_cells=10**6)
 sheetpeek.read(upload, limits=limits)                             # a file from someone else (§5.5)
@@ -3191,12 +3205,11 @@ are read.
 
 ## 11. Roadmap
 
-1. **The next feature groups** (§1; filter and sort buttons and table styles are drawn, §4.19, §4.20):
-   conditional formatting, pictures and their placement, notes and comments, the print
-   settings not yet drawn (titles, headers and footers); then pivot
-   tables. Their parts come from xlio; those it does not read yet (pivot tables) are on its list.
-2. **Conditional formats driven by formulas**, evaluated through xlrecalc as Excel evaluates
-   them. Charts, possibly as a package of their own. Planned options (§9) as they are asked for.
+1. **The next feature groups** (§1): the print settings not yet drawn (titles, headers and
+   footers); then pivot tables. Their parts come from xlio; those it does not read yet (pivot
+   tables) are on its list. Within the groups drawn: the conditional format types not computed
+   (§4.21), and pictures' outlines and pictures inside groups (§4.22).
+2. **Charts**, possibly as a package of their own. Planned options (§9) as they are asked for.
 3. **Parity on both platforms.** `platform=` takes either Excel (§3.2), Excel for Windows by
    default (most Excel users have it), with Excel for Mac kept. Parity comes before a beta: every rule captured on the Mac is captured on Windows too,
    and where the two differ each platform gets its own. Still to capture on Windows: the rules labeled unverified there
