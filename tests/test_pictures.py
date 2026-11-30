@@ -267,3 +267,10 @@ def test_a_workbook_that_hides_objects_shows_no_pictures(tmp_path):
     sheet = sheetpeek.read(path)
     assert sheet.pictures == ()
     assert not any(c.startswith("picture") for c in _codes(sheet, "text"))
+
+
+def test_html_draws_a_picture_at_its_zoom(tmp_path):
+    # Excel scales a picture with the sheet's zoom (captures picture_zoom and its Windows twin)
+    path = _book(tmp_path, Pic("twoCell", (1, 0, 1, 0), (3, 0, 4, 0), image=QUAD))
+    [(_, _, _, style)] = _images(_html(sheetpeek.read(path), zoom=200))
+    assert style == "left:128px;top:40px;width:256px;height:120px"
