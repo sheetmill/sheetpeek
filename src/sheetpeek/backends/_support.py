@@ -30,6 +30,7 @@ def _no_pictures() -> dict[str, Support]:
 _PICTURE_CODES = (
     "picture",
     "picture.transform",
+    "picture.line",
     "picture.linked",
     "picture.format",
     "picture.unread",
@@ -130,9 +131,8 @@ def html(
         "cf.data_bar": SHOWN,
         "cf.icon": SHOWN,
         "picture": SHOWN,
-        "picture.transform": _approx(
-            "drawn uncropped, unrotated and unflipped in its box", "not_implemented"
-        ),
+        "picture.transform": SHOWN,
+        "picture.line": _approx("drawn without its outline", "not_implemented"),
         "picture.linked": _omit(
             "unsafe", "sheetpeek never fetches the linked file; an empty box takes its place"
         ),

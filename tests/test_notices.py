@@ -60,7 +60,9 @@ DRAWING = (
     f'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" {R}>'
     f"<xdr:twoCellAnchor><xdr:from/>{TO}"
     '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Cropped"/><xdr:cNvPicPr/></xdr:nvPicPr>'
-    '<xdr:blipFill><a:blip r:embed="rId1"/><a:srcRect l="10000"/></xdr:blipFill></xdr:pic>'
+    '<xdr:blipFill><a:blip r:embed="rId1"/><a:srcRect l="10000"/></xdr:blipFill>'
+    '<xdr:spPr><a:ln w="12700"><a:solidFill><a:srgbClr val="FF0000"/></a:solidFill></a:ln>'
+    "</xdr:spPr></xdr:pic>"
     "<xdr:clientData/></xdr:twoCellAnchor>"
     f"<xdr:twoCellAnchor><xdr:from/>{TO}"
     '<xdr:pic><xdr:blipFill><a:blip r:link="rId2"/></xdr:blipFill></xdr:pic>'

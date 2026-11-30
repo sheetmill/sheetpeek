@@ -813,7 +813,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place` (§4.22), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place` and `picture_content` (§4.22), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -852,7 +852,7 @@ measure on Windows. `windows/row_labels`: the bottoms of rows beside labels, as 
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
-`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package` and `windows/picture_place`: conditional formats and pictures, the same as on the Mac, borders read on Windows only
+`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place` and `windows/picture_content`: conditional formats and pictures, the same as on the Mac, borders read on Windows only
 (§4.21).
 
 ### 4.10 Hyperlinks
@@ -2034,6 +2034,21 @@ as its edge and reported `picture.cut`; one wholly outside it (or an absolute on
 does not start at A1) is reported `picture.outside`. Not captured in this repository yet: whether
 pictures scale with Excel's zoom.
 
+What a box holds, as Excel draws it on both platforms (`picture_content`, its Windows twin): the
+image's crop (`a:srcRect`) selects the part drawn and stretches it over the frame, a negative crop
+leaving a transparent margin; the frame is flipped, then turned clockwise about the box's center,
+and from 45 degrees it is the box with its width and height swapped, so that at 90 the turned image
+fills the box (30 and 330 are not swapped; 45, 90 and 270 are; 180 is not; the upper ends of the
+swap, 135 and 315, are unverified, no capture in this repository yet). `_pass_pictures.frame`
+holds the rule and `_pass_pictures.point` maps an image's point through it: each quadrant's
+centroid lies within 1 pt of the capture's (median 0.52 pt on the Mac, 0.375 on Windows), the
+first region pinned (its top gridline is hidden by the marker's fill above it, so it measures a
+device pixel high). A solid line lies wholly outside the box, around it whatever the crop (a 6 pt
+line reaches 6 pt out). An SVG version is drawn, not its fallback; a half-opaque image blends with
+the paper; a hidden picture draws nothing; z-order is the file's order across anchor kinds; of
+`mc:AlternateContent`, the choice is drawn when Excel knows its `Requires` namespace (`a14`) and
+the fallback when it does not, as xlio chooses.
+
 The HTML output draws each placed picture after the cells and their borders, in z-order
 (`backends/html/_pictures.py`): an absolutely placed `<img>` whose source is a `data:` URI, its
 alt text the picture's `description`, inside a box over the cells that cuts what lies past the
@@ -2041,8 +2056,12 @@ range, so that a frozen pane's copy draws the pictures that start inside it. The
 drawn where there is one, as Excel draws it (an SVG in `<img>` runs no script); otherwise the
 image's type is taken from its bytes (PNG, JPEG, GIF, BMP), else from its declared content type
 when a browser draws that type, the URI stating one of sheetpeek's own type names, never the
-file's text. Crop, rotation and flips are not drawn until a capture settles how Excel draws them:
-the image fills its box (`picture.transform`). What a browser cannot draw is an empty box of the
+file's text. A cropped, rotated or flipped picture is drawn in its frame: a box cutting the image,
+moved and stretched by the crop, turned by a CSS transform (`rotate` after `scale` for the flips,
+as CSS applies the last function first); a test reads the frames back from the page and finds each
+quadrant within the captures' tolerance. A picture's outline is not drawn yet: xlio gives it raw,
+and it is reported (`picture.line`) unless it is an `a:ln` of `a:noFill` (what Excel draws for an
+`a:ln` without a fill, or for a style's `lnRef`, is unverified). What a browser cannot draw is an empty box of the
 picture's size: a linked picture, never fetched (`picture.linked`, refused as `unsafe`), an EMF,
 WMF or TIFF image (`picture.format`), an image part missing or a book closed before rendering
 (`picture.unread`). These are census features (§3.7), told without reading an image (the book's

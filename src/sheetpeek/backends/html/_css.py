@@ -104,6 +104,10 @@ CSS = (
   pointer-events: auto;
 }
 .sheetpeek .sp-placeholder { box-sizing: border-box; border: 1px solid #a6a6a6; }
+.sheetpeek .sp-frame { position: absolute; overflow: hidden; }
+.sheetpeek .sp-image {
+  position: absolute; display: block; max-width: none; max-height: none; margin: 0;
+}
 """
 )
 """The stylesheet every page and fragment carries."""

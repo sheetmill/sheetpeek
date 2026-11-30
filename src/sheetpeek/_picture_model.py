@@ -66,6 +66,8 @@ class Picture:
     image: Image | None = field(default=None, compare=False)
     _load: Callable[[], Image | None] | None = field(default=None, compare=False, repr=False)
     """Reads the image from the open book (``Book.image``)."""
+    _lined: bool = field(default=False, compare=False, repr=False)
+    """Whether the picture has an outline (``a:ln`` or a style's ``lnRef``), not drawn yet."""
 
 
 @dataclass(frozen=True, slots=True)

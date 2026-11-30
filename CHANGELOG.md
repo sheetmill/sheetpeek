@@ -18,8 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that reaches past the range is reported `picture.cut`, one wholly outside it `picture.outside`.
 - The HTML output draws pictures over the cells, in z-order, each an `<img>` with its image as a
   `data:` URI (its SVG version where it has one, as Excel draws it; the type taken from the
-  image's bytes) and its alt text, cut at the edge of the range. Crop, rotation and flips are not
-  drawn yet: the image fills its box, reported `picture.transform`. A linked picture (never
+  image's bytes) and its alt text, cut at the edge of the range. Crop, rotation and flips are
+  drawn as Excel draws them on both platforms: the crop stretches the part shown over the frame,
+  which is flipped and then turned about the box's center, its sides swapped from 45 degrees. An
+  outline is not drawn yet and is reported (`picture.line`). A linked picture (never
   fetched, `picture.linked`), an EMF, WMF or TIFF image (`picture.format`) and an image that
   cannot be read (its part missing, or the book closed before rendering: `picture.unread`) are
   drawn as an empty box. The other outputs draw no pictures and report them (`picture`). A
@@ -74,7 +76,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   such a rule out. A rule of one of Excel's types that sheetpeek does not draw is reported by the
   layout as `cf.formula` on the cells it would draw.
 - Pictures are reported by the outputs that leave them out (the census codes `picture`,
-  `picture.transform`, `picture.linked`, `picture.format`, `picture.unread`), no longer by the
+  `picture.transform`, `picture.line`, `picture.linked`, `picture.format`, `picture.unread`), no longer by the
   reader: `drawing.picture` now reports only pictures inside a group, which are not read yet, and
   `drawing.picture_linked` is gone (a linked picture is `picture.linked`, refused as `unsafe`).
 

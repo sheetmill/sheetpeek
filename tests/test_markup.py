@@ -68,7 +68,7 @@ HTML_ATTRIBUTES = {
 STYLE_PROPERTIES = {
     "width", "height", "left", "right", "top", "font", "color", "background", "border-color",
     "margin-top", "border-left-color", "border-top-color", "letter-spacing", "text-decoration",
-    "background-position", "line-height", "position",
+    "background-position", "line-height", "position", "transform",
 }  # fmt: skip
 MARKDOWN_TAGS = {"table", "thead", "tbody", "tr", "th", "td", "br", "p", "strong", "em", "a"}
 LINK_SCHEMES = ("http", "https", "mailto")

@@ -3,8 +3,9 @@
 The layout has placed each picture's box (``RenderedSheet.pictures``); here it is snapped to the
 page's pixels and drawn in z-order (document order), inside a box over the cells that cuts what
 lies past the range. A picture's SVG version is drawn where it has one, as Excel draws it; an
-SVG in ``<img>`` runs no script. Crop, rotation and flips are not drawn yet: the image fills its
-box (the census reports them). A picture with nothing a browser can draw (linked, never fetched;
+SVG in ``<img>`` runs no script. A cropped, rotated or flipped picture's image is drawn in its
+frame (``_pass_pictures.frame``) by a CSS transform; a picture's outline is not drawn yet (the
+census reports it). A picture with nothing a browser can draw (linked, never fetched;
 EMF, WMF or TIFF; an image that cannot be read) is a placeholder box of its size.
 """
 
@@ -14,7 +15,7 @@ import base64
 import html
 from typing import TYPE_CHECKING, TextIO
 
-from sheetpeek._pass_pictures import DRAWN_TYPES, kind
+from sheetpeek._pass_pictures import DRAWN_TYPES, frame, kind, transformed
 from sheetpeek._picture_model import Image, PictureDraw
 
 if TYPE_CHECKING:
@@ -48,7 +49,7 @@ def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) ->
         if width <= 0 or height <= 0:
             continue
         box = f"left:{x - left}px;top:{y - top}px;width:{width}px;height:{height}px"
-        marks.append(_picture(draw, box))
+        marks.append(_picture(draw, box, 4 / 3 * page.zoom / 100))
     if not marks:
         return
     last = sheet.rows[-1]
@@ -60,13 +61,40 @@ def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) ->
     )
 
 
-def _picture(draw: PictureDraw, box: str) -> str:
+def _picture(draw: PictureDraw, box: str, scale: float) -> str:
+    """One picture's markup; ``scale`` is the page's pixels a point."""
     picture = draw.picture
     alt = html.escape(picture.description or "", quote=True)
     source = _source(draw) if kind(picture) == "image" else None
     if source is None:
         return f'<div class="sp-picture sp-placeholder" title="{alt}" style="{box}"></div>'
-    return f'<img class="sp-picture" alt="{alt}" src="{source}" style="{box}">'
+    if not transformed(picture):
+        return f'<img class="sp-picture" alt="{alt}" src="{source}" style="{box}">'
+    # The frame, flipped and then turned about its center (CSS applies the last first), cuts the
+    # image, which the crop moves and stretches (layout's ``frame``).
+    found = frame(draw)
+    left, top, right, bottom = found.crop
+    width, height = found.width * scale, found.height * scale
+    image_w, image_h = width / (1 - left - right), height / (1 - top - bottom)
+    turn = []
+    if found.rotation:
+        turn.append(f"rotate({found.rotation:g}deg)")
+    if found.flip_h or found.flip_v:
+        turn.append(f"scale({-1 if found.flip_h else 1},{-1 if found.flip_v else 1})")
+    transform = f";transform:{' '.join(turn)}" if turn else ""
+    return (
+        f'<div class="sp-picture" style="{box}">'
+        f'<div class="sp-frame" style="left:{_px((found.left - draw.left) * scale)}px;'
+        f"top:{_px((found.top - draw.top) * scale)}px;width:{_px(width)}px;"
+        f'height:{_px(height)}px{transform}">'
+        f'<img class="sp-image" alt="{alt}" src="{source}" style="left:{_px(-left * image_w)}px;'
+        f'top:{_px(-top * image_h)}px;width:{_px(image_w)}px;height:{_px(image_h)}px">'
+        "</div></div>"
+    )
+
+
+def _px(value: float) -> str:
+    return f"{round(value, 2) or 0.0:g}"  # never -0
 
 
 def _source(draw: PictureDraw) -> str | None:

@@ -69,6 +69,7 @@ FALLBACK = ((0, 200, 200), (120, 60, 0), (0, 0, 120), (160, 160, 0))
 LINE = (90, 0, 160)
 ONE, TWO, THREE = (230, 25, 75), (60, 180, 75), (0, 130, 200)
 """The single-color pictures' colors (alternate content, z-order)."""
+ZORDER = (ONE, TWO, THREE)
 HALF_BLUE = (0, 0, 255)
 BLEND = (127, 127, 255)
 """Half-opaque blue over white paper."""

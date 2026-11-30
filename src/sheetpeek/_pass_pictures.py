@@ -9,6 +9,8 @@ drawn. As captured on both platforms (``picture_place``).
 
 from __future__ import annotations
 
+import math
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, TypeAlias
 
 import xlformat
@@ -64,14 +66,15 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
     if rendered.mode != "excel":
         return {"picture": sum(1 for p in rendered.sheet.pictures if not p.hidden)}
     pictures = [draw.picture for draw in rendered.pictures]
-    counts = {"picture": len(pictures), "picture.transform": 0}
+    counts = {"picture": len(pictures), "picture.transform": 0, "picture.line": 0}
     for picture in pictures:
         found = kind(picture)
         if found != "image":
             code = f"picture.{found}"
             counts[code] = counts.get(code, 0) + 1
-        elif transformed(picture):
-            counts["picture.transform"] += 1
+            continue
+        counts["picture.transform"] += transformed(picture)
+        counts["picture.line"] += picture._lined
     return counts
 
 
@@ -186,3 +189,59 @@ def _box(
         return None
     end = _at(anchor.to, columns, rows)
     return start[0], start[1], end[0] - start[0], end[1] - start[1]
+
+
+@dataclass(frozen=True, slots=True)
+class Frame:
+    """Where a placed picture's image is drawn: its frame before rotation, centered on the box.
+
+    Captured on both platforms (``picture_content``): the image's crop (``a:srcRect``) selects
+    the part drawn and stretches it over the frame, a negative crop leaving a transparent margin;
+    the frame is flipped, then turned clockwise about the box's center; from 45 degrees it is the
+    box with its width and height swapped, so that at 90 the turned image fills the box (30 and
+    330 not swapped; 45, 90 and 270 swapped; 180 not). The swap's upper ends, 135 and 315, are
+    unverified (no capture in this repository yet).
+    """
+
+    left: float
+    top: float
+    width: float
+    height: float
+    rotation: float
+    """Degrees clockwise, from 0 up to 360."""
+    flip_h: bool
+    flip_v: bool
+    crop: tuple[float, float, float, float]
+    """Left, top, right and bottom, as fractions of the image (negative: a margin)."""
+
+
+def frame(draw: PictureDraw) -> Frame:
+    """The frame the picture's image is drawn in, in points as ``draw``'s box is."""
+    picture = draw.picture
+    rotation = picture.rotation % 360
+    swapped = 45 <= rotation < 135 or 225 <= rotation < 315
+    width, height = (draw.height, draw.width) if swapped else (draw.width, draw.height)
+    cx, cy = draw.left + draw.width / 2, draw.top + draw.height / 2
+    crop = picture.crop or (0.0, 0.0, 0.0, 0.0)
+    return Frame(
+        cx - width / 2, cy - height / 2, width, height, rotation, picture.flip_h, picture.flip_v,
+        crop,
+    )  # fmt: skip
+
+
+def point(found: Frame, u: float, v: float) -> tuple[float, float]:
+    """Where the image's point (``u``, ``v``, fractions of its width and height) is drawn."""
+    left, top, right, bottom = found.crop
+    x = (u - left) / (1 - left - right) * found.width
+    y = (v - top) / (1 - top - bottom) * found.height
+    if found.flip_h:
+        x = found.width - x
+    if found.flip_v:
+        y = found.height - y
+    dx, dy = x - found.width / 2, y - found.height / 2
+    turn = math.radians(found.rotation)
+    cx, cy = found.left + found.width / 2, found.top + found.height / 2
+    return (
+        cx + dx * math.cos(turn) - dy * math.sin(turn),
+        cy + dx * math.sin(turn) + dy * math.cos(turn),
+    )

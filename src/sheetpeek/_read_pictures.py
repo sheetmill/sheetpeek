@@ -41,6 +41,7 @@ def read_pictures(
                 rotation=picture.rotation,
                 flip_h=picture.flip_h,
                 flip_v=picture.flip_v,
+                _lined=_has_line(picture.line),
                 _load=Loader(
                     parts, picture.embed_part, picture.svg_part, picture.content_type, closed
                 ),
@@ -95,3 +96,16 @@ def _read(parts: Any, name: str | None) -> bytes | None:
         return bytes(parts.read(name))
     except KeyError:  # a relationship to a part the package lacks
         return None
+
+
+def _has_line(line: Any) -> bool:
+    """Whether xlio's raw outline may draw a line: any but an ``a:ln`` of ``a:noFill``.
+
+    What Excel draws for an ``a:ln`` without a fill, or for a style's ``lnRef``, is not captured
+    in this repository yet, so either is reported.
+    """
+    if line is None:
+        return False
+    if str(line.tag).rpartition("}")[2] != "ln":
+        return True
+    return not any(str(child.tag).rpartition("}")[2] == "noFill" for child in line)

@@ -172,19 +172,41 @@ def test_a_picture_from_a_closed_book_is_an_empty_box_and_reported(tmp_path):
     assert _codes(sheet)["picture.unread"].outcome == "omitted"
 
 
-def test_crop_rotation_and_flips_are_reported_until_drawn(tmp_path):
-    path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, crop=(1000, 0, 0, 0)),
-                 Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, rotation=30),
-                 Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, flip_v=True),
+def test_crop_rotation_and_flips_are_drawn_in_a_frame(tmp_path):
+    path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, crop=(25000, 0, 0, 0)),
+                 Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, rotation=90, flip_h=True),
                  Pic("twoCell", end=(1, 0, 1, 0), image=QUAD))  # fmt: skip
     sheet = sheetpeek.read(path)
-    found = _codes(sheet)["picture.transform"]
-    assert (found.outcome, found.count) == ("approximated", 3)
-    assert len(_images(_html(sheet))) == 4  # each drawn plain in its box
+    assert "picture.transform" not in _codes(sheet)  # shown
+    page = _html(sheet)
+    frames = re.findall(r'<div class="sp-frame" style="([^"]+)"><img class="sp-image" alt="" '
+                        r'src="data:image/png;base64,[^"]+" style="([^"]+)">', page)  # fmt: skip
+    # A1 is 64 by 20 px: the crop moves the image a third of the frame left and widens it;
+    # the turned frame is the box with its sides swapped, flipped and then turned
+    assert frames == [
+        ("left:0px;top:0px;width:64px;height:20px",
+         "left:-21.33px;top:0px;width:85.33px;height:20px"),
+        ("left:22px;top:-22px;width:20px;height:64px;transform:rotate(90deg) scale(-1,1)",
+         "left:0px;top:0px;width:20px;height:64px"),
+    ]  # fmt: skip
+    assert len(_images(page)) == 1  # the plain one
+
+
+def test_an_outline_is_reported_until_drawn(tmp_path):
+    path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, line=(EMU, "FF0000")),
+                 Pic("twoCell", end=(1, 0, 1, 0), image=QUAD))  # fmt: skip
+    found = _codes(sheetpeek.read(path))["picture.line"]
+    assert (found.outcome, found.count) == ("approximated", 1)
+    no_fill = path.parent / "no_fill.xlsx"
+    no_fill.write_bytes(path.read_bytes())
+    solid = r'<a:solidFill><a:srgbClr val="FF0000" ?/></a:solidFill>'  # either XML form
+    rewrite(no_fill, "xl/drawings/drawing1.xml", lambda t: re.sub(solid, "<a:noFill/>", t))
+    assert "picture.line" not in _codes(sheetpeek.read(no_fill))
 
 
 def test_outputs_that_draw_no_pictures_report_them_once(tmp_path):
-    path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, rotation=30),
+    path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, rotation=30,
+                               line=(EMU, "FF0000")),
                  Pic("twoCell", end=(1, 0, 1, 0), link="file:///nowhere.png"),
                  Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, hidden=True))  # fmt: skip
     sheet = sheetpeek.read(path)

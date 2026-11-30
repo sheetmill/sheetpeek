@@ -55,6 +55,7 @@ LABELS: dict[str, tuple[str, ...]] = {
         "provisional until the capture's spread",
     ),
     "src/sheetpeek/_census.py": ("unverified, so any side counts.",),
+    "src/sheetpeek/_pass_pictures.py": ("unverified (no capture in this repository yet).",),
     "src/sheetpeek/_detect.py": (
         "# are matched ignoring case (unverified), so that none is missed: the suite extensions "
         "settles",

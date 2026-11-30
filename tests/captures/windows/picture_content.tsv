@@ -1,0 +1,170 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: picture_content.job.json
+# job_id: sheetpeek-20261129-215223-picture-content
+# captured: 2026-11-30; method: capture_window (capture job)
+# job_header: {"environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [215.9, 279.4]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"picture_content.xlsx": {"bytes": 16080, "sha256": "a7ce46df5e2e80ba36679673eb2178b5530d4b2535eed4a884678829e46a2ad8"}}, "job_id": "sheetpeek-20261129-215223-picture-content", "manifest_sha256": "78e58390668fcf6ab6853d42559f0121200418e7490b59a20de5c987f214660f", "runner_version": "0.1.40"}
+# zooms: 100
+# gridline: E0E0E0 (measured: H1's bottom edge)
+# suite: picture_content
+group	case	region	ink	left	top	right	bottom	cx	cy	pixels	median
+formats	png	B2:E8	FF0000	96	44.25	131.25	61.5	113.625	52.875	1081	
+formats	png	B2:E8	00A000	132.75	44.25	168	61.5	150.375	52.875	1081	
+formats	png	B2:E8	0000FF	96	63	131.25	80.25	113.625	71.625	1081	
+formats	png	B2:E8	FFC000	132.75	63	168	80.25	150.375	71.625	1081	
+formats	png	B2:E8	ink	96	44.25	168	80.25	132	62.25	4608	805400
+formats	bmp	F2:I8	FF0000	288	45	323.25	62.25	305.625	53.625	1081	
+formats	bmp	F2:I8	00A000	324.75	45	360	62.25	342.375	53.625	1081	
+formats	bmp	F2:I8	0000FF	288	63.75	323.25	81	305.625	72.375	1081	
+formats	bmp	F2:I8	FFC000	324.75	63.75	360	81	342.375	72.375	1081	
+formats	bmp	F2:I8	ink	288	45	360	81	324	63	4608	805400
+formats	svg over its fallback	J2:M8	FF0000	480	45	516	63	498	54	1152	
+formats	svg over its fallback	J2:M8	00A000	516	45	552	63	534	54	1152	
+formats	svg over its fallback	J2:M8	0000FF	480	63	516	81	498	72	1152	
+formats	svg over its fallback	J2:M8	FFC000	516	63	552	81	534	72	1152	
+formats	svg over its fallback	J2:M8	00C8C8							0	
+formats	svg over its fallback	J2:M8	783C00							0	
+formats	svg over its fallback	J2:M8	000078							0	
+formats	svg over its fallback	J2:M8	A0A000							0	
+formats	svg over its fallback	J2:M8	ink	480	45	552	81	516	63	4608	805000
+formats	half opaque	N2:Q8	7F7FFF	672	45	744	81	708	63	4608	
+formats	half opaque	N2:Q8	0000FF							0	
+formats	half opaque	N2:Q8	ink	672	45	744	81	708	63	4608	7F7FFF
+formats	hidden	R2:U8	FF0000							0	
+formats	hidden	R2:U8	00A000							0	
+formats	hidden	R2:U8	0000FF							0	
+formats	hidden	R2:U8	FFC000							0	
+formats	hidden	R2:U8	ink							0	
+formats	square image	V2:Y8	FF0000	1056	45	1091.25	63	1073.62	54	1128	
+formats	square image	V2:Y8	00A000	1092.75	45	1128	63	1110.38	54	1128	
+formats	square image	V2:Y8	0000FF	1056	63	1091.25	81	1073.62	72	1128	
+formats	square image	V2:Y8	FFC000	1092.75	63	1128	81	1110.38	72	1128	
+formats	square image	V2:Y8	ink	1056	45	1128	81	1092	63	4608	805400
+crop	left 25	B9:E15	FF0000	96	150	119.25	167.25	107.625	158.625	713	
+crop	left 25	B9:E15	00A000	120.75	150	168	167.25	144.375	158.625	1449	
+crop	left 25	B9:E15	0000FF	96	168.75	119.25	186	107.625	177.375	713	
+crop	left 25	B9:E15	FFC000	120.75	168.75	168	186	144.375	177.375	1449	
+crop	left 25	B9:E15	ink	96	150	168	186	132	168	4608	80A000
+crop	top 25 right 10	F9:I15	FF0000	288	150	327.75	161.25	307.551	155.636	782	
+crop	top 25 right 10	F9:I15	00A000	328.5	150	360	161.25	344.25	155.625	630	
+crop	top 25 right 10	F9:I15	0000FF	288	162.75	327	186	307.5	174.375	1612	
+crop	top 25 right 10	F9:I15	FFC000	328.5	162.75	360	186	344.25	174.375	1302	
+crop	top 25 right 10	F9:I15	ink	288	150	360	186	324	168	4608	4F0000
+crop	10 each side	J9:M15	FF0000	480	150	515.25	167.25	497.625	158.625	1081	
+crop	10 each side	J9:M15	00A000	516.75	150	552	167.25	534.375	158.625	1081	
+crop	10 each side	J9:M15	0000FF	480	168.75	515.25	186	497.625	177.375	1081	
+crop	10 each side	J9:M15	FFC000	516.75	168.75	552	186	534.375	177.375	1081	
+crop	10 each side	J9:M15	ink	480	150	552	186	516	168	4608	805400
+crop	left -25	N9:Q15	FF0000	687	150	714.75	167.25	700.875	158.625	851	
+crop	left -25	N9:Q15	00A000	715.5	150	744	167.25	729.75	158.625	874	
+crop	left -25	N9:Q15	0000FF	687	168.75	714.75	186	700.875	177.375	851	
+crop	left -25	N9:Q15	FFC000	715.5	168.75	744	186	729.75	177.375	874	
+crop	left -25	N9:Q15	ink	686.25	150	744	186	715.125	168	3696	804C00
+crop	top and bottom -25	R9:U15	FF0000	864	156	899.25	167.25	881.625	161.625	705	
+crop	top and bottom -25	R9:U15	00A000	900.75	156	936	168	918.375	162	752	
+crop	top and bottom -25	R9:U15	0000FF	864	168	899.25	180	881.673	174.358	707	
+crop	top and bottom -25	R9:U15	FFC000	900.75	168	936	180	918.375	174	752	
+crop	top and bottom -25	R9:U15	ink	864	156	936	180	900	168	3072	805400
+crop	left 25 rotated 90	V9:Y15	FF0000	1093.5	150	1128	162	1110.68	155.651	693	
+crop	left 25 rotated 90	V9:Y15	00A000	1092.75	162	1128	186	1110.34	174.35	1460	
+crop	left 25 rotated 90	V9:Y15	0000FF	1056	150	1091.25	161.25	1073.28	155.633	691	
+crop	left 25 rotated 90	V9:Y15	FFC000	1056	162.75	1091.25	186	1073.62	174.375	1457	
+crop	left 25 rotated 90	V9:Y15	ink	1056	150	1128	186	1092	168	4608	80A000
+rotation	30	B16:E22	FF0000	101.25	240	140.25	272.25	120.894	256.08	1056	
+rotation	30	B16:E22	00A000	132.75	258	171.75	290.25	152.205	274.201	1065	
+rotation	30	B16:E22	0000FF	92.25	255.75	131.25	288	111.768	271.833	1058	
+rotation	30	B16:E22	FFC000	123.75	273.75	162.75	306	143.188	289.956	1065	
+rotation	30	B16:E22	ink	92.25	239.25	171.75	306.75	131.986	273.002	4626	9B9400
+rotation	45	F16:I22	FF0000	312.75	235.5	348.75	271.5	330.76	253.815	1029	
+rotation	45	F16:I22	00A000	324.75	248.25	361.5	284.25	343.314	266.427	1058	
+rotation	45	F16:I22	0000FF	286.5	261.75	322.5	297.75	304.822	279.758	1028	
+rotation	45	F16:I22	FFC000	299.25	273.75	335.25	310.5	317.256	292.483	1073	
+rotation	45	F16:I22	ink	285.75	234.75	362.25	311.25	323.897	273.092	4704	BF9F00
+rotation	90	J16:M22	FF0000	517.5	255	552	273	534.75	264	1104	
+rotation	90	J16:M22	00A000	516.75	273	552	291	534.39	282.008	1127	
+rotation	90	J16:M22	0000FF	480	255	514.5	273	497.25	264	1104	
+rotation	90	J16:M22	FFC000	480	273	515.25	291	497.61	282.008	1127	
+rotation	90	J16:M22	ink	480	255	552	291	516	273	4608	805000
+rotation	180	N16:Q22	FF0000	708.75	273.75	744	291	726.375	282.375	1081	
+rotation	180	N16:Q22	00A000	672	273.75	707.25	291	689.625	282.375	1081	
+rotation	180	N16:Q22	0000FF	708.75	255	744	272.25	726.375	263.625	1081	
+rotation	180	N16:Q22	FFC000	672	255	707.25	272.25	689.625	263.625	1081	
+rotation	180	N16:Q22	ink	672	255	744	291	708	273	4608	805400
+rotation	270	R16:U22	FF0000	864	273	898.5	291	881.25	282	1104	
+rotation	270	R16:U22	00A000	864	255	899.25	273	881.61	263.992	1127	
+rotation	270	R16:U22	0000FF	901.5	273	936	291	918.75	282	1104	
+rotation	270	R16:U22	FFC000	900.75	255	936	273	918.39	263.992	1127	
+rotation	270	R16:U22	ink	864	255	936	291	900	273	4608	805000
+rotation	330	V16:Y22	FF0000	1052.25	258	1091.25	290.25	1071.81	274.168	1057	
+rotation	330	V16:Y22	00A000	1083.75	240	1122.75	272.25	1103.17	256.107	1062	
+rotation	330	V16:Y22	0000FF	1061.25	273.75	1100.25	306	1080.87	289.954	1059	
+rotation	330	V16:Y22	FFC000	1092.75	255.75	1131.75	288	1112.25	271.798	1067	
+rotation	330	V16:Y22	ink	1052.25	239.25	1131.75	306.75	1092	273.02	4627	9C9200
+flips	flipH	B23:E29	FF0000	132.75	360	168	377.25	150.375	368.625	1081	
+flips	flipH	B23:E29	00A000	96	360	131.25	377.25	113.625	368.625	1081	
+flips	flipH	B23:E29	0000FF	132.75	378.75	168	396	150.375	387.375	1081	
+flips	flipH	B23:E29	FFC000	96	378.75	131.25	396	113.625	387.375	1081	
+flips	flipH	B23:E29	ink	96	360	168	396	132	378	4608	805400
+flips	flipV	F23:I29	FF0000	288	378.75	323.25	396	305.625	387.375	1081	
+flips	flipV	F23:I29	00A000	324.75	378.75	360	396	342.375	387.375	1081	
+flips	flipV	F23:I29	0000FF	288	360	323.25	377.25	305.625	368.625	1081	
+flips	flipV	F23:I29	FFC000	324.75	360	360	377.25	342.375	368.625	1081	
+flips	flipV	F23:I29	ink	288	360	360	396	324	378	4608	805400
+flips	both	J23:M29	FF0000	516.75	378.75	552	396	534.375	387.375	1081	
+flips	both	J23:M29	00A000	480	378.75	515.25	396	497.625	387.375	1081	
+flips	both	J23:M29	0000FF	516.75	360	552	377.25	534.375	368.625	1081	
+flips	both	J23:M29	FFC000	480	360	515.25	377.25	497.625	368.625	1081	
+flips	both	J23:M29	ink	480	360	552	396	516	378	4608	805400
+flips	flipH rotated 90	N23:Q29	FF0000	709.5	378	744	396	726.75	387	1104	
+flips	flipH rotated 90	N23:Q29	00A000	708.75	360	744	378	726.39	368.992	1127	
+flips	flipH rotated 90	N23:Q29	0000FF	672	378	706.5	396	689.25	387	1104	
+flips	flipH rotated 90	N23:Q29	FFC000	672	360	707.25	378	689.61	368.992	1127	
+flips	flipH rotated 90	N23:Q29	ink	672	360	744	396	708	378	4608	805000
+flips	flipV rotated 30	R23:U29	FF0000	860.25	360.75	899.25	393	879.843	376.836	1053	
+flips	flipV rotated 30	R23:U29	00A000	891.75	378.75	930.75	411	911.138	394.883	1060	
+flips	flipV rotated 30	R23:U29	0000FF	869.25	345	908.25	377.25	888.88	361.094	1052	
+flips	flipV rotated 30	R23:U29	FFC000	900.75	363	939.75	395.25	920.22	379.229	1061	
+flips	flipV rotated 30	R23:U29	ink	859.5	344.25	939.75	411.75	900.006	378.003	4636	A09B00
+flips	flipH left 25	V23:Y29	FF0000	1104.75	360	1128	377.25	1116.38	368.625	713	
+flips	flipH left 25	V23:Y29	00A000	1056	360	1103.25	377.25	1079.62	368.625	1449	
+flips	flipH left 25	V23:Y29	0000FF	1104.75	378.75	1128	396	1116.38	387.375	713	
+flips	flipH left 25	V23:Y29	FFC000	1056	378.75	1103.25	396	1079.62	387.375	1449	
+flips	flipH left 25	V23:Y29	ink	1056	360	1128	396	1092	378	4608	80A000
+lines	1 pt	B30:E36	FF0000	96	465	131.25	482.25	113.625	473.625	1081	
+lines	1 pt	B30:E36	00A000	132.75	465	168	482.25	150.375	473.625	1081	
+lines	1 pt	B30:E36	0000FF	96	483.75	131.25	501	113.625	492.375	1081	
+lines	1 pt	B30:E36	FFC000	132.75	483.75	168	501	150.375	492.375	1081	
+lines	1 pt	B30:E36	5A00A0	95.25	464.25	168.75	501.75	132	483	292	
+lines	1 pt	B30:E36	ink	94.5	463.5	169.5	502.5	132	483	5196	A97800
+lines	6 pt	F30:I36	FF0000	288	465	323.25	482.25	305.625	473.625	1081	
+lines	6 pt	F30:I36	00A000	324.75	465	360	482.25	342.375	473.625	1081	
+lines	6 pt	F30:I36	0000FF	288	483.75	323.25	501	305.625	492.375	1081	
+lines	6 pt	F30:I36	FFC000	324.75	483.75	360	501	342.375	492.375	1081	
+lines	6 pt	F30:I36	5A00A0	282	459	366	507	324	483	2540	
+lines	6 pt	F30:I36	ink	282	459	366	507	324	483	7156	5A00A0
+lines	6 pt rotated 30	J30:M36	FF0000	485.25	450	524.25	482.25	504.894	466.08	1056	
+lines	6 pt rotated 30	J30:M36	00A000	516.75	468	555.75	500.25	536.205	484.201	1065	
+lines	6 pt rotated 30	J30:M36	0000FF	476.25	465.75	515.25	498	495.768	481.833	1058	
+lines	6 pt rotated 30	J30:M36	FFC000	507.75	483.75	546.75	516	527.188	499.956	1065	
+lines	6 pt rotated 30	J30:M36	5A00A0	468.75	442.5	563.25	523.5	515.87	482.936	2330	
+lines	6 pt rotated 30	J30:M36	ink	468.75	442.5	563.25	523.5	516.012	483.001	7236	5A00A0
+lines	1 pt crop -25	N30:Q36	FF0000	687	465	714.75	482.25	700.875	473.625	851	
+lines	1 pt crop -25	N30:Q36	00A000	715.5	465	744	482.25	729.75	473.625	874	
+lines	1 pt crop -25	N30:Q36	0000FF	687	483.75	714.75	501	700.875	492.375	851	
+lines	1 pt crop -25	N30:Q36	FFC000	715.5	483.75	744	501	729.75	492.375	874	
+lines	1 pt crop -25	N30:Q36	5A00A0	671.25	464.25	744.75	501.75	708	483	292	
+lines	1 pt crop -25	N30:Q36	ink	670.5	463.5	745.5	502.5	714.147	483	4284	905400
+zorder	absolute two-cell one-cell	B37:E43	E6194B	101.25	570	173.25	606	128.237	579.032	1668	
+zorder	absolute two-cell one-cell	B37:E43	3CB44B	120	579	192	615	166	589.5	1728	
+zorder	absolute two-cell one-cell	B37:E43	0082C8	108	588	180	624	144	606	4608	
+zorder	absolute two-cell one-cell	B37:E43	ink	101.25	570	192	624	145.465	596.818	8004	0082C8
+zorder	one-cell absolute two-cell	F37:I43	E6194B	303	570	375	606	330.409	579.409	1584	
+zorder	one-cell absolute two-cell	F37:I43	3CB44B	312	579	384	615	348	597	4608	
+zorder	one-cell absolute two-cell	F37:I43	0082C8	300	588	372	624	329.7	616.8	1440	
+zorder	one-cell absolute two-cell	F37:I43	ink	300	570	384	624	340.896	597.085	7632	3CB44B
+alternate	choice a14	B44:E50	E6194B	96	675	168	711	132	693	4608	
+alternate	choice a14	B44:E50	3CB44B							0	
+alternate	choice a14	B44:E50	ink	96	675	168	711	132	693	4608	E6194B
+alternate	choice unknown	F44:I50	E6194B							0	
+alternate	choice unknown	F44:I50	3CB44B	288	675	360	711	324	693	4608	
+alternate	choice unknown	F44:I50	ink	288	675	360	711	324	693	4608	3CB44B
