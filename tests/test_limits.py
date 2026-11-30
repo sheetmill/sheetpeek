@@ -1068,3 +1068,40 @@ def test_no_mode_allocates_or_fails_by_an_odd_picture_number(tmp_path, field):
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
             )
+
+
+# A note's numbers: its anchor's cells and pixel offsets, and its style's lengths without one.
+ODD_NOTE_FIELDS = {
+    "anchor column": ("<x:Anchor>3,", "<x:Anchor>{},"),
+    "anchor offset": ("<x:Anchor>3, 15,", "<x:Anchor>3, {},"),
+    "anchor bottom row": (", 5, 4</x:Anchor>", ", {}, 4</x:Anchor>"),
+    "style width": ("width:108pt", "width:{}pt"),
+    "style left": ("margin-left:59.25pt", "margin-left:{}pt"),
+}
+
+
+@pytest.mark.parametrize("field", ODD_NOTE_FIELDS)
+@bounded
+def test_no_mode_allocates_or_fails_by_an_odd_note_number(tmp_path, field):
+    # One bounded child for each field, trying every odd number (as above).
+    from capture.notes import Note, Run, add_notes
+
+    wb = openpyxl.Workbook()
+    wb.active["A1"], wb.active["F8"] = 1, 2
+    path = save(wb, tmp_path / "plain.xlsx")
+    anchored = field.startswith("anchor")
+    add_notes(path, [Note("C3", (Run("x"),), visible=True,
+                          anchor=(3, 15, 1, 10, 5, 15, 5, 4) if anchored else None)])  # fmt: skip
+    plain = path.read_bytes()
+    old, new = ODD_NOTE_FIELDS[field]
+    for value in ODD_NUMBERS:
+        path.write_bytes(plain)
+        rewrite(path, "xl/drawings/vmlDrawing1.vml",
+                lambda text, v=value: text.replace(old, new.format(v), 1))  # fmt: skip
+        try:
+            sheet = sheetpeek.read(path)
+        except PackageError:
+            continue
+        for option in ("shown", "all"):
+            rendered = sheet.layout("excel", notes=option)
+            sheetpeek.render(rendered, "html", on_notice="ignore")

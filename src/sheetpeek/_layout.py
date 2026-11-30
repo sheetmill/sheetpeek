@@ -17,6 +17,7 @@ from typing import Any
 
 import xlformat
 
+from sheetpeek._comment_model import NotesOption
 from sheetpeek._conditional_model import DataBarDraw, IconDraw
 from sheetpeek._model import Cell, CellRange, CellStyle, Column, Font, Row, Sheet
 from sheetpeek._notices import Collector, Notice, visible
@@ -24,6 +25,7 @@ from sheetpeek._package import LimitError
 from sheetpeek._pass_borders import borders_pass
 from sheetpeek._pass_buttons import buttons_pass
 from sheetpeek._pass_conditional import bars_pass, conditional_pass
+from sheetpeek._pass_notes import notes_pass
 from sheetpeek._pass_outline import outline_pass
 from sheetpeek._pass_pictures import pictures_pass
 from sheetpeek._pass_tables import tables_pass
@@ -76,6 +78,7 @@ def layout(
     scale: float = 1.0,
     max_width: int | None = None,
     range_edge: RangeEdge = "extend",
+    notes: NotesOption = "off",
 ) -> RenderedSheet:
     """Lay out a sheet as its platform's Excel shows it; see :meth:`sheetpeek.Sheet.layout`."""
     with measuring(sheet.platform):
@@ -86,6 +89,7 @@ def layout(
             scale=scale,
             max_width=max_width,
             range_edge=range_edge,
+            notes_option=notes,
         )
 
 
@@ -97,6 +101,7 @@ def _laid_out(
     scale: float,
     max_width: int | None,
     range_edge: RangeEdge,
+    notes_option: NotesOption = "off",
 ) -> RenderedSheet:
     if mode not in ("excel", "characters", "none"):
         raise ValueError(f"unknown width mode {mode!r}; expected 'excel', 'characters' or 'none'")
@@ -104,6 +109,10 @@ def _laid_out(
         raise ValueError("scale must be positive")
     if range_edge != "extend":
         raise ValueError(f"unknown range_edge {range_edge!r}; only 'extend' is available")
+    if notes_option not in ("off", "shown", "hover", "all"):
+        raise ValueError(
+            f"unknown notes {notes_option!r}; expected 'off', 'shown', 'hover' or 'all'"
+        )
     if mode == "excel" and (scale != 1.0 or max_width is not None):
         raise ValueError("scale and max_width apply to characters mode only")
     notes = Collector(sheet.name)
@@ -117,6 +126,7 @@ def _laid_out(
         scale,
         max_width,
     )
+    draft.extra["notes_option"] = notes_option
     if show_hidden:
         _report_shown_hidden(sheet, notes)
     for step in PASSES:
@@ -131,6 +141,7 @@ def _laid_out(
         outline=draft.extra.get("outline"),
         borders=draft.extra.get("borders"),
         pictures=draft.extra.get("pictures", ()),
+        notes=draft.extra.get("notes", ()),
         extra={k: v for k, v in draft.extra.items() if k not in _TYPED},
     )
 
@@ -218,7 +229,7 @@ def _cells(draft: Draft) -> None:
     )
 
 
-_TYPED = frozenset({"outline", "borders", "pictures"})
+_TYPED = frozenset({"outline", "borders", "pictures", "notes", "notes_option"})
 """Pass results that have a typed field of their own on ``RenderedSheet``."""
 
 PASSES: list[Pass] = [
@@ -230,6 +241,7 @@ PASSES: list[Pass] = [
     buttons_pass,
     bars_pass,
     pictures_pass,
+    notes_pass,
 ]
 """The layout's passes, in order. A feature adds its own here: borders after the cells (they
 depend on spill), chrome such as outline symbols after the geometry. Tables come first: their

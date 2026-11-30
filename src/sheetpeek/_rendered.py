@@ -24,6 +24,7 @@ from sheetpeek._text_model import TextDirection, TextRule
 
 if TYPE_CHECKING:
     from sheetpeek._census import Presence
+    from sheetpeek._comment_model import NoteDraw
     from sheetpeek._model import Sheet
     from sheetpeek._notices import Notice
     from sheetpeek._picture_model import PictureDraw
@@ -234,6 +235,9 @@ class RenderedSheet:
     laid-out cell has one. Every output reads these, never two cells' own sides."""
     pictures: tuple[PictureDraw, ...] = ()
     """In ``excel`` mode, the pictures the range shows, placed, in z-order (§4.22)."""
+    notes: tuple[NoteDraw, ...] = ()
+    """In ``excel`` mode under ``Sheet.layout``'s ``notes``, the notes and threads of the cells
+    laid out, in file order, notes first (§4.23)."""
     extra: dict[str, Any] = field(default_factory=dict, compare=False)
     """What features' own layout passes add, by feature (``Draft.extra``), for features that
     keep their result here rather than in a field of their own."""

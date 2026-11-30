@@ -156,3 +156,54 @@ def test_what_a_shown_note_draws(platform):
     assert _found(rows, "custom look", "C00000") is not None  # its run's color
     # a thread's placeholder shows no box for its x:Visible, only the thread's mark
     assert _found(rows, "visible thread placeholder", "FFFFE1") is None
+
+
+@pytest.mark.parametrize("platform", ["mac", "windows"])
+def test_the_layout_puts_each_mark_and_box_where_excel_draws_them(tmp_path, platform):
+    import sheetpeek
+
+    found = {}
+    for suite, ref, name in ((note_marks, "A1:J12", "note_marks"),
+                             (note_boxes, "A1:R36", "note_boxes")):  # fmt: skip
+        path = tmp_path / f"{name}.xlsx"
+        suite.build(path)
+        rendered = sheetpeek.read(path, ref=ref, platform=platform).layout("excel", notes="shown")
+        draws = {(d.row, d.column): d for d in rendered.notes}
+        rows = _rows(name, platform)
+        for case in suite.CASES:
+            ref_ = case.note.ref
+            column, row = ord(ref_[0]) - 64, int(ref_[1:])
+            draw = draws[row, column]
+            # Windows' open thread purple is not one of the suite's colors: its mark is the ink
+            color = {"note": "FF0000", "thread": "6B67DA" if platform == "mac" else "ink",
+                     "resolved": "797472"}[draw.mark]  # fmt: skip
+            zoom = "100" if name == "note_marks" else None
+            row_found = _found(rows, case.name, color, zoom) if name == "note_marks" else None
+            if row_found is not None:
+                left, top, _right, _bottom = _edges(row_found)
+                if case.name == "inside borders":
+                    # The thick borders cover the triangle's widest rows and its right edge, so
+                    # what shows lies inside the layout's triangle, right of its tip.
+                    assert draw.mark_left <= left, case.name
+                    assert draw.mark_top <= top, case.name
+                    continue
+                # within a device pixel; a filled cell's mark a pixel short of the edge
+                assert abs(left - draw.mark_left) <= 0.75, (name, case.name)
+                assert abs(top - draw.mark_top) <= 0.75, (name, case.name)
+            if case.note.visible and case.note.thread is None:
+                box = _edges(_found(rows, case.name, "CCFFCC" if "custom" in case.name
+                                    else "FFFFE1"))  # fmt: skip
+                x, y, w, h = draw.box
+                # the fill inside the line: half the custom look's 2 pt line, and a device pixel
+                # more for the box the style places (1.15 pt at most)
+                slack = {"custom look": 2.0, "no anchor": 1.25}.get(case.name, 1.0)
+                assert max(abs(a - b) for a, b in zip(box, (x, y, x + w, y + h),
+                                                      strict=True)) <= slack, case.name  # fmt: skip
+                found[case.name] = draw
+            elif case.note.thread is not None:
+                assert draw.box is None, case.name
+                assert draw.mark in ("thread", "resolved"), case.name
+    assert found["custom look"].fill == "CCFFCC"
+    assert (found["custom look"].stroke, found["custom look"].stroke_width) == ("0000FF", 2.0)
+    assert not found["custom look"].shadow
+    assert found["default look"].shadow

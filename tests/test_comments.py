@@ -80,3 +80,51 @@ def test_a_note_on_a_reference_that_is_no_cell_reads_without_a_box(tmp_path):
     rewrite(path, "xl/comments1.xml", lambda t: t.replace('ref="B2"', 'ref="B2:C3"'))
     [note] = sheetpeek.read(path).comments
     assert (note.ref, note.anchor, note.attributes) == ("B2:C3", None, {})
+
+
+def _laid_out(tmp_path, option, platform="mac"):
+    path = _book(tmp_path,
+                 Note("B2", (Run("shown"),), visible=True, anchor=(2, 15, 0, 10, 4, 15, 4, 4)),
+                 Note("D2", (Run("hidden"),), anchor=(4, 15, 0, 10, 6, 15, 4, 4)),
+                 Note("F2", thread=Thread((("Ann", "a thread"),))), cells=("A1", "H9"))  # fmt: skip
+    return sheetpeek.read(path, platform=platform).layout("excel", notes=option)
+
+
+def test_the_notes_option_chooses_what_is_laid_out(tmp_path):
+    assert _laid_out(tmp_path, "off").notes == ()
+    shown = {(d.row, d.column): d for d in _laid_out(tmp_path, "shown").notes}
+    assert [(k, d.mark, d.box is not None, d.shown) for k, d in shown.items()] == [
+        ((2, 2), "note", True, True), ((2, 4), "note", False, False),
+        ((2, 6), "thread", False, False)]  # fmt: skip
+    hover = {(d.row, d.column): d for d in _laid_out(tmp_path, "hover").notes}
+    assert (hover[2, 4].box is not None, hover[2, 4].shown) == (True, False)
+    every = _laid_out(tmp_path, "all").notes
+    assert [d.shown for d in every if d.comment is not None] == [True, True]
+    thread = shown[2, 6]
+    assert [c.text for c in thread.thread] == ["a thread"]
+    assert thread.comment is None  # its placeholder note draws nothing
+
+
+def test_a_note_lays_out_in_the_platforms_sizes(tmp_path):
+    mac = _laid_out(tmp_path, "shown", "mac").notes[0]
+    windows = _laid_out(tmp_path, "shown", "windows").notes[0]
+    assert (mac.mark_size, windows.mark_size) == (6.0, 4.5)
+    # the anchor's 15 and 10 pixels: points on the Mac, three quarters of one on Windows
+    assert mac.box[:2] == (2 * 53 + 15, 0 + 10)
+    assert windows.box[:2] == (2 * 48 + 11.25, 0 + 7.5)
+    assert mac.line == (2 * 53, 15.0, mac.box[0], mac.box[1])  # from B2's top-right corner
+
+
+def test_an_unknown_notes_option_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="unknown notes"):
+        _laid_out(tmp_path, "some")
+
+
+def test_a_style_length_past_a_float_is_left_out(tmp_path):
+    # 1e400 pt is infinite as a float: the box would have no pixels, so the note has none
+    path = _book(tmp_path, Note("B2", (Run("x"),), visible=True,
+                                style="margin-left:1e400pt;margin-top:1pt;width:9pt;height:9pt"),
+                 cells=("A1", "C3"))  # fmt: skip
+    rendered = sheetpeek.read(path).layout("excel", notes="shown")
+    assert rendered.notes[0].box == (0.0, 1.0, 9.0, 9.0)  # the margin left out: 0
+    sheetpeek.render(rendered, "html", on_notice="ignore")

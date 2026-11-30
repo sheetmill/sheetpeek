@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import xlio
 
@@ -80,3 +80,55 @@ class ThreadedComment:
     date: str | None = None
     done: bool = False
     text: str = ""
+
+
+NotesOption = Literal["off", "shown", "hover", "all"]
+"""Which notes ``Sheet.layout`` lays out (its ``notes``)."""
+
+NoteMark = Literal["note", "thread", "resolved"]
+"""A cell's mark: a note's triangle, an open thread's, a resolved thread's."""
+
+
+@dataclass(frozen=True, slots=True)
+class NoteDraw:
+    """A note or a thread laid out for an output to draw (§4.23).
+
+    Made under ``notes`` other than ``"off"``; places in points from the rendered range's
+    top-left corner, resolved for the sheet's platform as Excel draws them (captures
+    ``note_marks``, ``note_boxes`` and their Windows twins).
+
+    Attributes:
+        row: The cell's row.
+        column: The cell's column.
+        comment: The note, or ``None`` for a thread.
+        thread: A thread's comments, its first then the replies in file order; empty for a note.
+        mark: The cell's mark.
+        mark_left: The mark's left edge: it is a right triangle (a note) or a flag (a thread)
+            in the cell's top-right corner, its right edge on the cell's.
+        mark_top: Its top, a device pixel under the cell's top gridline.
+        mark_size: Its width and height (6 pt on the Mac and 4.5 on Windows for a note, 8 and 6
+            for a thread).
+        box: A note's box, left, top, width and height, where the option draws it; else ``None``.
+        shown: The box is drawn as the sheet opens; under ``"hover"`` the others show on hover.
+        line: From the cell's top-right corner to the box's top-left, when there is a box.
+        fill: The box's fill, ``RRGGBB``.
+        stroke: The box's line color, ``RRGGBB``.
+        stroke_width: The box's line width in points.
+        shadow: The box casts Excel's shadow, right and below.
+    """
+
+    row: int
+    column: int
+    comment: Comment | None
+    thread: tuple[ThreadedComment, ...]
+    mark: NoteMark
+    mark_left: float
+    mark_top: float
+    mark_size: float
+    box: tuple[float, float, float, float] | None = None
+    shown: bool = False
+    line: tuple[float, float, float, float] | None = None
+    fill: str = "FFFFE1"
+    stroke: str = "000000"
+    stroke_width: float = 0.75
+    shadow: bool = False

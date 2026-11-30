@@ -2090,9 +2090,25 @@ row and column, its `anchor`, `visible`, `style`, `attributes` (where `fillcolor
 `stroke` and `shadow` as xlio gives them. A note's text is in runs (`TextSpan`), a run with
 properties resolved as a cell's is, one without in the Normal font (unverified, no capture in this
 repository yet); a note's runs are not entries of the cells' font table. A thread's placeholder
-note stays in `comments` as the file holds it. The notes are not drawn yet: the reader's `comment`
+note stays in `comments` as the file holds it. No output draws notes yet: the reader's `comment`
 and `comment.threaded` notices count them on their cells, every note of the sheet when no range
 is given.
+
+`Sheet.layout`'s `notes` lays them out in `excel` mode (`_pass_notes`, `RenderedSheet.notes` of
+`NoteDraw`, places in points from the range's corner, resolved for the platform): `"off"` (the
+default) none; `"shown"` every note's and thread's mark and the boxes of the notes the file shows;
+`"hover"` those and every other note's box, to show on hover; `"all"` every note's box shown, as
+Excel's Show All Notes. A mark lies in its cell's top-right corner, a device pixel under the top
+gridline, at the platform's size below; a thread's placeholder note draws nothing. A box is placed
+by its anchor on the laid-out columns and rows (the default sizes past them, as for pictures), an
+anchor pixel at the platform's points, else by its `style`'s margins from the sheet's corner at
+its size (a length past a float left out); its fill, line color and width and shadow come from
+the VML (`fillcolor`, `v:stroke` or `strokecolor`/`strokeweight`, `stroked`, `v:shadow on`), a
+color that is not `#RRGGBB` taking Excel's default (unverified). The line runs from the cell's
+top-right corner to the box's top-left (the captures show black ink from the cell's edge; its
+ends are unverified). Against both captures each box lies within 1 pt of Excel's fill (within half
+the line past 1 pt for a 2 pt line, 1.25 for the box a style places), each mark within a device
+pixel, a mark under thick borders inside its triangle.
 
 What Excel draws, on both platforms unless a platform is named (`note_marks`, `note_boxes` and
 their Windows twins, the parts written as Excel writes them by `capture/notes.py`):

@@ -22,7 +22,7 @@ from sheetpeek._platform import DEFAULT_PLATFORM, DEFAULT_REGIONAL_SETTINGS
 from sheetpeek._view_model import SheetView
 
 if TYPE_CHECKING:
-    from sheetpeek._comment_model import Comment, ThreadedComment
+    from sheetpeek._comment_model import Comment, NotesOption, ThreadedComment
     from sheetpeek._conditional_model import ConditionalRule
     from sheetpeek._filter_model import AutoFilter
     from sheetpeek._notices import Notice
@@ -465,6 +465,7 @@ class Sheet:
         max_width: int | None = None,
         range_edge: RangeEdge = "extend",
         spill_edge: SpillEdge | None = None,
+        notes: NotesOption = "off",
     ) -> RenderedSheet:
         """Lay the sheet out for one width mode: what each visible cell shows.
 
@@ -489,10 +490,16 @@ class Sheet:
                 clips the spill and cuts the picture at its edge.
             spill_edge: Deprecated: ``range_edge`` under its former name, with a
                 :class:`DeprecationWarning`; removed in 1.0.
+            notes: Which notes and threaded comments are laid out, in ``excel`` mode
+                (``RenderedSheet.notes``; §4.23). ``"off"`` (the default): none, and each output
+                reports them; ``"shown"``: what Excel draws as the sheet opens, every note's and
+                thread's mark and the boxes of the notes the file shows; ``"hover"``: those, and
+                every other note's box to show on hover; ``"all"``: every note's box shown, as
+                Excel's Show All Notes. A threaded comment has a mark and no box.
 
         Raises:
-            ValueError: an unknown mode, a scale that is not positive, or ``scale`` or
-                ``max_width`` in ``excel`` mode.
+            ValueError: an unknown mode, a scale that is not positive, ``scale`` or
+                ``max_width`` in ``excel`` mode, or an unknown ``notes``.
             LimitError: The rows times the columns, with those added for spilled text, exceed
                 the ``max_cells`` the sheet was read with.
         """
@@ -512,6 +519,7 @@ class Sheet:
             scale=scale,
             max_width=max_width,
             range_edge=range_edge,
+            notes=notes,
         )
 
     def __iter__(self) -> Iterator[tuple[Cell, ...]]:
