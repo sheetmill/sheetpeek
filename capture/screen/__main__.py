@@ -20,6 +20,7 @@ SUITES = (
     "cf_bars",
     "cf_bars_ext",
     "cf_icons",
+    "cf_icons_ext",
     "cf_icon_size",
     "cf_package",
     "rotation",

@@ -67,6 +67,7 @@ Groups:
 - ``cf_bars_ext``: the screen suite ``cf_bars_ext``'s window, as ``cf_bars``', its extension
   written into the workbook before the copy.
 - ``cf_icons``: the screen suite ``cf_icons``'s window, as ``cf_bars``'.
+- ``cf_icons_ext``: the screen suite ``cf_icons_ext``'s window, as ``cf_bars_ext``'.
 - ``cf_icon_size``: the screen suite ``cf_icon_size``'s window, as ``cf_bars``'.
 - ``cf_package``: the screen suite ``cf_package``'s window, as ``cf_bars``'.
 - ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
@@ -103,6 +104,7 @@ from capture import (
     cf_bars_ext,
     cf_icon_size,
     cf_icons,
+    cf_icons_ext,
     cf_package,
     cf_rules,
     cf_scales,
@@ -151,6 +153,7 @@ GROUPS = {
     "cf_bars_ext": ("cf_bars_ext",),
     "cf_icons": ("cf_icons",),
     "cf_icon_size": ("cf_icon_size",),
+    "cf_icons_ext": ("cf_icons_ext",),
     "cf_package": ("cf_package",),
 }
 FITTED_GROUPS = ("styled", "scripts")
@@ -218,6 +221,8 @@ PURPOSES = {
     "their axis, and a bar that hides its value (suite cf_bars_ext)",
     "cf_icons": "sheetpeek capture group cf_icons: a window picture at zoom 100 of icon sets, "
     "every 2007 set's icons, their thresholds and the text beside them (suite cf_icons)",
+    "cf_icons_ext": "sheetpeek capture group cf_icons_ext: a window picture at zoom 100 of "
+    "the Excel 2010 extension's icon sets and of icons chosen one by one (suite cf_icons_ext)",
     "cf_icon_size": "sheetpeek capture group cf_icon_size: a window picture at zoom 100 of an "
     "icon beside a number in fonts of 6 to 48 pt, rows of 12 to 60 pt, three faces and each "
     "alignment (suite cf_icon_size)",
@@ -338,6 +343,19 @@ WINDOWS_OF = {
             cf_icons.measure,
             cf_icons.COLUMNS,
             "C2",
+        ),
+    ),
+    "cf_icons_ext": (
+        Window(
+            "cf_icons_ext",
+            cf_icons_ext.fill,
+            (*(cell for _, cell, _ in cf_icons_ext.cases()), "C2"),
+            cf_icons_ext.MARKERS,
+            cf_icons_ext.ZOOMS,
+            cf_icons_ext.measure,
+            cf_icons_ext.COLUMNS,
+            "C2",
+            postprocess=cf_icons_ext.postprocess,
         ),
     ),
     "cf_icon_size": (
