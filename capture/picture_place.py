@@ -202,11 +202,17 @@ def _gridline(cap: Any, cell: str) -> tuple[int, int]:
 
 def measure(cap: Any) -> list[dict[str, str]]:
     """Every case's record."""
-    shade = colors()
+    return measure_cases(cap, CASES, colors())
+
+
+def measure_cases(
+    cap: Any, cases: tuple[Case, ...], shade: dict[str, tuple[int, int, int]]
+) -> list[dict[str, str]]:
+    """Each case's record: the bounding box of its color in its region (``measure``)."""
     origin = cap.geometry["A1"]
     scale = cap.grid.scale_x or cap.grid.scale  # the display's own: 2 on the Mac's 2x screen
     records = []
-    for case in CASES:
+    for case in cases:
         first, last = case.region
         left, top = _gridline(cap, first)
         right, bottom = round(cap.edge(last, "right")), round(cap.edge(last, "bottom"))

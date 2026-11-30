@@ -72,6 +72,7 @@ Groups:
 - ``cf_package``: the screen suite ``cf_package``'s window, as ``cf_bars``'.
 - ``picture_place``: the screen suite ``picture_place``'s window, as ``cf_bars_ext``'.
 - ``picture_content``: the screen suite ``picture_content``'s window, as ``cf_bars_ext``'.
+- ``picture_zoom``: the screen suite ``picture_zoom``'s window at zooms 100 and 200.
 - ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
   and font color (``read_format`` with ``display``) and its text (``read`` of ``text``) read,
   into ``tests/captures/windows/cf_rules.tsv`` (the suite's columns).
@@ -116,6 +117,7 @@ from capture import (
     merge_rows,
     picture_content,
     picture_place,
+    picture_zoom,
     refit_rows,
     row_bottoms,
     row_height_fitted,
@@ -161,6 +163,7 @@ GROUPS = {
     "cf_package": ("cf_package",),
     "picture_place": ("picture_place",),
     "picture_content": ("picture_content",),
+    "picture_zoom": ("picture_zoom",),
 }
 FITTED_GROUPS = ("styled", "scripts")
 """``row_height_fitted``'s groups in the job ``fitted_rows``."""
@@ -233,6 +236,9 @@ PURPOSES = {
     "picture_content": "sheetpeek capture group picture_content: a window picture at zoom 100 of "
     "what Excel draws inside a picture's box: formats, crop, rotation, flips, lines, z-order and "
     "alternate content (suite picture_content)",
+    "picture_zoom": "sheetpeek capture group picture_zoom: window pictures at zooms 100 and 200 of "
+    "pictures under each anchor kind, whether Excel scales them with the sheet (suite "
+    "picture_zoom)",
     "cf_icons_ext": "sheetpeek capture group cf_icons_ext: a window picture at zoom 100 of "
     "the Excel 2010 extension's icon sets and of icons chosen one by one (suite cf_icons_ext)",
     "cf_icon_size": "sheetpeek capture group cf_icon_size: a window picture at zoom 100 of an "
@@ -381,6 +387,19 @@ WINDOWS_OF = {
             picture_content.COLUMNS,
             "H1",
             postprocess=picture_content.postprocess,
+        ),
+    ),
+    "picture_zoom": (
+        Window(
+            "picture_zoom",
+            picture_zoom.fill,
+            (*picture_zoom.measured(), "B1"),
+            picture_zoom.MARKERS,
+            picture_zoom.ZOOMS,
+            picture_zoom.measure,
+            picture_zoom.COLUMNS,
+            "B1",
+            postprocess=picture_zoom.postprocess,
         ),
     ),
     "cf_icons_ext": (
