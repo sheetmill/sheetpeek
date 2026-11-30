@@ -61,8 +61,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Conditional formatting rules of the types `expression`, `cellIs`, `containsText`,
   `notContainsText`, `beginsWith`, `endsWith`, `containsBlanks`, `notContainsBlanks`,
   `containsErrors`, `notContainsErrors` and `timePeriod` are drawn (the text, blank and error types
-  by their stored formula, as Excel follows it; `timePeriod` by its period, from the system's date,
-  in Sunday-to-Saturday weeks): where a rule is true (computed by xlrecalc), its format's font, fill
+  by their stored formula, as Excel follows it, keeping the type's own semantics where they differ:
+  `notContainsBlanks` marks a cell whose formula gives an error; `timePeriod` by its period, from
+  the system's date, the same clock as recalculation on opening, in Sunday-to-Saturday weeks): where a rule is true (computed by xlrecalc), its format's font, fill
   (a gradient included) and borders show in the cell's `display_style`, the higher-priority rule
   winning each property and `stopIfTrue` stopping lower rules, as in Excel. A rule sheetpeek cannot
   compute (a function xlrecalc does not compute, a reference past the range read or to another
@@ -72,7 +73,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its alignment in every output.
 - Color scales (`colorScale` rules) are drawn: each number of a scale's range takes its color as
   its fill, from stops at the minimum, maximum, a number, a percent, a percentile or a formula, as
-  Excel computes them (to the unit of each channel), the fill competing with other rules' fills
+  Excel computes them (to the unit of each channel; a stop's formula evaluated once, at A1 with
+  its references measured from the rule's corner, a percentile stop holding an operator taken as
+  the lowest value), the fill competing with other rules' fills
   by priority.
 - Data bars (`dataBar` rules, Excel 2007's and those joined to the Excel 2010 extension's half)
   are drawn in HTML, placed and sized as Excel draws them on the sheet's platform:
