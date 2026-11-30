@@ -32,13 +32,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   whose fields take xlio's names: its cell, author, text in runs (`TextSpan`) and `uid`, and its
   box from the VML drawing (`anchor`, `visible`, `style`, `attributes`, `fill`, `stroke`,
   `shadow`); and `Sheet.threaded_comments`, each a `ThreadedComment` (cell, ids, person, date,
-  `done`, text). No output draws notes yet, and each reports them.
+  `done`, text).
 - `Sheet.layout(notes=...)`: `"off"` (the default), `"shown"`, `"hover"` or `"all"`; in `excel`
   mode `RenderedSheet.notes` holds a `NoteDraw` per note and thread of the cells laid out: its
   mark (a note's triangle or a thread's flag, open or resolved) at the platform's size in the
   cell's corner, and a note's box where the option draws it, by its anchor (an anchor pixel 1 pt
   on the Mac and 0.75 pt on Windows) or its style, with its fill, line, shadow and the line from
-  the cell, as Excel draws them on both platforms.
+  the cell, as Excel draws them on both platforms. The HTML output draws them: the marks with hard
+  edges, the boxes with their runs (wrapped by the browser), the line from the cell, and under
+  `"hover"` the other boxes on hover with CSS alone; a thread as its mark.
 - `Sheet.conditional_formats`: the sheet's conditional formatting rules whose ranges touch the range
   read, by priority, each a `ConditionalRule` (priority, type, areas, `stop_if_true`, its format,
   formulas, `cellIs` operator, `time_period`, `color_scale`, and `status`, whether sheetpeek

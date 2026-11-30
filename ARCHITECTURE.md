@@ -2090,7 +2090,7 @@ row and column, its `anchor`, `visible`, `style`, `attributes` (where `fillcolor
 `stroke` and `shadow` as xlio gives them. A note's text is in runs (`TextSpan`), a run with
 properties resolved as a cell's is, one without in the Normal font (unverified, no capture in this
 repository yet); a note's runs are not entries of the cells' font table. A thread's placeholder
-note stays in `comments` as the file holds it. No output draws notes yet. They are census
+note stays in `comments` as the file holds it. They are census
 features (§3.7), counted by `_pass_notes.presence`: under `notes="off"` (the default) `comment.off`,
 which every output reports as left out by the option, counting the notes and threads of the cells
 laid out, and every one of the sheet's past the range when it was read without one (a note on a
@@ -2114,6 +2114,16 @@ top-right corner to the box's top-left (the captures show black ink from the cel
 ends are unverified). Against both captures each box lies within 1 pt of Excel's fill (within half
 the line past 1 pt for a 2 pt line, 1.25 for the box a style places), each mark within a device
 pixel, a mark under thick borders inside its triangle.
+
+The HTML output draws them after the pictures (`backends/html/_notes.py`), snapped to its pixels:
+a mark as an `<img>` of an SVG with hard edges (`crispEdges`, as Excel's marks have) in the layout's
+resolved color (`NoteDraw.mark_color`); a box as a `div` with its fill, line and a 2 pt shadow
+(the offset unverified), its runs as spans in their fonts, wrapped by the browser inside VML's
+default inset (unverified); the line from the cell as a thin rotated `div` in the box's line color.
+Under `"hover"` a box the file does not show is hidden until the pointer is on its cell, by CSS
+alone. A thread is drawn as its mark: Excel shows its comments in a card of its own, which is
+Excel's interface, not the sheet. HTML reports `comment` and `comment.threaded` as approximated
+for these reasons; the other outputs leave notes out.
 
 What Excel draws, on both platforms unless a platform is named (`note_marks`, `note_boxes` and
 their Windows twins, the parts written as Excel writes them by `capture/notes.py`):

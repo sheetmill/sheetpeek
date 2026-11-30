@@ -155,7 +155,13 @@ def html(
             "the image part is missing, or the book was closed before rendering; an empty box "
             "takes its place",
         ),
-        **_NOTES,
+        "comment": _approx(
+            "the box's text wrapped and inset by the browser, its shadow 2 pt", "not_implemented"
+        ),
+        "comment.threaded": _approx(
+            "the cell's mark alone: Excel shows a thread in a card of its own", "not_implemented"
+        ),
+        "comment.off": _NOTES_OFF,
     }
 
 

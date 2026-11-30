@@ -32,8 +32,16 @@ ANCHOR_PIXEL = {"mac": 1.0, "windows": 0.75}
 """Points in an ``x:Anchor`` pixel (captured, ``note_boxes``)."""
 DEVICE_PIXEL = {"mac": 0.5, "windows": 0.75}
 """A device pixel in points at zoom 100: a mark's top lies one under the cell's top gridline."""
+MARK_COLOR = {
+    "mac": {"note": "FF0000", "thread": "6B67DA", "resolved": "797472"},
+    "windows": {"note": "FF0000", "thread": "BD67C9", "resolved": "797472"},
+}
+"""A mark's color (captured, ``note_marks``)."""
 MARK_SIZE = {"mac": {"note": 6.0, "thread": 8.0}, "windows": {"note": 4.5, "thread": 6.0}}
 """A mark's width and height in points (captured, ``note_marks``)."""
+LIMIT = 10_000_000.0
+"""The farthest a box lies from the range's corner, and its largest size, in points: a style may
+say 1e308 pt, which an output's pixels (four thirds of a point and more) cannot hold."""
 _UNITS = {"pt": 1.0, "px": 0.75, "in": 72.0, "cm": 72 / 2.54, "mm": 72 / 25.4, "": 0.75}
 _LENGTH = re.compile(r"(margin-left|margin-top|width|height)\s*:\s*([-+]?[\d.]+(?:e[-+]?\d+)?)"
                      r"\s*(pt|px|in|cm|mm)?", re.IGNORECASE)  # fmt: skip
@@ -98,6 +106,7 @@ def notes_pass(draft: Draft) -> None:
                 left,
                 top,
                 size,
+                MARK_COLOR[platform]["note"],
                 box,
                 shown and box is not None,
                 line,
@@ -115,7 +124,9 @@ def notes_pass(draft: Draft) -> None:
             continue
         row, column, left, top, size = found
         ordered = (first, *(c for c in comments if c is not first))
-        placed.append(NoteDraw(row, column, None, ordered, kind, left, top, size))
+        placed.append(
+            NoteDraw(row, column, None, ordered, kind, left, top, size, MARK_COLOR[platform][kind])
+        )
     draft.extra["notes"] = tuple(placed)
 
 
@@ -139,7 +150,7 @@ def _box(
     for name, number, unit in _LENGTH.findall(note.style):
         value = float(number) * _UNITS[unit.lower()]
         if math.isfinite(value):
-            lengths[name.lower()] = value
+            lengths[name.lower()] = max(-LIMIT, min(LIMIT, value))
     width, height = lengths.get("width", 0.0), lengths.get("height", 0.0)
     if width <= 0 or height <= 0:
         return None

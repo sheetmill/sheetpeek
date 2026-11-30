@@ -68,7 +68,7 @@ HTML_ATTRIBUTES = {
 STYLE_PROPERTIES = {
     "width", "height", "left", "right", "top", "font", "color", "background", "border-color",
     "margin-top", "border-left-color", "border-top-color", "letter-spacing", "text-decoration",
-    "background-position", "line-height", "position", "transform",
+    "background-position", "line-height", "position", "transform", "border-width", "box-shadow",
 }  # fmt: skip
 MARKDOWN_TAGS = {"table", "thead", "tbody", "tr", "th", "td", "br", "p", "strong", "em", "a"}
 LINK_SCHEMES = ("http", "https", "mailto")
@@ -1013,3 +1013,13 @@ def test_serve_shows_a_payload_as_text(served):
     status, body = page_of(served, "/")
     assert status == 200
     assert FILE_NAME in "".join(parse(body).text)
+
+
+@pytest.mark.parametrize("build", [note_author, note_text, note_fill], ids=lambda f: f.__name__)
+@pytest.mark.parametrize("option", ["shown", "hover", "all"])
+def test_notes_drawn_hold_no_markup_from_the_file(build, option, tmp_path):
+    sheet = read_or_refused(build(tmp_path))
+    page = sheetpeek.render(sheet.layout("excel", notes=option), HTMLBackend())
+    found = assert_html_is_ours(page)
+    if build is note_text:
+        assert MARK in "".join(found.text)  # the note's text, as text

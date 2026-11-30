@@ -108,6 +108,8 @@ class NoteDraw:
         mark_top: Its top, a device pixel under the cell's top gridline.
         mark_size: Its width and height (6 pt on the Mac and 4.5 on Windows for a note, 8 and 6
             for a thread).
+        mark_color: Its color, ``RRGGBB``: a note's red, an open thread's purple (the Mac's and
+            Windows' differ), a resolved one's gray.
         box: A note's box, left, top, width and height, where the option draws it; else ``None``.
         shown: The box is drawn as the sheet opens; under ``"hover"`` the others show on hover.
         line: From the cell's top-right corner to the box's top-left, when there is a box.
@@ -125,6 +127,7 @@ class NoteDraw:
     mark_left: float
     mark_top: float
     mark_size: float
+    mark_color: str = "FF0000"
     box: tuple[float, float, float, float] | None = None
     shown: bool = False
     line: tuple[float, float, float, float] | None = None

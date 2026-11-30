@@ -65,6 +65,19 @@
   pointer-events: auto;
 }
 .sheetpeek .sp-placeholder { box-sizing: border-box; border: 1px solid #a6a6a6; }
+.sheetpeek .sp-notes { position: absolute; overflow: hidden; pointer-events: none; }
+.sheetpeek .sp-mark {
+  position: absolute; display: block; max-width: none; margin: 0; image-rendering: pixelated;
+}
+.sheetpeek .sp-note-box {
+  position: absolute; box-sizing: border-box; overflow: hidden; border-style: solid;
+  color: #000000; white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.2;
+  padding: calc(3.6pt * var(--sheetpeek-zoom, 1)) calc(7.2pt * var(--sheetpeek-zoom, 1));
+}
+.sheetpeek .sp-note-line { position: absolute; height: 1px; transform-origin: 0 50%; }
+.sheetpeek .sp-note-cell { position: absolute; pointer-events: auto; }
+.sheetpeek .sp-hover .sp-hide { display: none; }
+.sheetpeek .sp-hover:hover .sp-hide { display: block; }
 .sheetpeek .sp-frame { position: absolute; overflow: hidden; }
 .sheetpeek .sp-image {
   position: absolute; display: block; max-width: none; max-height: none; margin: 0;

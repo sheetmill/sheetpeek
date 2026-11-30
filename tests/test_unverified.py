@@ -98,6 +98,11 @@ LABELS: dict[str, tuple[str, ...]] = {
         "# drawn size, 1 point thick (unverified).",
         "40; other faces unverified).",
     ),
+    "src/sheetpeek/backends/html/_notes.py": (
+        "spans in their fonts, wrapped by the browser inside Excel's default inset (unverified, "
+        "no capture",
+        'unverified, no capture in this repository measures it)."""',
+    ),
     "src/sheetpeek/backends/html/_headings.py": (
         "# segment's (unverified).",
         "# digit. At other sizes the digit term scales with the size (unverified).",

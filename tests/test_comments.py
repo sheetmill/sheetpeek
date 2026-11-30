@@ -162,3 +162,23 @@ def test_notes_past_the_used_range_extend_it_under_the_option(tmp_path):
     assert (rendered.columns[0].index, rendered.columns[-1].index) == (2, 12)
     asked = sheetpeek.read(data, ref="D4:E5")  # a range cutting through the data leaves them out
     assert asked.layout("excel", notes="shown").notes == ()
+
+
+def test_html_draws_marks_and_boxes_and_hides_the_others_until_hover(tmp_path):
+    import base64
+    import re
+
+    page = sheetpeek.render(_laid_out(tmp_path, "hover"), "html", on_notice="ignore")
+    marks = re.findall(r'<img class="sp-mark" alt="" src="data:image/svg\+xml;base64,([^"]+)" '
+                       r'style="[^"]*width:(\d+)px;height:(\d+)px">', page)  # fmt: skip
+    svgs = [base64.b64decode(m[0]).decode() for m in marks]
+    # a note's triangle and a thread's flag, 6 and 8 pt on the Mac: 8 and 11 px
+    assert [(m[1], 'fill="#FF0000"' in s) for m, s in zip(marks, svgs, strict=True)] == [
+        ("8", True), ("8", True), ("11", False)]  # fmt: skip
+    assert 'fill="#6B67DA"' in svgs[2]
+    assert all('shape-rendering="crispEdges"' in s for s in svgs)
+    assert page.count('class="sp-note-box"') == 2
+    assert page.count('<div class="sp-hover">') == 1  # D2's box, which the file does not show
+    assert "a thread" not in page  # a thread's comments are not drawn
+    off = sheetpeek.render(_laid_out(tmp_path, "off"), "html", on_notice="ignore")
+    assert "sp-mark" not in off.split("</style>", 1)[1]
