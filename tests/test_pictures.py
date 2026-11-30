@@ -318,7 +318,8 @@ def test_rows_added_for_a_picture_draw_with_every_feature_of_the_page(tmp_path):
 
     wb = openpyxl.Workbook()
     ws = wb.active
-    for row in range(1, 5):
+    ws.append(["name", "count", "twice"])  # a table's headings are text
+    for row in range(2, 5):
         ws.append([f"h{row}", row, row * 2])
     thick = Side("thick")
     ws["C4"].border = Border(bottom=thick, right=thick)
