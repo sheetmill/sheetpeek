@@ -26,6 +26,7 @@ if TYPE_CHECKING:
     from sheetpeek._census import Presence
     from sheetpeek._model import Sheet
     from sheetpeek._notices import Notice
+    from sheetpeek._picture_model import PictureDraw
 
 Mode: TypeAlias = Literal["excel", "characters", "none"]
 RangeEdge: TypeAlias = Literal["extend"]
@@ -229,6 +230,8 @@ class RenderedSheet:
     borders: RenderedBorders | None = None
     """In ``excel`` mode, the borders resolved to one side per edge (§4.12), or ``None`` when no
     laid-out cell has one. Every output reads these, never two cells' own sides."""
+    pictures: tuple[PictureDraw, ...] = ()
+    """In ``excel`` mode, the pictures the range shows, placed, in z-order (§4.22)."""
     extra: dict[str, Any] = field(default_factory=dict, compare=False)
     """What features' own layout passes add, by feature (``Draft.extra``), for features that
     keep their result here rather than in a field of their own."""

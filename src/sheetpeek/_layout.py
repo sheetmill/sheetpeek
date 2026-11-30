@@ -25,6 +25,7 @@ from sheetpeek._pass_borders import borders_pass
 from sheetpeek._pass_buttons import buttons_pass
 from sheetpeek._pass_conditional import bars_pass, conditional_pass
 from sheetpeek._pass_outline import outline_pass
+from sheetpeek._pass_pictures import pictures_pass
 from sheetpeek._pass_tables import tables_pass
 from sheetpeek._platform import covers, current, measuring
 from sheetpeek._rendered import (
@@ -129,6 +130,7 @@ def _laid_out(
         finish(sheet, notes, draft.kept_rows, draft.kept_columns),
         outline=draft.extra.get("outline"),
         borders=draft.extra.get("borders"),
+        pictures=draft.extra.get("pictures", ()),
         extra={k: v for k, v in draft.extra.items() if k not in _TYPED},
     )
 
@@ -216,7 +218,7 @@ def _cells(draft: Draft) -> None:
     )
 
 
-_TYPED = frozenset({"outline", "borders"})
+_TYPED = frozenset({"outline", "borders", "pictures"})
 """Pass results that have a typed field of their own on ``RenderedSheet``."""
 
 PASSES: list[Pass] = [
@@ -227,6 +229,7 @@ PASSES: list[Pass] = [
     outline_pass,
     buttons_pass,
     bars_pass,
+    pictures_pass,
 ]
 """The layout's passes, in order. A feature adds its own here: borders after the cells (they
 depend on spill), chrome such as outline symbols after the geometry. Tables come first: their

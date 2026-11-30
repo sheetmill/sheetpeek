@@ -12,7 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   names (its anchor xlio's `Anchor`, its alt text, crop, rotation, flips, a linked target never
   followed). A picture's image (`Image`: content type, bytes and an SVG version's) is read on
   demand from the open book with `Book.image`; `sheetpeek.read` reads the images of the sheet it
-  returns before it closes the file. Pictures are not drawn yet: each output reports them.
+  returns before it closes the file. The `excel` layout places them as Excel does on both
+  platforms (`RenderedSheet.pictures` of `PictureDraw`: the picture and its box in points);
+  no output draws them yet, and each reports them.
 - `Sheet.conditional_formats`: the sheet's conditional formatting rules whose ranges touch the range
   read, by priority, each a `ConditionalRule` (priority, type, areas, `stop_if_true`, its format,
   formulas, `cellIs` operator, `time_period`, `color_scale`, and `status`, whether sheetpeek

@@ -66,3 +66,20 @@ class Picture:
     image: Image | None = field(default=None, compare=False)
     _load: Callable[[], Image | None] | None = field(default=None, compare=False, repr=False)
     """Reads the image from the open book (``Book.image``)."""
+
+
+@dataclass(frozen=True, slots=True)
+class PictureDraw:
+    """A picture placed on the page, for an output to draw (§4.22).
+
+    Its box is resolved by the layout as Excel places it (captures ``picture_place`` and
+    ``windows/picture_place``), in points from the rendered range's top-left corner; an output
+    snaps it to its own pixels. What the box holds (the image, crop, rotation, flips) is the
+    source ``picture``'s.
+    """
+
+    picture: Picture
+    left: float
+    top: float
+    width: float
+    height: float

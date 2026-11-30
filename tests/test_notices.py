@@ -49,6 +49,7 @@ ELSEWHERE = {
     "tests/test_workbook.py",
     "cf.formula": "only with a rule sheetpeek cannot compute; tests/test_conditional.py",
     "cf.suppressed": "only below such a rule; tests/test_conditional.py",
+    "picture.outside": "only with a picture past the range; tests/test_pictures.py",
 }
 
 DRAWING = (

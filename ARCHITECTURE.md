@@ -2015,6 +2015,20 @@ the book before it returns, reads the images of the sheet it returns first. The 
 by `ReadLimits.max_part_bytes` (an image is a part) and `max_total_bytes`, so pictures need no
 limit of their own. A linked picture's target is given, never followed.
 
+The `excel` layout places the pictures the range shows (`_pass_pictures`, `RenderedSheet.pictures`
+of `PictureDraw`: the picture and its box in points from the range's corner), as Excel places them
+on both platforms (`picture_place`): a two-cell picture's corners on the cell grid plus their
+offsets, each offset clamped to its cell (an offset past its cell lands on the cell's far edge,
+one into a hidden row or column, which has no size, is dropped), a box of no width or height not
+drawn (a two-cell anchor of no size, or one wholly in hidden rows or columns); a one-cell picture
+at its corner at its own size (from the next visible row or column where its cell is hidden); an
+absolute one at its position from the sheet's corner, whatever is hidden; `editAs` changes nothing
+on loading; a hidden picture is not drawn. Excel snaps each edge to a device pixel (half a point
+on the Mac, three quarters on Windows), starting a box on its row's gridline pixel; the layout
+keeps exact points, and an output snaps them to its own pixels. A picture anchored outside the
+range (or an absolute one in a range that does not start at A1) is reported `picture.outside`.
+Not captured in this repository yet: whether pictures scale with Excel's zoom.
+
 ## 5. Reading
 
 sheetpeek reads a workbook through xlio (`xlio==0.6.*`), the sheetmill project's xlsx reader, after a check

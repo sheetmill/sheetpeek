@@ -70,3 +70,12 @@ def test_a_sheet_without_a_drawing_has_no_pictures(tmp_path):
     wb.active["A1"] = 1
     wb.save(tmp_path / "plain.xlsx")
     assert sheetpeek.read(tmp_path / "plain.xlsx").pictures == ()
+
+
+def test_a_picture_anchored_outside_the_range_is_reported(book):
+    sheet = sheetpeek.read(book, ref="A1:B2")
+    rendered = sheet.layout("excel")
+    assert rendered.pictures == ()
+    # the two-cell picture's anchor and the absolute one lie past B2; the one-cell is hidden
+    found = [n for n in rendered.notices if n.code == "picture.outside"]
+    assert sum(n.count for n in found) == 2  # one notice a picture, named

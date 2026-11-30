@@ -94,6 +94,8 @@ Everything below is importable from `sheetpeek`.
    :members:
 .. autoclass:: sheetpeek.Image
    :members:
+.. autoclass:: sheetpeek.PictureDraw
+   :members:
 .. py:data:: sheetpeek.TableStyleElementType
 
    Where a :class:`TableStyleElement` applies, one of the 13 types a table uses, in the order

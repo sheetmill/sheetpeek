@@ -86,3 +86,49 @@ def test_a_hidden_row_shrinks_a_two_cell_box_and_leaves_a_one_cell_box_whole(pla
     assert abs(_size(captured[("hidden_rows", "one-cell wholly in")])[1] - 5) < pixel
     width = _size(captured[("hidden_columns", "two-cell spanning")])[0]
     assert width == _size(captured[("anchors", "two-cell on corners")])[0] / 2  # one of two hidden
+
+
+MARKER = (
+    "its region's first cell, B2, lies under the B1 marker, whose fill covers the gridline the "
+    "measure snaps to: the whole box reads a point high"
+)
+KNOWN = {("mac", "two-cell on corners"): MARKER}
+"""Known deviations of the measured box: (platform, case) and the reason."""
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(CAPTURES))
+def test_the_layout_places_every_picture_where_excel_draws_it(built, platform):
+    # The layout keeps exact points; Excel snaps to device pixels. Captured less laid out, over
+    # the 21 boxes besides KNOWN: left and right edges 0 at the median, within a quarter point
+    # (Mac and Windows); top and bottom edges a device pixel above at the median (the box
+    # starting on the row's gridline pixel: Mac -0.5, Windows -0.75), from -0.5 to 0 on the
+    # Mac and -1 to +0.25 on Windows (the size snapped apart from the corner).
+    across = 0.25
+    low, high = {"mac": (-0.5, 0.0), "windows": (-1.0, 0.25)}[platform]
+    captured = _captured(platform)
+    rendered = sheetpeek.read(built, platform=platform, ref="A1:AH36").layout("excel")
+    placed = {p.picture.name: p for p in rendered.pictures}
+    wrong = []
+    for k, case in enumerate(suite.CASES, 1):
+        record = captured[(case.group, case.name)]
+        got = placed.get(f"{case.name} {k}")
+        if (got is None) != (record["left"] == ""):
+            wrong.append((case.name, "drawn", got is not None))
+            continue
+        if got is None or (platform, case.name) in KNOWN:
+            continue
+        edges = (got.left, got.top, got.left + got.width, got.top + got.height)
+        want = tuple(float(record[k]) for k in ("left", "top", "right", "bottom"))
+        dx = [w - e for w, e in zip(want[::2], edges[::2], strict=True)]
+        dy = [w - e for w, e in zip(want[1::2], edges[1::2], strict=True)]
+        if any(abs(d) > across for d in dx) or any(not low <= d <= high for d in dy):
+            wrong.append((case.name, edges, want))
+    assert wrong == [], "\n".join(map(str, wrong))
+
+
+@pytest.mark.excel
+def test_the_known_deviation_is_still_one(built):
+    rendered = sheetpeek.read(built, platform="mac", ref="A1:AH36").layout("excel")
+    got = next(p for p in rendered.pictures if p.picture.name == "two-cell on corners 1")
+    assert float(_captured("mac")[("anchors", "two-cell on corners")]["top"]) - got.top < -0.5

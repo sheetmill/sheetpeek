@@ -230,6 +230,7 @@ for _code, _name, _level in (
     ("outline.cut", "outline groups cut by the range", "sheet"),
     ("text.stacked_wrapped", "wrapped stacked text", "cells"),
     ("cf.formula", "conditional format rules not computed", "cells"),
+    ("picture.outside", "pictures anchored outside the range laid out", "sheet"),
     ("cf.suppressed", "conditional format properties not drawn", "cells"),
 ):
     _register(_code, _name, _level, "layout")
