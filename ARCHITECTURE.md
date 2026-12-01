@@ -2118,8 +2118,8 @@ note stays in `comments` as the file holds it. They are census
 features (§3.7), counted by `_pass_notes.presence`: under `notes="off"` (the default) `comment.off`,
 which every output reports as left out by the option, counting the notes and threads of the cells
 laid out, and every one of the sheet's past the range when it was read without one (a note on a
-hidden cell inside the range is not counted: Excel shows nothing of it); under the other options
-`comment` and `comment.threaded`, the notes and threads laid out. Under those options the cells of
+hidden cell inside the range is not counted, as the cell is not laid out: decided); under the
+other options `comment` and `comment.threaded`, the notes and threads laid out. Under those options the cells of
 notes and threads past the used range, and the anchored boxes the option draws, extend the range
 as pictures do (§4.22).
 
@@ -2155,8 +2155,8 @@ Under `"hover"` a box the file does not show is hidden until the pointer is on i
 alone. A thread is drawn as its mark: Excel shows its comments in a card of its own, which is
 Excel's interface, not the sheet. HTML reports `comment` and `comment.threaded` as approximated
 for these reasons. The text, `rich` and Markdown outputs, which have no place over the cells, list
-the notes and threads after the table by cell (`backends/_notes_text.py`): a note's text as written
-(Excel begins it with its author), a thread's comments in order with their authors, a resolved one
+the notes and threads after the table by cell (`backends/_notes_text.py`): a note's text as the
+file holds it, its author's name included where the file's runs hold it, a thread's comments in order with their authors, a resolved one
 marked so; in their modes the layout gives `NoteDraw`s with no places for this (`characters` and
 `none`), the same notes the census counts. A delimited file holds the cells alone and leaves notes
 out. `render` lays a sheet given in another mode out again with the same `notes`.

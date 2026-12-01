@@ -328,7 +328,7 @@ def _counter(sheet: Sheet, rows: Any, columns: Any) -> Callable[[str], tuple[int
     """A test of whether a note's cell counts, giving its row and column.
 
     A cell laid out counts; read without a range, one past it too (a hidden cell inside the range
-    does not: Excel shows nothing of it).
+    does not, as it is not laid out: sheetpeek's choice).
     """
     ref = sheet.ref
     whole = ref is None or ref == sheet.used_range

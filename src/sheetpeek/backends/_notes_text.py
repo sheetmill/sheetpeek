@@ -2,8 +2,8 @@
 
 The text, ``rich`` and Markdown outputs have no place over the cells to draw a note, so they list
 the notes and threads laid out (``characters`` mode's ``RenderedSheet.notes``) after the table, by
-cell: a note's text as written (Excel begins it with its author), a thread's comments in order
-with their authors, a resolved thread marked so.
+cell: a note's text as the file holds it (its author's name too where its runs hold it), a
+thread's comments in order with their authors, a resolved thread marked so.
 """
 
 from __future__ import annotations
