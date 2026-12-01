@@ -14,11 +14,17 @@ _omit = Support.omitted
 
 
 def _no_icons() -> Support:
-    return _omit("not_implemented", "icon sets are drawn only in HTML so far")
+    return _omit(
+        "not_implemented",
+        "not drawn in this output yet (HTML draws icon sets, rich approximates them)",
+    )
 
 
 def _no_bars() -> Support:
-    return _omit("not_implemented", "data bars are drawn only in HTML so far")
+    return _omit(
+        "not_implemented",
+        "not drawn in this output yet (HTML draws data bars, rich approximates them)",
+    )
 
 
 def _no_pictures() -> dict[str, Support]:

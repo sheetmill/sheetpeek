@@ -55,7 +55,11 @@ COMPUTED = (
 ``ConditionalFormula``; ``timePeriod``, the statistics (with xlrecalc's ``equal``), color scales,
 data bars and icon sets in sheetpeek."""
 NOT_COMPUTED = "not computed by sheetpeek yet"
-"""The status of every other rule type."""
+"""The status of a rule of a computed type in a form sheetpeek does not compute (``_computed``):
+a ``timePeriod`` rule of a period it does not know; a color scale without two or three stops, a
+color for each, or of a stop type it does not know; a data bar in the extension alone, without
+two stops of the types it knows, or the extension's with lengths other than 0 and 100; an icon
+set whose stops or icons do not fit its set; a ``top10`` rule without a rank of at least 1."""
 
 
 def _column(letters: str) -> int:
