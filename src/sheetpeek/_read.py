@@ -919,12 +919,8 @@ class Book:
         if value is None:
             return None, "empty"
         if isinstance(value, xlio.ErrorCode):  # the pair xlio read: text and ERROR.TYPE
+            # Every error cell: xlio refuses one whose text is not an error Excel reads.
             return xlformat.ExcelError(value.text, value.error_type), "error"
-        if source.type == "e":
-            try:
-                return xlformat.ExcelError(str(value)), "error"
-            except ValueError:  # not shaped like an error code: a malformed file
-                return str(value), "text"
         if isinstance(value, bool):
             return value, "bool"
         if isinstance(value, float):
