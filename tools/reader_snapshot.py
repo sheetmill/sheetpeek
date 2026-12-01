@@ -185,6 +185,12 @@ def _hold_still() -> None:
         if getattr(module, "dt", None) is not dt:
             raise RuntimeError(f"{module.__name__} no longer imports datetime as dt")
         module.dt = shim  # type: ignore[attr-defined]
+    # sheetpeek's one clock, which it gives xlrecalc's Loader (now=): the same moment, as the
+    # class xlrecalc now checks it against. A release without that clock has nothing to pin.
+    from sheetpeek import _cf_period
+
+    if hasattr(_cf_period, "now"):
+        _cf_period.now = lambda: _Fixed(*FIXED_NOW)  # type: ignore[attr-defined]
 
 
 def _volatile(path: str) -> dict[str, int]:

@@ -108,3 +108,25 @@ def test_a_sweep_joins_its_chunks_in_the_lists_order(tmp_path, monkeypatch):
     files = [json.loads(line)["file"] for line in out.read_text().splitlines()]
     assert [f for i, f in enumerate(files) if i == 0 or f != files[i - 1]] == paths
     assert not list(tmp_path.glob("out.jsonl.*"))
+
+
+def test_holding_the_clock_still_computes_today_on_the_fixed_day(tmp_path):
+    # In a child: the pin patches xlrecalc's modules and sheetpeek's clock for the process. The
+    # clock sheetpeek gives xlrecalc's Loader must pass its check under the pin, or every
+    # workbook is refused and reported value.not_computed.
+    import subprocess
+
+    openpyxl = pytest.importorskip("openpyxl")
+    wb = openpyxl.Workbook()
+    wb.active["A1"] = "=TODAY()"
+    wb.save(tmp_path / "today.xlsx")
+    script = (
+        "import sys; sys.path.insert(0, sys.argv[1]); import reader_snapshot, sheetpeek;"
+        "reader_snapshot._hold_still(); s = sheetpeek.read(sys.argv[2]);"
+        "print(s.cell(1, 1).value, [n.code for n in s.notices])"
+    )
+    found = subprocess.run(
+        [sys.executable, "-c", script, str(ROOT / "tools"), str(tmp_path / "today.xlsx")],
+        capture_output=True, text=True, check=True,
+    ).stdout.split(maxsplit=1)  # fmt: skip
+    assert found == ["46023", "[]\n"]  # 2026-01-01, reader_snapshot.FIXED_NOW's day
