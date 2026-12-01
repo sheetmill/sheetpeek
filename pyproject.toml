@@ -14,7 +14,7 @@ requires-python = ">=3.11"
 dependencies = [
   "xlformat>=0.14,<1",
   "xlio==0.7.*",
-  "xlrecalc>=0.14,<1",
+  "xlrecalc>=0.15,<1",
 ]
 keywords = ["excel", "xlsx", "spreadsheet", "html", "markdown", "terminal"]
 classifiers = [

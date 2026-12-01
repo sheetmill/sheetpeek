@@ -105,7 +105,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   format's `<dxf>` may set besides fonts, fills and borders. A table style's leaves them `None`.
 
 ### Changed
-- Requires xlio 0.7 (`xlio==0.7.*`) and xlformat 0.14 (`xlformat>=0.14,<1`). With them:
+- Requires xlrecalc 0.15 (`xlrecalc>=0.15,<1`), xlio 0.7 (`xlio==0.7.*`) and xlformat 0.14
+  (`xlformat>=0.14,<1`). xlrecalc 0.15 computes the conditional formulas sheetpeek draws (the
+  rule types, stop formulas and the shared clock above). With xlio 0.7 and xlformat 0.14:
   - a data bar whose 2007 rule and Excel 2010 extension rule name their `x14:id` in different
     cases is drawn as the extension's bar, as Excel draws it (capture `cf_package`); before, as
     its 2007 half alone;
