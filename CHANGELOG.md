@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-30
+
+Requires `xlrecalc>=0.15,<1`, `xlio==0.7.*` and `xlformat>=0.14,<1`. Conditional formatting,
+pictures, and notes and threaded comments are drawn.
+
 ### Added
 - `Sheet.pictures`: the sheet's pictures in z-order, each a `Picture` whose fields take xlio's
   names (its anchor xlio's `Anchor`, its alt text, crop, rotation, flips, a linked target never
@@ -112,9 +117,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it, as Excel does (xlrecalc's capture `precision`, [Mac](https://github.com/sheetmill/xlrecalc/blob/2a6f70823fc0a4023deff2e1c17ede3c289c93f2/tests/captures/precision.tsv) and
   [Windows](https://github.com/sheetmill/xlrecalc/blob/2a6f70823fc0a4023deff2e1c17ede3c289c93f2/tests/captures/windows/precision.tsv)), so such a workbook's recalculated values are the
   rounded ones its file holds. With xlio 0.7 and xlformat 0.14:
-  - a data bar whose 2007 rule and Excel 2010 extension rule name their `x14:id` in different
-    cases is drawn as the extension's bar, as Excel draws it (capture `cf_package`); before, as
-    its 2007 half alone;
   - on the Mac, rows of text in Consolas, Haettenschweiler and Impact are fitted by xlformat's
     rows for those faces, no longer as Calibri's (no `font.no_metrics` notice for their rows);
     their underlines are still Calibri's;
@@ -999,7 +1001,8 @@ First release.
 - Borders, conditional formatting, charts, images and comments are not shown; rich text within
   a cell takes the cell's font.
 
-[Unreleased]: https://github.com/sheetmill/sheetpeek/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/sheetmill/sheetpeek/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/sheetmill/sheetpeek/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sheetmill/sheetpeek/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sheetmill/sheetpeek/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/sheetmill/sheetpeek/compare/v0.5.0...v0.6.0
