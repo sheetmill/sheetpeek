@@ -79,18 +79,19 @@ measuring anything themselves. `characters` mode keeps its whole-character grid.
 
 A terminal column holds whole characters. Excel's width is in units of one digit of the Normal font,
 the number its Column Width dialog shows. xlformat's `file_column_metrics` turns the file's `<col
-width>` into that number for Excel for Mac, given the Normal font: a column without `<col>` takes
-`defaultColWidth` as a file width, and without that it is `baseColWidth` units (8, 53 pt at Calibri
-11), not 8.43. A column gets `round(units × scale)` characters, minimum 1 and at most 255, Excel's
-own limit, capped by `max_width` (`Sheet.layout` takes both). At Calibri 11:
+width>` into that number for the sheet's platform, given the Normal font: a column without `<col>`
+takes `defaultColWidth` as a file width, and without that `baseColWidth` (8): 8 units, 53 pt, at
+Calibri 11 on the Mac, and 8.43 units, 48 pt, on Windows. A column gets `round(units × scale)`
+characters, minimum 1 and at most 255, Excel's own limit, capped by `max_width` (`Sheet.layout`
+takes both). At Calibri 11, units and points on each platform:
 
-| file width | dialog units | points | characters |
-|---|---|---|---|
-| none | 8 | 53 | 8 |
-| 20 | 19.17 | 120 | 19 |
-| 9.140625 | 8.33 | 55 | 8 |
-| 12.71 | 11.83 | 76 | 12 |
-| 3.71 | 2.83 | 22 | 3 |
+| file width | Mac units | Mac points | Windows units | Windows points | characters |
+|---|---|---|---|---|---|
+| none | 8 | 53 | 8.43 | 48 | 8 |
+| 20 | 19.17 | 120 | 19.29 | 105 | 19 |
+| 9.140625 | 8.33 | 55 | 8.43 | 48 | 8 |
+| 12.71 | 11.83 | 76 | 12 | 66.75 | 12 |
+| 3.71 | 2.83 | 22 | 3 | 19.5 | 3 |
 
 Digits in Calibri are tabular, so a column of width `w` holds `w` digits in both Excel and the
 terminal. Text holds more in Excel, because most letters are narrower than a digit. A Normal font
@@ -1894,100 +1895,106 @@ priority (lower wins; a rule the file gives none comes after the others, in file
 number format and horizontal alignment included. Rules come from xlio, which joins a rule with its
 Excel 2010 (`x14`) half and reads that extension only under the URI Excel reads, compared exactly.
 Only the rules whose areas touch the range read are kept. `status` says whether sheetpeek computes
-the rule: `cellIs` rules are computed through xlrecalc's `ConditionalFormula.cell_is`, and the
-types whose stored formula decides where they apply through `ConditionalFormula.from_rule`,
-which follows that formula and keeps the type's own semantics where they differ: `expression`, and the text (`containsText`, `notContainsText`, `beginsWith`, `endsWith`),
-blank and error rules, whose attributes Excel does not follow (a `containsText` rule whose formula
-is `TRUE` marks every cell); then `applies` on each cell, with the platform and regional settings
-the sheet is read with. A `timePeriod` rule is decided by its period (`ConditionalRule.time_period`),
-not its formula (`today` with the formula `FALSE` marks today), in `_cf_period`: a number's whole
-days against today, the system's date as `_cf_period.now` reads it, the clock recalculation on
-opening is given too (`xlrecalc.Loader(now=)`); weeks Sunday to Saturday, `last7Days` today and
-the six days
-before; text, logicals, blanks and errors never in a period. A `colorScale` rule
-(`ConditionalRule.color_scale`, a `ColorScale` of `Cfvo` stops and their colors) is computed in
-`_cf_scale` over the numbers of its areas, all of them read together (text, logicals, blanks and
-errors take no color and change nothing): stops at the minimum, the maximum, a `num`, a `percent` of
-the way between them, a `percentile` (`PERCENTILE.INC`) or a `formula`; a stop's formula is
-evaluated once for the rule by xlrecalc's `ConditionalFormula.cfvo`, at A1 with its relative
-references measured from the rule's top-left corner, a text, error or logical result drawing no
-scale, and a `percentile` stop whose formula holds an operator drawn as the lowest value
-(xlrecalc's capture [`cf_cfvo`](https://github.com/sheetmill/xlrecalc/blob/514b837ef2bbcbf52c4a3e8423ac56c50d2a608a/tests/captures/cf_cfvo.tsv), both platforms); the stops' values sorted, the colors keeping their
-places; a number at or past an end stop in its color, equal numbers all in the last; between two
-stops each channel `a + trunc((b − a)·t)`, `t` the share of the segment taken from the number's
-share of the whole scale, in floating point (`cf_scales`: 0.6 of a three-color scale's way gives
-`t` = 0.19999999999999996, and a channel stepping by 45 moves 8). The color is the cell's fill
-property, competing with a format's fill by priority. A scale whose areas reach past the range read
-is not computed unless the range read holds the used range. A `dataBar` rule
-(`ConditionalRule.data_bar`, a `DataBar`) of Excel 2007's form, without the extension's half, is
-computed the same way, its two stops as a scale's: a number's place between them, clipped to them
-and half way when they are equal, takes the bar from `min_length` to `max_length` percent of the
-cell's bar room (`RenderedCell.data_bar`, a `DataBarDraw` of that share, its color, gradient and
-priority); text, logicals and blanks take none, and only the highest-priority bar on a cell is
-drawn. `_conditional_model.bar_box` places a bar as Excel does on each platform (`cf_bars`, both
-platforms): two units in from the cell's left and top edges, a unit a point on the Mac and a device
-pixel on Windows, in a room the cell's width less three units, its length rounded to a whole unit
-(a half rounded up), the cell's height less four units tall. HTML draws it with that box, fading
-toward white; rich draws a bar as the background of its share of the cell's characters
-(`cf.data_bar` approximated), the other outputs report `cf.data_bar`. A bar joined to the extension's
-half (`DataBar.extension`; its stops, lengths and options then the extension's) is computed by
-`_cf_scale.bar_draw` into resolved shares (`DataBarDraw.start` and `.end`, left to right on the
-page) as Excel draws it on both platforms (`cf_bars_ext`): `autoMin` and `autoMax` take zero in;
-with numbers on both sides of zero an axis lies at zero's place (`automatic`) or the middle
-(`middle`), and a bar runs from it by the number's share of its side; numbers all at or below
-zero run from the room's right; `rightToLeft` mirrors; a negative bar takes the negative fill and
-border unless they are the positive's, and then the axis takes the negative fill's color (one
-case). `bar_box` rounds as Excel does: a bar from an end by whole units, a half up; the axis after
-the whole units of its share of the room less a unit, rounded down, one unit wide (`axis_box`),
-each side's bar its share of that side's units. HTML draws a border a unit wide inside the box and
-the axis dashed (three units on, one off: its pattern is not captured). Unverified (no capture in
-this repository yet): a fading negative bar's direction (HTML fades it left to right), `middle`
-with numbers on one side of zero, and lengths other than 0 and 100, which stay not computed.
-Excel for Mac drew one 90 % 2007 bar 3 pt short of the same bar in `cf_bars` (pinned in the
-test with its reason). An `iconSet` rule of one of
-Excel 2007's 17 sets (`ConditionalRule.icon_set`, an `IconSet`) gives each number the icon of the
-highest threshold it reaches (at or past it, past it where `gte` is false; the first threshold
-always counts), its thresholds computed as a scale's stops but kept in their order, `reverse`
-turning the icons; text, logicals and blanks take none (`cf_icons`, both platforms, 102 cells as
-sheetpeek gives them). `RenderedCell.icon` is an `IconDraw` (the set, the icon's index in the
-set's order, the rule's priority); only the highest-priority icon on a cell is drawn. Where the
-rule that draws a cell's bar or icon has `showValue="0"`, the cell shows no text
-(`RenderedCell.value_shown` false) in every output (captured for an icon set, `cf_icons`, and for
-a data bar, `cf_bars_ext`, both platforms). The HTML output draws icons
-(`backends/html/_icons.py`), as an SVG background layer over the data bar and beneath the text,
-in sheetpeek's own artwork in the colors Excel draws (`cf_icons`: Windows' flat colors as
-measured, each Mac icon's median color for its shading); rich draws a character standing for
-the icon in its color on the cell's first blank character (`cf.icon` approximated); the other
-outputs report `cf.icon`.
-`_conditional_model.icon_box` places it as Excel does (`cf_icon_size`, both
-platforms): a square at the cell's left whose side follows the cell's font size, about the size
-itself on the Mac (6.5 pt at 6 pt, 47 at 48) and in whole-pixel steps on Windows (9 pt for 8 to
-10 pt, 12 for 11 and 12, 42.75 at 48), whatever the row's height or the font's face; placed by
-the cell's vertical alignment, and at the left in every horizontal alignment, left-aligned text
-starting after it (the layout places such text there, within the digit's side bearing). A row
-shorter than its icon clips it on Windows; the Mac draws it whole, past the row's top, where the
-HTML output clips it to the row. Excel for Mac draws its own, shaded artwork, Excel for Windows
-flat icons in one color each. The extension's sets (`3Stars`, `3Triangles`, `5Boxes`) are computed as Excel 2007's, and
-icons chosen one by one (`IconSet.custom`, `IconSet.icons`) give each cell the chosen set's icon,
-`NoIcons` none, with `reverse` leaving them in their order (`cf_icons_ext`, both platforms).
+the rule: `cellIs` rules are computed through xlrecalc's `ConditionalFormula.cell_is`, and the types
+whose stored formula decides where they apply through `ConditionalFormula.from_rule`, which follows
+that formula and keeps the type's own semantics where they differ: `expression`, and the text
+(`containsText`, `notContainsText`, `beginsWith`, `endsWith`), blank and error rules, whose
+attributes Excel does not follow (a `containsText` rule whose formula is `TRUE` marks every cell);
+then `applies` on each cell, with the platform and regional settings the sheet is read with.
+
+A `timePeriod` rule is decided by its period (`ConditionalRule.time_period`), not its formula
+(`today` with the formula `FALSE` marks today), in `_cf_period`: a number's whole days against
+today, the system's date as `_cf_period.now` reads it, the clock recalculation on opening is given
+too (`xlrecalc.Loader(now=)`); weeks Sunday to Saturday, `last7Days` today and the six days before;
+text, logicals, blanks and errors never in a period.
+
+A `colorScale` rule (`ConditionalRule.color_scale`, a `ColorScale` of `Cfvo` stops and their colors)
+is computed in `_cf_scale` over the numbers of its areas, all of them read together (text, logicals,
+blanks and errors take no color and change nothing): stops at the minimum, the maximum, a `num`, a
+`percent` of the way between them, a `percentile` (`PERCENTILE.INC`) or a `formula`; a stop's
+formula is evaluated once for the rule by xlrecalc's `ConditionalFormula.cfvo`, at A1 with its
+relative references measured from the rule's top-left corner, a text, error or logical result
+drawing no scale, and a `percentile` stop whose formula holds an operator drawn as the lowest value
+(xlrecalc's capture
+[`cf_cfvo`](https://github.com/sheetmill/xlrecalc/blob/514b837ef2bbcbf52c4a3e8423ac56c50d2a608a/tests/captures/cf_cfvo.tsv),
+both platforms); the stops' values sorted, the colors keeping their places; a number at or past an
+end stop in its color, equal numbers all in the last; between two stops each channel `a + trunc((b −
+a)·t)`, `t` the share of the segment taken from the number's share of the whole scale, in floating
+point (`cf_scales`: 0.6 of a three-color scale's way gives `t` = 0.19999999999999996, and a channel
+stepping by 45 moves 8). The color is the cell's fill property, competing with a format's fill by
+priority. A scale whose areas reach past the range read is not computed unless the range read holds
+the used range.
+
+A `dataBar` rule (`ConditionalRule.data_bar`, a `DataBar`) of Excel 2007's form, without the
+extension's half, is computed the same way, its two stops as a scale's: a number's place between
+them, clipped to them and half way when they are equal, takes the bar from `min_length` to
+`max_length` percent of the cell's bar room (`RenderedCell.data_bar`, a `DataBarDraw` of that share,
+its color, gradient and priority); text, logicals and blanks take none, and only the
+highest-priority bar on a cell is drawn. `_conditional_model.bar_box` places a bar as Excel does on
+each platform (`cf_bars`, both platforms): two units in from the cell's left and top edges, a unit a
+point on the Mac and a device pixel on Windows, in a room the cell's width less three units, its
+length rounded to a whole unit (a half rounded up), the cell's height less four units tall. HTML
+draws it with that box, fading toward white; rich draws a bar as the background of its share of the
+cell's characters (`cf.data_bar` approximated), the other outputs report `cf.data_bar`. A bar joined
+to the extension's half (`DataBar.extension`; its stops, lengths and options then the extension's)
+is computed by `_cf_scale.bar_draw` into resolved shares (`DataBarDraw.start` and `.end`, left to
+right on the page) as Excel draws it on both platforms (`cf_bars_ext`): `autoMin` and `autoMax` take
+zero in; with numbers on both sides of zero an axis lies at zero's place (`automatic`) or the middle
+(`middle`), and a bar runs from it by the number's share of its side; numbers all at or below zero
+run from the room's right; `rightToLeft` mirrors; a negative bar takes the negative fill and border
+unless they are the positive's, and then the axis takes the negative fill's color (one case).
+`bar_box` rounds as Excel does: a bar from an end by whole units, a half up; the axis after the
+whole units of its share of the room less a unit, rounded down, one unit wide (`axis_box`), each
+side's bar its share of that side's units. HTML draws a border a unit wide inside the box and the
+axis dashed (three units on, one off: its pattern is not captured). Unverified (no capture in this
+repository yet): a fading negative bar's direction (HTML fades it left to right), `middle` with
+numbers on one side of zero, and lengths other than 0 and 100, which stay not computed. Excel for
+Mac drew one 90 % 2007 bar 3 pt short of the same bar in `cf_bars` (pinned in the test with its
+reason).
+
+An `iconSet` rule of one of Excel 2007's 17 sets (`ConditionalRule.icon_set`, an `IconSet`) gives
+each number the icon of the highest threshold it reaches (at or past it, past it where `gte` is
+false; the first threshold always counts), its thresholds computed as a scale's stops but kept in
+their order, `reverse` turning the icons; text, logicals and blanks take none (`cf_icons`, both
+platforms, 102 cells as sheetpeek gives them). `RenderedCell.icon` is an `IconDraw` (the set, the
+icon's index in the set's order, the rule's priority); only the highest-priority icon on a cell is
+drawn. Where the rule that draws a cell's bar or icon has `showValue="0"`, the cell shows no text
+(`RenderedCell.value_shown` false) in every output (captured for an icon set, `cf_icons`, and for a
+data bar, `cf_bars_ext`, both platforms). The HTML output draws icons (`backends/html/_icons.py`),
+as an SVG background layer over the data bar and beneath the text, in sheetpeek's own artwork in the
+colors Excel draws (`cf_icons`: Windows' flat colors as measured, each Mac icon's median color for
+its shading); rich draws a character standing for the icon in its color on the cell's first blank
+character (`cf.icon` approximated); the other outputs report `cf.icon`.
+`_conditional_model.icon_box` places it as Excel does (`cf_icon_size`, both platforms): a square at
+the cell's left whose side follows the cell's font size, about the size itself on the Mac (6.5 pt at
+6 pt, 47 at 48) and in whole-pixel steps on Windows (9 pt for 8 to 10 pt, 12 for 11 and 12, 42.75 at
+48), whatever the row's height or the font's face; placed by the cell's vertical alignment, and at
+the left in every horizontal alignment, left-aligned text starting after it (the layout places such
+text there, within the digit's side bearing). A row shorter than its icon clips it on Windows; the
+Mac draws it whole, past the row's top, where the HTML output clips it to the row. Excel for Mac
+draws its own, shaded artwork, Excel for Windows flat icons in one color each. The extension's sets
+(`3Stars`, `3Triangles`, `5Boxes`) are computed as Excel 2007's, and icons chosen one by one
+(`IconSet.custom`, `IconSet.icons`) give each cell the chosen set's icon, `NoIcons` none, with
+`reverse` leaving them in their order (`cf_icons_ext`, both platforms).
+
 `top10`, `aboveAverage`, `duplicateValues` and `uniqueValues` rules are decided by the values of
 their whole range, all of its areas together, in `_cf_scale.statistic_marks`: `top10` marks the
 numbers at or past the Nth largest (smallest with `bottom`), ties in, N with `percent` the
 percentage of the numbers' count rounded down and at least 1; `aboveAverage` the numbers past the
 mean (at it too with `equal_average`), or `std_dev` population standard deviations past it;
 `duplicateValues` and `uniqueValues` the cells whose count of their kind over the range, by
-xlrecalc's duplicate rule (`xlrecalc.equal`, asked of the cell itself) and themselves included,
-is more than one or exactly one, blanks neither (`cf_rules`, both platforms, all 114 cells). Excel
-reads a sheet's
-conditional formatting extension only under its URI exactly as Excel writes it (another case, or
-no braces, and its rules are not read), as xlio reads it; and it joins a base rule with its
-extension rule by `x14:id` whatever the ids' case, as xlio joins them (`cf_package`, both
-platforms). Every one of Excel's 18 types (`_read_conditional.TYPES`) is computed; a rule
-sheetpeek cannot compute (a `top10` rule without a rank, a bar or icon set of a form not drawn,
-a formula xlrecalc does not compute) is "not computed by sheetpeek yet", and the layout reports it
-under `cf.formula` on each cell it would draw. A rule of a type Excel does not know (a
-newer Excel's, or a hand-written file's) xlio reads with no type and sheetpeek leaves out; the
-detector, reading the sheet's XML, reports it under `cf` with the type's name.
+xlrecalc's duplicate rule (`xlrecalc.equal`, asked of the cell itself) and themselves included, is
+more than one or exactly one, blanks neither (`cf_rules`, both platforms, all 114 cells).
+
+Excel reads a sheet's conditional formatting extension only under its URI exactly as Excel writes it
+(another case, or no braces, and its rules are not read), as xlio reads it; and it joins a base rule
+with its extension rule by `x14:id` whatever the ids' case, as xlio joins them (`cf_package`, both
+platforms). Every one of Excel's 18 types (`_read_conditional.TYPES`) is computed; a rule sheetpeek
+cannot compute (a `top10` rule without a rank, a bar or icon set of a form not drawn, a formula
+xlrecalc does not compute) is "not computed by sheetpeek yet", and the layout reports it under
+`cf.formula` on each cell it would draw. A rule of a type Excel does not know (a newer Excel's, or a
+hand-written file's) xlio reads with no type and sheetpeek leaves out; the detector, reading the
+sheet's XML, reports it under `cf` with the type's name.
 
 The layout's conditional pass (`_pass_conditional`, after the tables pass) takes the rules by
 priority on each cell of their areas in the range laid out. A computed rule that is true there
@@ -2838,6 +2845,10 @@ src/sheetpeek/
   _fill_border_census.py fills and borders in the census; the style that draws a cell's fill
   _text_model.py     TextRule, the lines drawn with text (§4.13)
   _runs_model.py     TextSpan, a run of rich text (§4.16)
+  _conditional_model.py  ConditionalRule, ColorScale, Cfvo, DataBar, DataBarDraw, IconSet, IconDraw;
+                     where a bar and an icon lie in a cell (§4.21)
+  _picture_model.py  Picture, Image, PictureDraw (§4.22)
+  _comment_model.py  Comment, ThreadedComment, NoteDraw, the notes option (§4.23)
   _rendered.py       RenderedSheet, RenderedRow, RenderedCell, RenderedColumn, Gap
   _package.py        ReadLimits, the check before reading (§5.5), sheet name → worksheet part
   _structure.py      the sheet structure (§5.4): `Structure`, filled from xlio and the cell stream
@@ -2845,6 +2856,9 @@ src/sheetpeek/
   _read_outline.py   the outline from xlio: its rows, columns and settings
   _read_filters.py   the sheet's and tables' filters from xlio (§4.19)
   _read_tables.py    the sheet's tables and the styles they name, from xlio (§4.20)
+  _read_conditional.py  the sheet's conditional formatting rules from xlio, with their formats (§4.21)
+  _read_pictures.py  the sheet's pictures from xlio's drawing, their images left in the book (§4.22)
+  _read_comments.py  the sheet's notes, each joined to its VML box, and threaded comments (§4.23)
   _read_view.py      the sheet view as the file states it: zoom, zero display, panes (§4.18)
   _view_model.py     the sheet view's model (§4.18)
   _page.py           the print area and manual page breaks (§4.18)
@@ -2864,6 +2878,13 @@ src/sheetpeek/
   _pass_buttons.py   the filter-button pass: which header cells draw one, and its glyph (§4.19)
   _pass_tables.py    the tables pass: the style each table cell is displayed in (§4.20)
   _dxf.py            a cell's own style stacked over differential formats (§4.20)
+  _pass_conditional.py  the conditional formats pass: each rule's format where it is true, bars
+                     and icons (§4.21)
+  _cf_scale.py       what color scales, data bars, icon sets and the rank and unique rules give
+                     each cell (§4.21)
+  _cf_period.py      timePeriod rules, and the one clock for them and recalculation (§4.21)
+  _pass_pictures.py  the pictures pass: each picture's box and frame, the range they extend (§4.22)
+  _pass_notes.py     the notes pass: marks and boxes, placed on the whole sheet (§4.23)
   _excel.py          excel mode: geometry in points, text runs, clips
   _platform.py       the platform and regional settings a sheet is shown with, and which
                      faces each xlformat function measures (§3.2, §6.2)
@@ -2876,13 +2897,16 @@ src/sheetpeek/
     _support.py      what each output shows of each feature (§3.7)
     _outline_text.py the outline gutter in characters, for rich and text
     _buttons_text.py the filter buttons in characters (a ▾), for rich and text
+    _notes_text.py   notes and threaded comments listed after the table, for text, rich and
+                     Markdown (§4.23)
     text.py  rich.py  markdown.py  delimited.py
     html/            __init__ (backend, page), _css, _table (grid, fills, gridlines),
                      _text (runs), _headings, _links (anchors, ids), _outline (the gutter), _notices
                      _patterns (the fill layer), _borders (the border layer)
                      _workbook (render_workbook: the workbook page, §4.15),
                      _buttons (the filter buttons, §4.19), _panes (frozen panes and page
-                     breaks, §4.18)
+                     breaks, §4.18), _bars (data bars) and _icons (icon sets, §4.21),
+                     _pictures (pictures, §4.22), _notes (notes and threads, §4.23)
   cli.py             `sheetpeek view`, `sheetpeek serve`
   _serve.py          the server behind `sheetpeek serve`
   _carlito.py        Carlito's advance widths, generated by tools/carlito_widths.py
@@ -3227,8 +3251,8 @@ are read.
 
 1. **The next feature groups** (§1): the print settings not yet drawn (titles, headers and
    footers); then pivot tables. Their parts come from xlio; those it does not read yet (pivot
-   tables) are on its list. Within the groups drawn: the conditional format types not computed
-   (§4.21), and pictures' outlines and pictures inside groups (§4.22).
+   tables) are on its list. Within the groups drawn: Excel 2010 data bars with lengths other than
+   0 and 100 (§4.21), and pictures' outlines and pictures inside groups (§4.22).
 2. **Charts**, possibly as a package of their own. Planned options (§9) as they are asked for.
 3. **Parity on both platforms.** `platform=` takes either Excel (§3.2), Excel for Windows by
    default (most Excel users have it), with Excel for Mac kept. Parity comes before a beta: every rule captured on the Mac is captured on Windows too,
