@@ -107,7 +107,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Requires xlrecalc 0.15 (`xlrecalc>=0.15,<1`), xlio 0.7 (`xlio==0.7.*`) and xlformat 0.14
   (`xlformat>=0.14,<1`). xlrecalc 0.15 computes the conditional formulas sheetpeek draws (the
-  rule types, stop formulas and the shared clock above). With xlio 0.7 and xlformat 0.14:
+  rule types, stop formulas and the shared clock above), and in a workbook set to precision as
+  displayed (`fullPrecision="0"`) it stores a formula's result as the cell's number format shows
+  it, as Excel does (xlrecalc's capture `precision`, [Mac](https://github.com/sheetmill/xlrecalc/blob/2a6f70823fc0a4023deff2e1c17ede3c289c93f2/tests/captures/precision.tsv) and
+  [Windows](https://github.com/sheetmill/xlrecalc/blob/2a6f70823fc0a4023deff2e1c17ede3c289c93f2/tests/captures/windows/precision.tsv)), so such a workbook's recalculated values are the
+  rounded ones its file holds. With xlio 0.7 and xlformat 0.14:
   - a data bar whose 2007 rule and Excel 2010 extension rule name their `x14:id` in different
     cases is drawn as the extension's bar, as Excel draws it (capture `cf_package`); before, as
     its 2007 half alone;
