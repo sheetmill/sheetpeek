@@ -9,8 +9,10 @@ one cell with a note, its box hidden (Excel's default), or a threaded comment, w
 writes them (``capture/notes.py``): a plain cell; a filled cell; a cell whose right-aligned
 number reaches its right edge; a cell inside thick borders; a cell in a 30 pt row; an open
 thread, a resolved one and one with a reply. Measured per case, inside the cell, for each mark's
-color (the note indicator's red, the open and resolved thread marks' purple and gray, as the
-first scope saw them on the Mac): its pixels' bounding box in sheet points from A1's top-left
+color (``RED``, ``PURPLE`` and ``GRAY``: the note indicator's red and the open and resolved thread
+marks' purple and gray as the committed ``note_marks`` capture shows them on the Mac; Windows'
+open-thread purple differs, as ``windows/note_marks`` shows and ``_pass_notes.MARK_COLOR`` holds
+for each platform): its pixels' bounding box in sheet points from A1's top-left
 corner, centroid and count; and the ``ink`` that is neither paper, gridline, the case's fill nor
 its text and borders' black, with its median color. ``read`` writes
 ``tests/captures/note_marks.tsv``. The Windows job group ``note_marks`` captures the same window.

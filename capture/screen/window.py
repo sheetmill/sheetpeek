@@ -27,11 +27,11 @@ from capture.screen import png
 from capture.screen.session import excel_windows
 
 MARKER = "FF00FF"
+"""Magenta: absent from Excel's chrome and from the test content."""
 MARKER_HEIGHT = 12
+"""Image pixels a marker region spans at least, top to bottom (inclusive bounds)."""
 MARKER_WIDTH = 6
 """A marker region's least width in pixels: a shown note over a marker leaves 12."""
-"""Image pixels a marker region spans at least, top to bottom (inclusive bounds)."""
-"""Magenta: absent from Excel's chrome and from the test content."""
 
 POINT_PIXELS = {"mac": 1.0, "windows": 96 / 72}
 """Screen pixels per sheet point at zoom 100 on a display of scale 1, by platform."""

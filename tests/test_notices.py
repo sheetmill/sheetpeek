@@ -586,7 +586,7 @@ def test_cells_hidden_from_view_are_not_reported(tmp_path):
     sheet = sheetpeek.read(path, platform="mac")
     (off,) = [n for n in sheetpeek.notices(sheet.layout("excel"), get_backend("html"))
               if n.code == "comment.off"]  # fmt: skip
-    assert off.count == 2  # A1 and A3: Excel shows nothing of the hidden row's note
+    assert off.count == 2  # A1 and A3: a hidden row's note is not counted (sheetpeek's choice)
     shown = sheet.layout("excel", notes="shown")
     assert [(d.row, d.column) for d in shown.notes] == [(1, 1), (3, 1)]
 

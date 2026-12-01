@@ -79,7 +79,9 @@ class Case:
 
 
 def row_height(size: int) -> float:
-    """A row a little taller than a Calibri font of ``size`` needs (about 1.25 times its size)."""
+    """A row taller than a Calibri font of ``size`` needs: 1.4 times the size, rounded, at least
+    20 pt. Calibri's row is about 1.3 times its size (xlformat's rows give 1.27 to 1.5 at the
+    suite's sizes on both platforms)."""
     return max(20.0, round(size * 1.4))
 
 

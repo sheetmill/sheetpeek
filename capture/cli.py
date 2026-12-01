@@ -2,7 +2,7 @@
 
 A script that can drive Excel does nothing to it without its action. ``--help`` prints the
 script's usage (its docstring) and exits, and a missing action or an unknown argument is an error
-that leaves Excel alone. Read a script's source to learn its usage; never run it to find out.
+that leaves Excel alone.
 
 Each script names its actions and their arguments::
 
