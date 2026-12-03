@@ -337,7 +337,8 @@ reported as `sheet.unknown_element` or `sheet.unknown_extension`.
 
 The outcome `substituted` is for information: the text is drawn as Excel draws it, in a face
 other than the one the file names (`font.fallback`: a font in none of xlformat's tables, drawn in the
-face `xlformat.fallback_font` names for it).
+face `xlformat.fallback_font` names for it, with an xlformat that has that function; with one that
+lacks it, such a font is measured as Calibri and reported `font.no_metrics`).
 
 {func}`sheetpeek.render` issues one {class}`~sheetpeek.NotShownWarning` per call when there is
 something to report; substituted notices alone issue none. Filter it as any warning (`warnings.simplefilter("error",

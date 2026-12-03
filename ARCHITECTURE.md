@@ -95,8 +95,8 @@ takes both). At Calibri 11, units and points on each platform:
 
 Digits in Calibri are tabular, so a column of width `w` holds `w` digits in both Excel and the
 terminal. Text holds more in Excel, because most letters are narrower than a digit. A Normal font
-xlformat does not measure is measured in the face `xlformat.fallback_font` names for it, or,
-where it names none, as Calibri at the same size, with a `font.no_metrics` notice (§6.2).
+xlformat does not measure is measured in the face `xlformat.fallback_font` names for it (with an
+xlformat that has that function, §6.2), or, where it names none, as Calibri at the same size, with a `font.no_metrics` notice (§6.2).
 
 ## 3. The render model
 
@@ -2602,7 +2602,9 @@ above.
   Where no measured face is named, the font goes on as one without a glyph table (below):
   italic and bold italic on the Mac, which `fallback_font` refuses, and on Windows a symbol (2)
   or Shift-JIS (128) character set (`Font.charset`), for which xlformat's documentation names a
-  face it does not measure, whatever the family class.
+  face it does not measure, whatever the family class. The fallback needs an xlformat that has
+  `fallback_font`; with one that lacks it, which the requirement still admits, every such name is
+  measured as Calibri and reported `font.no_metrics`, as below.
 - **A font without a glyph table** (xlformat measures the families `xlformat.measured_fonts`
   lists, 27 on the Mac; others would raise `LookupError`), or **a style it is not measured in**
   (`measured_fonts` lists a family's styles: on Windows MS Sans Serif in its regular style only),

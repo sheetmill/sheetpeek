@@ -31,14 +31,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `xlformat.fallback_font` names for it (on the Mac Times New Roman regular and Helvetica bold;
   on Windows Times New Roman, Courier New or Arial by the font's family class), and reported
   `font.fallback`, where it was measured as Calibri and reported `font.no_metrics`. Italic on
-  the Mac and a symbol or Shift-JIS character set on Windows keep `font.no_metrics`.
+  the Mac and a symbol or Shift-JIS character set on Windows keep `font.no_metrics`. This needs
+  an xlformat that has `fallback_font`, which xlformat 0.14 does not; with it, such a font is
+  measured as Calibri and reported `font.no_metrics`, as before.
 - `font.no_metrics` names the style (its context's `style`) for a face xlformat measures in
   some styles only.
 - Underlines and strikethrough are drawn with xlformat's lines for the face in its style and at
   its size where it has them, else Calibri's in the style, else Calibri's regular ones, and
   reported `font.no_metrics` (function `rule_metrics`, with the style where the face has lines in
-  other styles). With xlformat's next release, which measures Windows lines per style and only
-  from ppem 12 in bold and italic, a style or size without lines (Arial bold italic; any bold
+  other styles). With an xlformat that measures Windows lines per style and only from ppem 12 in
+  bold and italic (newer than 0.14), a style or size without lines (Arial bold italic; any bold
   text below about 9 pt with an accounting underline) is reported instead of raising
   `LookupError`.
 - The used range (`Sheet.used_range`, the default range shown) is the bounds of the cells that
@@ -50,8 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   A range given with `ref` still shows every cell in it.
 
 ### Fixed
-- A cell in a style xlformat does not measure its face in (Courier bold on Windows, and with
-  xlformat's next release MS Sans Serif bold and italic) raised `LookupError`; it is measured as
+- A cell in a style xlformat does not measure its face in (Courier bold on Windows, and with an
+  xlformat newer than 0.14 MS Sans Serif bold and italic) raised `LookupError`; it is measured as
   Calibri and reported `font.no_metrics`, as a face without a glyph table is.
 - A sheet whose styled empty cells reach a far corner (a few hundred values, styled cells to
   row 65,514 and column IS) no longer lays out the whole grid: reading it and its notices took
