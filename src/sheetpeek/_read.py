@@ -35,6 +35,7 @@ from sheetpeek._detect import (
     visible_style,
     workbook_info,
 )
+from sheetpeek._extent import Spans, draws_on_empty, rule_draws_on_blank
 from sheetpeek._hyperlink import Hyperlink
 from sheetpeek._model import (
     Cell,
@@ -461,6 +462,7 @@ class Book:
                     source, name if listed.kind == "worksheet" else None, ref, cell_notes
                 )
                 structure = with_levels(with_elements(fill(structure, source), source), source)
+                structure = self._extent(structure, source, ref is None, kept)
                 structure = with_formulas(structure, structure.extra.pop(_LINKS))
         except PackageError:
             raise
@@ -642,6 +644,29 @@ class Book:
                 context={"rows": rows, "columns": columns},
             )
 
+    def _extent(
+        self, structure: Structure, source: xlio.Sheet, whole: bool, kept: dict[int, list[Cell]]
+    ) -> Structure:
+        """``structure`` with its used range grown by the cells a table or a rule draws on.
+
+        A cell with an element that draws nothing of its own counts when a table covers it or a
+        conditional format that draws on a blank applies to it (§3.2). With ``whole`` (no range
+        given, every cell built), the rows of ``kept`` past the used range are let go.
+        """
+        spans: Spans = structure.extra.pop(_SPANS)
+        used = structure.used_range
+        if spans:
+            everywhere = CellRange(1, 1, MAX_ROW, MAX_COLUMN)
+            tables, _ = read_tables(source, everywhere, lambda name: None, self._context)
+            rules = read_conditional(source, everywhere, self._context)
+            regions = [t.ref for t in tables]
+            regions += [r for rule in rules if rule_draws_on_blank(rule) for r in rule.ranges]
+            used = spans.widen(used, dict.fromkeys(regions))
+        if whole:
+            for row in [r for r in kept if used is None or not used.min_row <= r <= used.max_row]:
+                del kept[row]
+        return dataclasses.replace(structure, used_range=used)
+
     def _default_sheet_name(self) -> str:
         found = default_sheet([sheet for sheet, _ in self._listing[0]], self._listing[1])
         if found is None:
@@ -653,10 +678,12 @@ class Book:
     ) -> tuple[Structure, dict[int, list[Cell]], _Formulas]:
         """One pass of xlio's cell stream: the structure's marks, and the cells, built as read.
 
-        The used range is the bounds of every cell the stream gives (the merges are added by
-        :func:`fill`); the rows with cells are listed. Also found: formulas without a cached
-        value, strings with runs, shown phonetic guides, ``HYPERLINK()`` formulas. The cells
-        inside ``ref`` are built, every cell without one (they all lie inside the used range),
+        The used range is the bounds of the cells that draw something: a value, a formula, or a
+        style with a fill, a border side or a diagonal (``sheetpeek._extent``); the merges are
+        added by :func:`fill`, and the other cells with an element are kept as spans
+        (``extra[_SPANS]``) for :meth:`_extent`. The rows with cells are listed. Also found:
+        formulas without a cached value, strings with runs, shown phonetic guides,
+        ``HYPERLINK()`` formulas. The cells inside ``ref`` are built, every cell without one,
         each kept in its row's list in file order with no hyperlink yet (:meth:`_grid` adds
         them); what their styles use and is not read goes to ``notes``. No ``xlio.Cell`` is
         kept, and a row's cells share one row number. A worksheet's cells pass through the
@@ -668,6 +695,8 @@ class Book:
         formulas = _Formulas()
         min_row = min_col = 1 << 30
         max_row = max_col = 0
+        spans = Spans()
+        draws: dict[int, bool] = {}
         listed: set[int] = set()
         uncached, runs, phonetic = CellSet(), CellSet(), CellSet()
         first_uncached: str | None = None
@@ -677,6 +706,7 @@ class Book:
         current = 0
         stream = recalc.cells(sheet) if name is not None else sheet.cells(rich=True)
         assert self._book is not None
+        book_styles = self._book.styles
         self._run_entry = len(self._book.styles.fonts)  # a sheet's runs follow the font list
         for source in stream:
             row, column = source.row, source.column
@@ -684,16 +714,24 @@ class Book:
                 row = current  # one int per row: each cell's own would cost 32 bytes a cell
             else:
                 current = row
-                if row not in listed:
-                    listed.add(row)
-                    min_row = min(min_row, row)
-                    max_row = max(max_row, row)
+                listed.add(row)
                 line = rows.setdefault(row, [])
-            if column < min_col:
-                min_col = column
-            if column > max_col:
-                max_col = column
             formula = source.formula
+            index = source.style
+            drawn = draws.get(index)
+            if drawn is None:
+                drawn = draws[index] = draws_on_empty(book_styles, index)
+            if drawn or formula is not None or source.value is not None:
+                if row < min_row:
+                    min_row = row
+                if row > max_row:
+                    max_row = row
+                if column < min_col:
+                    min_col = column
+                if column > max_col:
+                    max_col = column
+            else:
+                spans.add(row, column)
             if formula is not None:
                 cached = source.type != "none"
                 if not cached:
@@ -747,7 +785,7 @@ class Book:
             uncached=uncached,
             runs=runs,
             phonetic=phonetic,
-            extra={_LINKS: links},
+            extra={_LINKS: links, _SPANS: spans},
         )
         return structure, rows, formulas
 
@@ -1366,6 +1404,7 @@ def _builtin_format(
 
 
 _LINKS = "_stream_links"
+_SPANS = "_stream_spans"
 """Where :meth:`Book._stream` leaves the ``HYPERLINK()`` formulas, until the elements are read."""
 
 

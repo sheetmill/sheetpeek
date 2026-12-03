@@ -151,7 +151,7 @@ text styles into `Font` and `CellStyle` (§4.13). Rich-text runs inside one cell
 | field | source |
 |---|---|
 | `name`, `state` (`visible`, `hidden`, `very_hidden`) | xlio: the workbook's `<sheet name state>` |
-| `used_range` | the cell stream: bounding box of every cell xlio gives (positions inferred when `r` is omitted, as the schema allows), widened to cover every merged range, since a merge occupies its cells even where the file has no `<c>` for them; `<dimension>` is never trusted |
+| `used_range` | the cell stream: bounding box of the cells that draw something (positions inferred when `r` is omitted, as the schema allows): a value or a formula (an empty string's too), or a style with a fill, a border side or a diagonal with a direction. Excel draws nothing for an empty cell whose style sets only wrap, an alignment, an indent, shrink, a rotation, a number format or a font (captured on both platforms, `empty_styles`), so such a cell counts only where a table covers it or a conditional format that can be true on a blank draws a fill or a side there (`_extent.NEVER_ON_BLANK` lists the rule types that cannot; a rule setting only the font draws nothing, captured). Widened to cover every merged range, since a merge occupies its cells even where the file has no `<c>` for them. Only cells with an element count: a rule's or a table's range alone, a row's or a column's style, a link or a note on a cell without one, page breaks and the print area do not. Inside the range an empty styled cell still fits its row (an empty 36 pt cell grows a row stored without a height, captured); `<dimension>` is never trusted |
 | `ref` | the requested range, or `used_range` |
 | `merges` | xlio: `<mergeCells>` |
 | `columns`: per column `width`, `hidden`, `outline_level`, `collapsed` | xlio: `<cols>` (each `<col>` covers `min` to `max`) |
@@ -2282,8 +2282,10 @@ format (a `<row>` that sets nothing included), `<mergeCells>`, `<hyperlinks>` an
 `<sheetView>`'s settings, each value as Excel takes it (`_structure.fill`,
 `_read_links.with_elements`). The cells come from one pass of xlio's stream (`Sheet.cells` with
 runs, in `Book._stream`), which gives at the same time:
-- the bounds of every cell, which with the merged ranges make the used range, and the rows with
-  cells, which with xlio's rows make the rows the file lists (§4.7);
+- the bounds of the cells that draw something, which with the merged ranges make the used range
+  (§3.2), the other cells with an element as each row's first and last column, which a table or
+  a conditional format that draws on a blank may add (`Book._extent`), and the rows with cells,
+  which with xlio's rows make the rows the file lists (§4.7);
 - formulas without a cached value, strings with runs, shown phonetic guides, and formulas that
   call `HYPERLINK()` (`_read_links.add_formula`, §4.10);
 - every formula, for the recalculation check while it takes them, and the formula cells and
@@ -2292,7 +2294,8 @@ runs, in `Book._stream`), which gives at the same time:
 Each sheetpeek cell is built as the stream yields it and kept in its row's list; no `xlio.Cell`
 is kept, and a row's cells share one row number (each cell's own `int` cost 32 bytes a cell).
 With `ref`, only the cells inside it are built, but the whole part is read, since the used range
-needs every cell. The style notices go to a collector of their own, merged after the sheet's own
+needs every cell. Without it every cell is built, and the rows past the used range are let go
+before the grid is made: a sheet of styled empty cells to a far corner lays out only what draws. The style notices go to a collector of their own, merged after the sheet's own
 notices, so the notices keep the file's order. The sheet's other children reach the detectors as
 xlio's models (`_detect.sheet_notices`), drawings, VML, the background and tables through the
 sheet's relationships, everything else as `Sheet.unparsed`. A test reads files whose

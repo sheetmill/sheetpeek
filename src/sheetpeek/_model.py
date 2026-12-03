@@ -328,7 +328,11 @@ class Sheet:
 
     ``cells`` is a dense row-major grid over ``ref``: ``cells[i][j]`` is the cell at row
     ``ref.min_row + i`` and column ``ref.min_col + j``. ``columns`` and ``rows`` cover ``ref``
-    in the same order. An empty sheet has ``ref`` and ``used_range`` of ``None`` and no cells.
+    in the same order. ``used_range`` is the bounds of the cells that draw something: a value, a
+    formula, a fill, a border, a merge, or a table or conditional format over a cell the file
+    has (``ARCHITECTURE.md`` §3.2); an empty cell styled only with an alignment, a number format
+    or a font does not count, as Excel draws nothing for it. An empty sheet has ``ref`` and
+    ``used_range`` of ``None`` and no cells.
     """
 
     name: str

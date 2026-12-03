@@ -59,7 +59,7 @@ def test_matches_openpyxl_normal_mode(tmp_path):
     assert found.used_range == CellRange.parse(reference.dimensions)
 
 
-def test_used_range_counts_every_cell_element(scan_xml):
+def test_used_range_counts_the_cells_that_draw(scan_xml):
     found = scan_xml(
         '<dimension ref="A1"/><sheetData>'
         '<row r="3"><c r="C3" s="0"/></row>'
@@ -67,8 +67,9 @@ def test_used_range_counts_every_cell_element(scan_xml):
         '<row r="9" ht="30" customHeight="1"/>'
         "</sheetData>"
     )
-    # A cell element without a value counts; a row with only a height does not.
-    assert found.used_range == CellRange.parse("B3:H7")
+    # A cell element without a value, in a style that draws nothing, does not count (captured,
+    # empty_styles); nor does a row with only a height.
+    assert found.used_range == CellRange.parse("B7:H7")
     assert found.rows == {9: (30.0, False, False)}
 
 

@@ -40,8 +40,8 @@ def bordered(tmp_path, cells, *, merges=(), hidden=(), name="borders.xlsx"):
     return save(wb, tmp_path / name)
 
 
-def resolved(path):
-    found = rendered_borders(sheetpeek.read(path, platform="mac").layout("excel"))
+def resolved(path, ref=None):
+    found = rendered_borders(sheetpeek.read(path, platform="mac", ref=ref).layout("excel"))
     assert found is not None
     return found
 
@@ -165,7 +165,7 @@ def test_a_merge_keeps_its_cells_sides_and_drops_the_inner_ones(tmp_path):
         },
         merges=["B2:C3"],
     )
-    found = resolved(path)
+    found = resolved(path, "A1:C3")
     red = Line("thick", "FF0000")
     # The anchor's top and left segments only; its right and bottom are inside the merge.
     assert [found.horizontal[1][p] for p in (1, 2)] == [red, None]
@@ -357,7 +357,8 @@ def test_corners_are_square(tmp_path):
         {"A1": ("", None), "B2": ("x", Border(left=thick, right=thick, top=thick, bottom=thick))},
     )
     found = sorted(
-        geometry(style) for _, style in lines(sheetpeek.render(path, "html", platform="mac"))
+        geometry(style)
+        for _, style in lines(sheetpeek.render(path, "html", platform="mac", ref="A1:B2"))
     )
     # Each line reaches over the bands of the lines across its ends.
     assert found == [

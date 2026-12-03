@@ -139,7 +139,7 @@ def test_spill_stops_at_a_formula_returning_the_empty_string(tmp_path):
         "<sheetData><row r='1'><c r='A1' t='inlineStr'><is><t>a long text value</t></is></c>"
         "<c r='B1' t='str'><f>\"\"</f><v></v></c><c r='C1'/></row></sheetData>",
     )
-    assert drawn(sheetpeek.read(path).layout())[0] == "a long t|        |"
+    assert drawn(sheetpeek.read(path, ref="A1:C1").layout())[0] == "a long t|        |"
 
 
 def test_spill_left_and_both_ways(tmp_path):

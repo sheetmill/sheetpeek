@@ -52,7 +52,7 @@ def filled(tmp_path, *fills, name="fills.xlsx"):
 
 
 def spec(tmp_path, fill):
-    sheet = sheetpeek.read(filled(tmp_path, fill), platform="mac")
+    sheet = sheetpeek.read(filled(tmp_path, fill), platform="mac", ref="A1:B1")
     style = sheet.cell(1, 2).style
     return style.fill_spec, style.fill
 

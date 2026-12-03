@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The used range (`Sheet.used_range`, the default range shown) is the bounds of the cells that
+  draw something: a value or a formula, a fill, a border side or a diagonal, a merge, or a cell
+  the file has inside a table or under a conditional format that can fill or border a blank.
+  An empty cell styled only with wrap, an alignment, a number format or a font no longer
+  counts, as Excel draws nothing for it on either platform: pages no longer end in blank rows
+  and columns of such cells. A range given with `ref` still shows every cell in it.
+
+### Fixed
+- A sheet whose styled empty cells reach a far corner (a few hundred values, styled cells to
+  row 65,514 and column IS) no longer lays out the whole grid: reading it and its notices took
+  more than 4 GiB, and now take what its values need.
+
 ## [0.9.0] - 2026-11-30
 
 Requires `xlrecalc>=0.15,<1`, `xlio==0.7.*` and `xlformat>=0.14,<1`. Conditional formatting,
