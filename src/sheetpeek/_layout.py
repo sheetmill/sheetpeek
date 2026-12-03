@@ -436,7 +436,7 @@ class _Fonts:
         self._warned.add(key)
         self._notes.add(
             "font.fallback",
-            "approximated",
+            "substituted",
             "file",
             context={"font": name, "style": style, "drawn": face},
             message=f"font {name!r} is not installed with Excel; drawn and measured in {face!r} "

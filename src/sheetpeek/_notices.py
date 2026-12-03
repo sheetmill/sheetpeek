@@ -20,8 +20,11 @@ from typing import Literal
 
 from sheetpeek._model import CellRange
 
-Outcome = Literal["omitted", "approximated"]
-"""``omitted``: nothing of the feature is drawn; ``approximated``: something else is drawn."""
+Outcome = Literal["omitted", "approximated", "substituted"]
+"""``omitted``: nothing of the feature is drawn; ``approximated``: something else is drawn;
+``substituted``: drawn as Excel draws it, in a face other than the one the file names. A
+substituted notice is for information: it does not count toward :class:`NotShownWarning` or the
+CLI's ``--strict``."""
 
 Reason = Literal[
     "not_implemented", "not_representable", "needs_dependency", "option", "unsafe", "file"
@@ -39,8 +42,8 @@ _MAX_RUNS = 100_000
 class NotShownWarning(UserWarning):
     """What :func:`sheetpeek.render` issues once when something is not shown.
 
-    It is not issued when the caller handles notices with ``on_notice``. Filter it like any
-    warning.
+    It is not issued when the caller handles notices with ``on_notice``, nor for notices whose
+    outcome is ``substituted`` alone. Filter it like any warning.
     """
 
 
@@ -457,7 +460,7 @@ def describe(
 ) -> str:
     """The message for a notice: ``"borders not shown in csv (14 cells): csv cannot show it"``."""
     feature = FEATURES[code]
-    verb = "not shown" if outcome == "omitted" else "approximated"
+    verb = {"omitted": "not shown", "substituted": "substituted"}.get(outcome, "approximated")
     where = f" in {output}" if output else ""
     amount = ""
     if feature.level == "cells":
@@ -594,6 +597,14 @@ def summary(notices: Iterable[Notice], sheet: str, output: str) -> str:
     )
 
 
+def counts(notice: Notice) -> bool:
+    """Whether a notice reports something not shown as Excel shows it.
+
+    Every outcome does but ``substituted``, which is for information.
+    """
+    return notice.outcome != "substituted"
+
+
 def deliver(
     notices: tuple[Notice, ...],
     on_notice: Callable[[Notice], object] | Literal["ignore"] | None,
@@ -601,11 +612,18 @@ def deliver(
     output: str,
     stacklevel: int,
 ) -> None:
-    """Hand notices to the caller's handler, or issue one :class:`NotShownWarning`."""
+    """Hand notices to the caller's handler, or issue one :class:`NotShownWarning`.
+
+    The handler receives every notice; the warning is issued for what is not shown as Excel shows
+    it, so substituted notices alone issue none.
+    """
     if on_notice == "ignore" or not notices:
         return
     if on_notice is None:
-        warnings.warn(NotShownWarning(summary(notices, sheet, output)), stacklevel=stacklevel + 1)
+        shown = tuple(n for n in notices if counts(n))
+        if shown:
+            warning = NotShownWarning(summary(shown, sheet, output))
+            warnings.warn(warning, stacklevel=stacklevel + 1)
         return
     if not callable(on_notice):
         raise TypeError("on_notice must be a callable, 'ignore' or None")

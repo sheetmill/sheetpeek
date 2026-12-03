@@ -5,6 +5,7 @@ feature it is given or report it. Plain workbooks from openpyxl, XlsxWriter and 
 no notice at all.
 """
 
+import io
 import re
 import warnings
 from pathlib import Path
@@ -27,7 +28,7 @@ from openpyxl.worksheet.views import Pane
 
 import sheetpeek
 from sheetpeek import cli
-from sheetpeek._notices import FEATURES, CellSet, visible
+from sheetpeek._notices import FEATURES, CellSet, Notice, deliver, visible
 from sheetpeek.backends import _support, backend_names, get_backend
 from tests.workbooks import replace_once, replace_part, rewrite, save
 
@@ -835,3 +836,45 @@ def test_notes_past_the_used_range_are_reported_unless_a_range_leaves_them_out(t
 
     assert off(sheetpeek.read(path, platform="mac")) == 3
     assert off(sheetpeek.read(path, ref="D1:I9", platform="mac")) == 1  # E3 only
+
+
+# --- the substituted outcome: for information, never "not shown"
+
+
+def _substituted(sheet="Sheet"):
+    return Notice(
+        "font.fallback",
+        "substituted",
+        "file",
+        "font 'Univers' is not installed with Excel; drawn and measured in 'Arial'",
+        sheet,
+        context={"font": "Univers", "style": "regular", "drawn": "Arial"},
+    )
+
+
+def test_a_substituted_notice_alone_issues_no_warning():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", sheetpeek.NotShownWarning)
+        deliver((_substituted(),), None, "Sheet", "html", 1)
+    found = []
+    deliver((_substituted(),), found.append, "Sheet", "html", 1)
+    assert [n.outcome for n in found] == ["substituted"]  # a handler still receives it
+
+
+def test_the_warning_leaves_substituted_notices_out_of_its_summary():
+    other = Notice("font.bold", "omitted", "not_representable", "bold not shown", "Sheet")
+    with pytest.warns(sheetpeek.NotShownWarning) as caught:
+        deliver((_substituted(), other), None, "Sheet", "csv", 1)
+    assert "bold" in str(caught[0].message)
+    assert "Excel draws in another face" not in str(caught[0].message)
+
+
+@pytest.mark.parametrize(("extra", "status"), [((), 0), (("font.bold",), 3)])
+def test_strict_does_not_count_a_substituted_notice(extra, status):
+    notices = [_substituted()]
+    notices += [Notice(c, "omitted", "not_representable", "not shown", "Sheet") for c in extra]
+    parser = cli._parser()
+    args = parser.parse_args(["view", "book.xlsx", "--strict"])
+    err = io.StringIO()
+    assert cli._report(args, notices, err) == status
+    assert "font.fallback" in err.getvalue()  # --notices still lists it

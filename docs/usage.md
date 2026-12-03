@@ -308,8 +308,8 @@ again for another mode.
 ## What is not shown
 
 sheetpeek never drops silently what a workbook uses. Whatever a rendering leaves out or
-approximates is reported as a {class}`~sheetpeek.Notice`, with a code, an outcome (`omitted` or
-`approximated`), a reason, the cells, and the output that decided it. The reasons are
+approximates is reported as a {class}`~sheetpeek.Notice`, with a code, an outcome (`omitted`,
+`approximated` or `substituted`), a reason, the cells, and the output that decided it. The reasons are
 `not_implemented` (sheetpeek does not draw it yet), `not_representable` (this output cannot),
 `needs_dependency`, `option` (an option you gave), `unsafe` (refused on purpose, such as a linked
 picture, which Excel fetches and sheetpeek never does) and `file`. {func}`sheetpeek.notices` lists
@@ -335,8 +335,12 @@ protection, validation and the like draw nothing on the sheet and are never repo
 workbook gives no notice at all. Anything a sheet holds that sheetpeek does not recognize is
 reported as `sheet.unknown_element` or `sheet.unknown_extension`.
 
+The outcome `substituted` is for information: the text is drawn as Excel draws it, in a face
+other than the one the file names (`font.fallback`: a font Excel does not have, drawn in the
+face Excel draws instead).
+
 {func}`sheetpeek.render` issues one {class}`~sheetpeek.NotShownWarning` per call when there is
-something to report. Filter it as any warning (`warnings.simplefilter("error",
+something to report; substituted notices alone issue none. Filter it as any warning (`warnings.simplefilter("error",
 sheetpeek.NotShownWarning)` makes it an error), or pass `on_notice`: a callable that receives each
 notice instead, or `"ignore"`.
 
@@ -374,7 +378,7 @@ sheetpeek serve reports/                  # every workbook under reports/ as HTM
 `sheetpeek view` writes what the output does not show to standard error, one line per kind, the
 code first: `--notices summary` (the default), `full` (with the cells) or `none`. `--suppress
 CODE` leaves out a code and the codes under it, and `--strict` exits with status 3 when anything
-is left to report. `sheetpeek serve` lists it at the foot of each page.
+is left to report other than a substituted notice. `sheetpeek serve` lists it at the foot of each page.
 
 `--notes off|shown|hover|all`, on `view` and `serve`, is the layout's `notes` option (see "Notes
 and threaded comments" above): `off` by default, so notes and threaded comments are left out and

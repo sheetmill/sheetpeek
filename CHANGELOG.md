@@ -19,7 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Font.family` and `Font.charset`: the font's family class and character set as the file
   gives them.
 - The notice `font.fallback`: a font Excel has no face for is drawn in another, named in its
-  context (`drawn`).
+  context (`drawn`). Its outcome is the new `substituted`.
+- A third notice outcome, `substituted`, beside `omitted` and `approximated`: drawn as Excel draws
+  it, in a face other than the one the file names. It is for information: a substituted notice
+  does not count toward `NotShownWarning` or the CLI's `--strict`; `on_notice`,
+  `sheetpeek.notices` and `--notices` still give it.
 
 ### Changed
 - A font whose name Excel has no face for is drawn and measured in the face Excel draws

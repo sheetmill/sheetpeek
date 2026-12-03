@@ -11,7 +11,7 @@ from typing import TextIO
 
 from sheetpeek._comment_model import NOTES_OPTIONS
 from sheetpeek._model import one_line
-from sheetpeek._notices import Notice
+from sheetpeek._notices import Notice, counts
 from sheetpeek._package import PackageError, ReadLimits
 from sheetpeek._platform import DEFAULT_PLATFORM_NAME
 from sheetpeek._read import Book
@@ -299,7 +299,7 @@ def _report(args: argparse.Namespace, notices: list[Notice], err: TextIO) -> int
             if args.notices == "full" and notice.cells:
                 more = " ..." if notice.context.get("truncated") else ""
                 _say(err, "  cells: " + " ".join(str(r) for r in notice.cells) + more)
-    return 3 if args.strict and found else 0
+    return 3 if args.strict and any(counts(n) for n in found) else 0
 
 
 _KIND_LABELS = {

@@ -121,3 +121,19 @@ def test_the_fallback_face_is_measured(tmp_path):
     tnr = normal(tmp_path / "tnr.xlsx", "Times New Roman")
     univers = normal(tmp_path / "univers.xlsx", "Univers")
     assert [c.width_pt for c in univers] == [c.width_pt for c in tnr]
+
+
+@needs_fallback
+def test_a_fallback_alone_issues_no_warning_and_passes_strict(tmp_path):
+    import warnings
+
+    from sheetpeek import cli
+
+    path = _book(tmp_path, name="Univers", sz=10, family=1)
+    assert [n.outcome for n in sheetpeek.notices(path, "html", platform="windows")] == [
+        "substituted"
+    ]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", sheetpeek.NotShownWarning)
+        sheetpeek.render(path, "html", platform="windows")
+    assert cli.main(["view", str(path), "-t", "html", "--strict"]) == 0
