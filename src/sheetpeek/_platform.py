@@ -16,9 +16,12 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import lru_cache
-from typing import TypeAlias
+from typing import TYPE_CHECKING, Any, TypeAlias, cast
 
 import xlformat
+
+if TYPE_CHECKING:
+    from sheetpeek._model import Font
 
 PlatformLike: TypeAlias = str | xlformat.Platform | None
 
@@ -103,24 +106,79 @@ points: the size every one of them covers."""
 
 
 @lru_cache(maxsize=1024)
-def covers(function: str, name: str, platform: xlformat.Platform) -> bool:
-    """Whether xlformat's ``function`` measures the family ``name`` on ``platform``.
+def covers(
+    function: str,
+    name: str,
+    platform: xlformat.Platform,
+    bold: bool = False,
+    italic: bool = False,
+) -> bool:
+    """Whether xlformat's ``function`` measures the family ``name`` in a style on ``platform``.
 
-    Asked of xlformat, so a family it adds is measured without a change here. A face the
-    platform does not have is measured in the face xlformat substitutes for it, in every
+    Asked of xlformat, so a family or style it adds is measured without a change here. A face
+    may be measured in some styles only (on Windows, MS Sans Serif in its regular style). A face
+    the platform does not have is measured in the face xlformat substitutes for it, in every
     function (on the Mac, MS Sans Serif as Times New Roman).
     """
     try:
-        _PROBES[function](xlformat.Font(name, 11.0), platform)
+        _PROBES[function](xlformat.Font(name, 11.0, bold, italic), platform)
     except LookupError:
         return False
     return True
 
 
-def metrics_face(name: str, function: str, platform: xlformat.Platform) -> str:
-    """The family to pass to xlformat's ``function``.
+UNMEASURED_CHARSETS = frozenset({2, 128})
+"""A font's charsets for which Excel for Windows draws a face xlformat does not measure, whatever
+its name: symbol (2) and Shift-JIS (128). ``xlformat.fallback_font`` does not take a charset."""
 
-    ``name``'s face where it measures it, else Calibri, at the same size, as the layout measures
-    a face it lacks (§6.2).
+
+@lru_cache(maxsize=1024)
+def drawn_face(
+    name: str,
+    bold: bool,
+    italic: bool,
+    family: int | None,
+    charset: int | None,
+    platform: xlformat.Platform,
+) -> str | None:
+    """The face xlformat measures a font's text in on ``platform``, or ``None``.
+
+    The font's own name where xlformat measures it in the font's style. Otherwise the face
+    Excel draws for a name it has no face for (``xlformat.fallback_font``, by the style on the
+    Mac and by the family value on Windows), where xlformat measures that face in the style.
+    ``None`` where neither is measured, the font then measured as Calibri and reported
+    (``font.no_metrics``): a style the face is not measured in, a fallback xlformat cannot name
+    (italic on the Mac), and on Windows a symbol or Shift-JIS charset.
     """
-    return name if covers(function, name, platform) else "Calibri"
+    if covers("text_width", name, platform, bold, italic):
+        return name
+    fallback = getattr(xlformat, "fallback_font", None)  # xlformat from 0.15
+    if fallback is None or (platform.name == "windows" and charset in UNMEASURED_CHARSETS):
+        return None
+    try:
+        # Font.family comes with fallback_font (xlformat 0.15); typed as Any until it is the floor
+        spec = cast(Any, xlformat.Font)(name, 11.0, bold, italic, family=family)
+        face = fallback(spec, platform=platform)
+    except LookupError:
+        return None
+    return face.name if covers("text_width", face.name, platform, bold, italic) else None
+
+
+def font_face(font: Font, platform: xlformat.Platform) -> str | None:
+    """:func:`drawn_face` of a model font."""
+    return drawn_face(font.name, font.bold, font.italic, font.family, font.charset, platform)
+
+
+def metrics_face(font: Font, function: str, platform: xlformat.Platform) -> str:
+    """The family to pass to xlformat's ``function`` for ``font``.
+
+    The face its text is measured in (:func:`drawn_face`) where ``function`` measures that face
+    in the font's style, else Calibri, at the same size, as the layout measures a face it lacks
+    (§6.2).
+    """
+    face = font_face(font, platform)
+    if face is None:
+        return "Calibri"
+    if function == "text_width" or covers(function, face, platform, font.bold, font.italic):
+        return face
+    return "Calibri"

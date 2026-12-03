@@ -160,7 +160,8 @@ def rules(
     """
     found: list[TextRule] = []
     kind = font.underline
-    metrics = _rule_metrics(font.name, size, font.bold, font.italic)
+    face = _platform.metrics_face(font, "rule_metrics", _platform.current())
+    metrics = _rule_metrics(face, size, font.bold, font.italic)
     if kind in _UNDERLINE_OFFSET:
         x0, x1 = span
         if cell is not None and kind in ("singleAccounting", "doubleAccounting"):
@@ -202,14 +203,13 @@ def _rule_metrics(name: str, size: float, bold: bool, italic: bool) -> xlformat.
 def _platform_rules(
     name: str, size: float, bold: bool, italic: bool, platform: xlformat.Platform
 ) -> xlformat.RuleMetrics | None:
-    """``_rule_metrics`` on ``platform``.
+    """``_rule_metrics`` on ``platform``, for ``name``, the face already resolved.
 
     A face xlformat has no rules for takes Calibri's at the size, as the layout measures it
     (reported ``font.no_metrics``; unverified).
     """
-    face = _platform.metrics_face(name, "rule_metrics", platform)
     try:
-        return xlformat.rule_metrics(xlformat.Font(face, size, bold, italic), platform=platform)
+        return xlformat.rule_metrics(xlformat.Font(name, size, bold, italic), platform=platform)
     except LookupError:  # a size xlformat has no rules for
         return None
 

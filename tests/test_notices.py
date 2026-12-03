@@ -44,6 +44,7 @@ ELSEWHERE = {
     "value.unshowable": "tests/test_layout.py",
     "outline.cut": "only with a range that cuts a group; tests/test_outline.py",
     "font.cut": "only past 999 fonts; tests/test_font_cut.py",
+    "font.fallback": "only for a name Excel has no face for; tests/test_font_fallback.py",
     "grid.color": "only where gridlines are shown, and All hides them; tests/test_theme.py",
     "sheet.hidden": "only on the workbook page, which leaves hidden sheets out; "
     "tests/test_workbook.py",

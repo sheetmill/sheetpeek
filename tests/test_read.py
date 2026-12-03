@@ -324,9 +324,9 @@ def test_styles(tmp_path):
     assert (d1.font.color, d1.font.theme_color) == ("000000", 1)
     assert (d1.fill, d1.style.h_align, d1.style.v_align) == (None, "general", "bottom")
     assert e1.number_format == "#,##0.00"
-    # openpyxl's Normal font is the theme's body font, Calibri (§4.14).
+    # openpyxl's Normal font is the theme's body font, Calibri (§4.14), of family class 2.
     assert sheet.normal_font == sheetpeek.Font(
-        "Calibri", 11.0, color="000000", scheme="minor", theme_color=1
+        "Calibri", 11.0, color="000000", scheme="minor", theme_color=1, family=2
     )
 
 
@@ -347,7 +347,9 @@ def test_normal_font_from_the_workbook(tmp_path):
     # Without its scheme: a theme font would be drawn in the theme's typeface (§4.14).
     rewrite(path, "xl/styles.xml", replace_once('<scheme val="minor" />', ""))
     sheet = sheetpeek.read(path, platform="mac")
-    assert sheet.normal_font == sheetpeek.Font("Arial", 10.0, color="000000", theme_color=1)
+    assert sheet.normal_font == sheetpeek.Font(
+        "Arial", 10.0, color="000000", theme_color=1, family=2
+    )
     assert sheet.cell(1, 1).font.name == "Arial"
 
 

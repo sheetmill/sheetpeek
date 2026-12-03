@@ -16,8 +16,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   notes' boxes and form controls and is read whole: 1 GiB by default, xlio's own, and passed to
   xlio, which until now kept its default whatever the limits. `view` and `serve` take
   `--max-vml-bytes`.
+- `Font.family` and `Font.charset`: the font's family class and character set as the file
+  gives them.
+- The notice `font.fallback`: a font Excel has no face for is drawn in another, named in its
+  context (`drawn`).
 
 ### Changed
+- A font whose name Excel has no face for is drawn and measured in the face Excel draws
+  instead, `xlformat.fallback_font`'s (on the Mac Times New Roman regular and Helvetica bold;
+  on Windows Times New Roman, Courier New or Arial by the font's family class), and reported
+  `font.fallback`, where it was measured as Calibri and reported `font.no_metrics`. Italic on
+  the Mac and a symbol or Shift-JIS character set on Windows keep `font.no_metrics`.
+- `font.no_metrics` names the style (its context's `style`) for a face xlformat measures in
+  some styles only.
 - The used range (`Sheet.used_range`, the default range shown) is the bounds of the cells that
   draw something: a value or a formula, a fill, a border side or a diagonal, a merge, or a cell
   the file has inside a table or under a conditional format that can fill or border a blank.
@@ -27,6 +38,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   A range given with `ref` still shows every cell in it.
 
 ### Fixed
+- A cell in a style xlformat does not measure its face in (Courier bold on Windows, and with
+  xlformat's next release MS Sans Serif bold and italic) raised `LookupError`; it is measured as
+  Calibri and reported `font.no_metrics`, as a face without a glyph table is.
 - A sheet whose styled empty cells reach a far corner (a few hundred values, styled cells to
   row 65,514 and column IS) no longer lays out the whole grid: reading it and its notices took
   more than 4 GiB, and now take what its values need.

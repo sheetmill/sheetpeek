@@ -95,8 +95,8 @@ takes both). At Calibri 11, units and points on each platform:
 
 Digits in Calibri are tabular, so a column of width `w` holds `w` digits in both Excel and the
 terminal. Text holds more in Excel, because most letters are narrower than a digit. A Normal font
-xlformat does not measure is measured as Calibri at the same size, with a `font.no_metrics`
-notice (§6.2).
+xlformat does not measure is measured in the face Excel draws for it, or, where xlformat names
+none, as Calibri at the same size, with a `font.no_metrics` notice (§6.2).
 
 ## 3. The render model
 
@@ -2591,10 +2591,22 @@ above.
 
 - **`FormatError`**: the cell is formatted again with `"General"` at the same width, and the sheet
   records one `format.refused` notice naming the format. This is what Excel's repair does.
+- **A name Excel has no face for** is drawn in the face Excel draws instead: sheetpeek asks
+  `xlformat.fallback_font` for it, passing the font's family class (`Font.family`, read by
+  xlio), and measures the text in that face, with one `font.fallback` notice per name and style,
+  its context `{"font": ..., "style": ..., "drawn": ...}` naming both faces (reason `file`: Excel
+  draws the same). On the Mac the face follows the style (Times New Roman regular, Helvetica
+  bold), on Windows the family class (Times New Roman, Courier New, else Arial), as xlformat's
+  captures show. `_platform.drawn_face` resolves it once per name, style, family class and
+  character set. Where no measured face is named, the font goes on as one without a glyph table
+  (below): italic and bold italic on the Mac, which `fallback_font` refuses, and on Windows a
+  symbol (2) or Shift-JIS (128) character set (`Font.charset`), which draws a face xlformat does
+  not measure whatever the family class.
 - **A font without a glyph table** (xlformat measures the families `xlformat.measured_fonts`
-  lists, 27 on the Mac; others would raise `LookupError`): **decided**, the layout measures it as
-  Calibri at the same size and style, and records one `font.no_metrics` notice per family, only
-  where the font's
+  lists, 27 on the Mac; others would raise `LookupError`), or **a style it is not measured in**
+  (`measured_fonts` lists a family's styles: on Windows MS Sans Serif in its regular style only),
+  and with no fallback face: **decided**, the layout measures it as Calibri at the same size and
+  style, and records one `font.no_metrics` notice per family, only where the font's
   widths decide the layout (the Normal font for column widths; cell fonts in `excel` mode).
   Character mode was rejected because it counts a comma like a digit, which makes HTML disagree
   with Excel on more cells than a proportional approximation does. What it costs, captured
@@ -2609,8 +2621,10 @@ above.
   same size and style, the others with the family's own, and the layout records one
   `font.no_metrics` notice per family and function, its context `{"font": ..., "function":
   ...}` naming the face and the xlformat function (`text_width` for a face without glyph
-  tables, measured as Calibri throughout). Which families a function covers is asked of
-  xlformat (`_platform.covers`), so a family it adds is measured without a change here. A size
+  tables, measured as Calibri throughout). A family measured in some styles but not others has
+  a notice per style, its context naming it (`"style": "bold"`). Which families and styles a
+  function covers is asked of xlformat (`_platform.covers`), so a family it adds is measured
+  without a change here; a fallback face's metrics are asked of the same way. A size
   a function does not cover keeps its own rule: insets past 72 points are the Normal font's
   (§3.6), rows past 72 points 72's scaled (§4.7). A face the platform does not have is measured
   in the face xlformat substitutes for it (`xlformat.font_substitutes`: on the Mac, MS Sans

@@ -1,0 +1,123 @@
+"""Faces xlformat measures in some styles only, and the face Excel draws for a name it lacks.
+
+A style xlformat does not measure a face in is measured as Calibri and reported, never raised
+(``font.no_metrics`` with the style). A name in no table is drawn and measured in the face
+``xlformat.fallback_font`` names, as Excel draws it, and reported ``font.fallback``; where that
+function cannot name one, the font is measured as Calibri as before.
+"""
+
+import openpyxl
+import pytest
+import xlformat
+from openpyxl.styles import Font
+
+import sheetpeek
+from sheetpeek._platform import covers, resolve
+
+FALLBACK = hasattr(xlformat, "fallback_font")
+needs_fallback = pytest.mark.skipif(not FALLBACK, reason="xlformat without fallback_font")
+
+
+def _book(tmp_path, normal=None, **font):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws["A1"], ws["A2"] = "some text", 1234.5
+    for cell in ("A1", "A2"):
+        ws[cell].font = Font(**font)
+    path = tmp_path / "book.xlsx"
+    wb.save(path)
+    return path
+
+
+def _notices(path, platform, code):
+    found = sheetpeek.notices(path, "html", platform=platform)
+    return [n.context for n in found if n.code == code]
+
+
+@pytest.mark.parametrize(
+    ("face", "bold", "italic"),
+    [("Courier", True, False), ("MS Sans Serif", True, False), ("MS Sans Serif", False, True)],
+)
+def test_a_style_a_face_is_not_measured_in_is_reported_not_raised(tmp_path, face, bold, italic):
+    windows = resolve("windows")
+    if covers("text_width", face, windows, bold, italic):
+        pytest.skip(f"this xlformat measures {face} in that style on Windows")
+    path = _book(tmp_path, name=face, sz=10, bold=bold, italic=italic)
+    html = sheetpeek.render(path, "html", platform="windows", on_notice="ignore")
+    assert "1,234.5" in html or "1234.5" in html
+    found = _notices(path, "windows", "font.no_metrics")
+    assert {"font": face, "function": "text_width"}.items() <= found[0].items()
+    if covers("text_width", face, windows):  # measured in its regular style: the style is named
+        assert found[0]["style"] == ("bold" if bold else "italic")
+
+
+def test_a_style_not_measured_is_measured_as_a_face_without_a_table(tmp_path):
+    # drawn as a missing face is: at Calibri's widths, as an unknown italic symbol face is
+    windows = resolve("windows")
+    if covers("text_width", "Courier", windows, True, False):
+        pytest.skip("this xlformat measures Courier bold on Windows")
+    courier = sheetpeek.read(_book(tmp_path, name="Courier", sz=10, bold=True), platform="windows")
+    other = tmp_path / "other"
+    other.mkdir()
+    unknown = _book(other, name="Segoe UI", sz=10, bold=True, italic=False, charset=2)
+    missing = sheetpeek.read(unknown, platform="windows")
+
+    def placed(sheet):
+        return [[(c.text, c.lines, c.spill) for c in r.cells] for r in sheet.layout("excel").rows]
+
+    assert placed(courier) == placed(missing)
+
+
+@needs_fallback
+@pytest.mark.parametrize(
+    ("family", "drawn"), [(1, "Times New Roman"), (3, "Courier New"), (2, "Arial"), (None, "Arial")]
+)
+def test_windows_draws_a_name_it_lacks_by_its_family(tmp_path, family, drawn):
+    path = _book(tmp_path, name="Univers", sz=10, family=family)
+    assert _notices(path, "windows", "font.fallback") == [
+        {"font": "Univers", "style": "regular", "drawn": drawn}
+    ]
+    assert _notices(path, "windows", "font.no_metrics") == [
+        n for n in _notices(path, "windows", "font.no_metrics") if n["font"] == drawn
+    ]
+
+
+@needs_fallback
+@pytest.mark.parametrize(("bold", "drawn"), [(False, "Times New Roman"), (True, "Helvetica")])
+def test_the_mac_draws_a_name_it_lacks_by_its_style(tmp_path, bold, drawn):
+    path = _book(tmp_path, name="Univers", sz=10, bold=bold, family=2)
+    style = "bold" if bold else "regular"
+    assert _notices(path, "mac", "font.fallback") == [
+        {"font": "Univers", "style": style, "drawn": drawn}
+    ]
+
+
+@needs_fallback
+@pytest.mark.parametrize(
+    ("platform", "font"),
+    [
+        ("mac", {"italic": True}),  # Excel for Mac's italic fallback is not measured
+        ("windows", {"charset": 2}),  # symbol
+        ("windows", {"charset": 128}),  # Shift-JIS
+    ],
+)
+def test_where_no_fallback_is_measured_the_face_is_measured_as_calibri(tmp_path, platform, font):
+    path = _book(tmp_path, name="Univers", sz=10, family=1, **font)
+    assert _notices(path, platform, "font.fallback") == []
+    found = _notices(path, platform, "font.no_metrics")
+    assert [(n["font"], n["function"]) for n in found] == [("Univers", "text_width")]
+
+
+@needs_fallback
+def test_the_fallback_face_is_measured(tmp_path):
+    # A Normal font Excel lacks takes its fallback's digit: the columns of a Times New Roman book.
+    def normal(path, name):
+        wb = openpyxl.Workbook()
+        wb._fonts[0] = Font(name=name, sz=10, family=1)  # the Normal style's font
+        wb.active["A1"] = "x"
+        wb.save(path)
+        return sheetpeek.read(path, platform="windows").layout("excel").columns
+
+    tnr = normal(tmp_path / "tnr.xlsx", "Times New Roman")
+    univers = normal(tmp_path / "univers.xlsx", "Univers")
+    assert [c.width_pt for c in univers] == [c.width_pt for c in tnr]

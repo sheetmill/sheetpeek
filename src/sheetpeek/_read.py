@@ -60,7 +60,7 @@ from sheetpeek._package import (
 )
 from sheetpeek._page import MAX_COLUMN, MAX_ROW, manual_breaks, print_areas
 from sheetpeek._picture_model import Image, Picture
-from sheetpeek._platform import PlatformLike, covers, regional
+from sheetpeek._platform import PlatformLike, font_face, regional
 from sheetpeek._platform import resolve as resolve_platform
 from sheetpeek._read_comments import read_comments
 from sheetpeek._read_conditional import read_conditional
@@ -1215,11 +1215,17 @@ def whole_characters(text: str) -> str:
 def _drawn(font: Font) -> Font:
     """A font as drawn, black for automatic.
 
-    What the file stored for a theme font (scheme, name) and the theme color a color comes from
-    do not count.
+    What the file stored for a theme font (scheme, name), the theme color a color comes from,
+    and the family class and character set (a run's properties seldom state them) do not count.
     """
     return dataclasses.replace(
-        font, scheme=None, stored_name=None, theme_color=None, color=font.color or "000000"
+        font,
+        scheme=None,
+        stored_name=None,
+        theme_color=None,
+        color=font.color or "000000",
+        family=None,
+        charset=None,
     )
 
 
@@ -1342,9 +1348,10 @@ def _normal_digit(font: Font, platform: xlformat.Platform) -> float:
     (the layout measures the face as Calibri, §4.7); a face the platform lacks is measured in
     xlformat's substitute for it.
     """
-    if not covers("text_width", font.name, platform):
+    face = font_face(font, platform)  # the face Excel draws for a name it lacks (§4.13)
+    if face is None:
         return XLIO_DIGIT
-    measured = xlformat.Font(font.name, font.size, font.bold, font.italic)
+    measured = xlformat.Font(face, font.size, font.bold, font.italic)
     try:
         metrics = xlformat.file_column_metrics(None, normal_font=measured, platform=platform)
     except LookupError:

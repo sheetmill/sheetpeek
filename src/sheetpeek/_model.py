@@ -192,6 +192,13 @@ class Font:
     theme_color: int | None = None
     """The theme color ``color`` comes from, tinted or not, by the index the file uses (0 light 1,
     1 dark 1, 2 light 2, 3 dark 2, then the accents and links); ``None`` for any other color."""
+    family: int | None = None
+    """The font's family class as the file gives it (``<family>``: 1 Roman, 2 Swiss, 3 Modern, 4
+    Script, 5 Decorative), or ``None``. Excel for Windows draws a name it has no face for by it
+    (``ARCHITECTURE.md`` §4.13)."""
+    charset: int | None = None
+    """The font's character set as the file gives it (``<charset>``: 0 ANSI, 2 symbol, 128
+    Shift-JIS, ...), or ``None``."""
 
 
 @dataclass(frozen=True, slots=True)

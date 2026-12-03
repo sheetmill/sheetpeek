@@ -79,6 +79,8 @@ def to_font(
         scheme=scheme,
         stored_name=stored if name != stored else None,
         theme_color=theme,
+        family=font.family,
+        charset=font.charset,
     )
 
 

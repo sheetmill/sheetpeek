@@ -108,6 +108,7 @@ The layout reports these, in every output.
 | code | feature | level |
 |---|---|---|
 | `font.no_metrics` | fonts measured as Calibri | sheet |
+| `font.fallback` | fonts Excel draws in another face | sheet |
 | `format.refused` | number formats Excel refuses | cells |
 | `value.unshowable` | values no format can show | cells |
 | `rows.hidden_shown` | hidden rows | sheet |
