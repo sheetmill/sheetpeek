@@ -2398,14 +2398,23 @@ so without the cap a tiny file with a width of -1 needed 1.1 GB per 10,000 rows,
 for a full column; with it, a full column peaks at 3.6 GB. `excel` mode keeps Excel's width, which
 costs nothing per point.
 
-**`ReadLimits`** has `max_parts`, `max_part_bytes`, `max_total_bytes` and `max_cells`:
+**`ReadLimits`** has `max_parts`, `max_part_bytes`, `max_total_bytes`, `max_cells` and
+`max_vml_bytes`; `ReadLimits.UNTRUSTED`, a class attribute as `xlio.ReadLimits.UNTRUSTED` is
+xlio's, holds the lower limits for files from people one does not trust, and `serve` reads with
+it:
 
-| limit | library, `view` | `serve` |
+| limit | library, `view` (defaults) | `ReadLimits.UNTRUSTED`, `serve` |
 |---|---|---|
 | `max_parts` | 100,000 | 10,000 |
 | `max_part_bytes` | 4 GiB | 256 MiB |
 | `max_total_bytes` | 16 GiB | 1 GiB |
 | `max_cells` | 100,000,000 | 1,048,576 (one full column) |
+| `max_vml_bytes` | 1 GiB | 8 MiB |
+
+**`max_vml_bytes` bounds a legacy (VML) drawing**, the part that holds notes' boxes and form
+controls. It is read whole, as text: xlio refuses one over the limit when it reads notes' boxes,
+and `_detect._vml`, which searches it for form controls, refuses it by its stated size before
+reading it. Its default is xlio's own.
 
 **`max_cells` is a grid area**, not a count of populated cells. It is enforced before anything is
 allocated, on what is actually read: `ref` when given, otherwise the used range from the cell
@@ -2432,7 +2441,7 @@ A lower limit only for parts parsed whole was ruled out: which parts those are i
 internal detail (styles, the theme and drawings among them), so a split would follow every
 change in it. The library's defaults stop what could hardly be read
 anyway and do not make it safe on a small machine: 100 million rendered cells take tens of GB. A
-service lowers them, as `serve` does.
+service lowers them, as `serve` does with `ReadLimits.UNTRUSTED`.
 
 **Who reaches `serve`.** It has no upload and answers only GET and HEAD. A crafted file arrives
 through whoever can write to the folder, or a file the operator saved there; the 6.5 GB above

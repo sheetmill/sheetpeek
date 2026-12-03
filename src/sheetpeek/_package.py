@@ -15,7 +15,7 @@ import xml.parsers.expat
 import zipfile
 import zlib
 from dataclasses import dataclass
-from typing import IO, BinaryIO, NoReturn
+from typing import IO, BinaryIO, ClassVar, NoReturn
 
 import xlio
 
@@ -52,7 +52,10 @@ class ReadLimits:
 
     The defaults refuse only what could hardly be read anyway, and they do not make reading safe
     on a small machine. A service that reads files from people it does not trust should lower
-    them to what it will spend on one file. ``sheetpeek serve`` has lower limits of its own.
+    them to what it will spend on one file: ``ReadLimits.UNTRUSTED`` is such a lowering, the
+    limits ``sheetpeek serve`` reads with (10,000 parts, 256 MiB a part, 1 GiB in all, one full
+    column of 1,048,576 cells, 8 MiB of VML). Change one field with
+    ``dataclasses.replace(ReadLimits.UNTRUSTED, max_cells=...)``.
 
     Some parts are held in memory while they are read, so the bytes below are not free: as a
     guide, a part of markup read whole can take about 25 times its size, and shared strings about
@@ -66,21 +69,28 @@ class ReadLimits:
             anything or not. It applies to what is read, which is ``ref`` when one is given and
             otherwise the used range as the cells themselves give it (never the file's
             ``<dimension>``), and again to the layout, which adds columns for spilled text.
+        max_vml_bytes: Decompressed bytes of a legacy (VML) drawing part, which holds notes'
+            boxes and form controls and is read whole.
     """
 
     max_parts: int = 100_000
     max_part_bytes: int = 4 * _GIB
     max_total_bytes: int = 16 * _GIB
     max_cells: int = 100_000_000
+    max_vml_bytes: int = 1 * _GIB
+
+    UNTRUSTED: ClassVar[ReadLimits]
+    """Limits for files from people one does not trust: what ``sheetpeek serve`` spends on one
+    request (§5.5)."""
 
 
-SERVE_LIMITS = ReadLimits(
+ReadLimits.UNTRUSTED = ReadLimits(
     max_parts=10_000,
     max_part_bytes=256 * _MIB,
     max_total_bytes=1 * _GIB,
-    max_cells=1_048_576,
+    max_cells=1_048_576,  # one full column
+    max_vml_bytes=8 * _MIB,
 )
-"""What ``sheetpeek serve`` spends on one request: one full column is allowed (§5.5)."""
 
 
 def open_package(handle: IO[bytes], limits: ReadLimits, name: str | None = None) -> zipfile.ZipFile:
@@ -142,7 +152,9 @@ def open_workbook(handle: BinaryIO, limits: ReadLimits) -> xlio.Workbook:
             # The package's total is held to max_total_bytes by check_package; xlio counts the
             # bytes of every read it makes, a part read twice twice, so it keeps its own total.
             limits=xlio.ReadLimits(
-                max_parts=limits.max_parts, max_part_bytes=limits.max_part_bytes
+                max_parts=limits.max_parts,
+                max_part_bytes=limits.max_part_bytes,
+                max_vml_bytes=limits.max_vml_bytes,
             ),
         )
     except xlio.LimitError as error:

@@ -12,7 +12,7 @@ from typing import TextIO
 from sheetpeek._comment_model import NOTES_OPTIONS
 from sheetpeek._model import one_line
 from sheetpeek._notices import Notice
-from sheetpeek._package import SERVE_LIMITS, PackageError, ReadLimits
+from sheetpeek._package import PackageError, ReadLimits
 from sheetpeek._platform import DEFAULT_PLATFORM_NAME
 from sheetpeek._read import Book
 from sheetpeek._read import open as open_book
@@ -130,7 +130,7 @@ def _parser() -> argparse.ArgumentParser:
     serve.add_argument("folder", help="the folder of workbooks")
     serve.add_argument("--host", default="127.0.0.1", help="address to bind (default: 127.0.0.1)")
     serve.add_argument("-p", "--port", type=int, default=8000, help="port (default: 8000)")
-    _add_limits(serve, SERVE_LIMITS)
+    _add_limits(serve, ReadLimits.UNTRUSTED)
     _add_recalc(serve)
     _add_platform(serve)
     _add_notes(serve)
@@ -144,6 +144,7 @@ def _add_limits(command: argparse.ArgumentParser, defaults: ReadLimits) -> None:
         "max_part_bytes": "decompressed bytes of any one part",
         "max_total_bytes": "decompressed bytes of all parts",
         "max_cells": "rows times columns of a sheet read or laid out",
+        "max_vml_bytes": "decompressed bytes of a legacy (VML) drawing part",
     }
     for field in dataclasses.fields(ReadLimits):
         default = getattr(defaults, field.name)

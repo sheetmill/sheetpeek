@@ -414,17 +414,26 @@ sheetpeek...LimitError: A1:B3 is 6 cells, more than the limit of 4: read a small
 not. It applies to `ref` when one is given and otherwise to the sheet's used range, and again to
 the layout, which adds columns for spilled text. The defaults refuse only what could hardly be read
 anyway: they do not make reading safe on a small machine, because some parts are held in memory
-(a part of markup read whole can take about 25 times its size). A service should lower them, as
-`sheetpeek serve` does:
+(a part of markup read whole can take about 25 times its size). A service should lower them:
+`ReadLimits.UNTRUSTED` holds the limits `sheetpeek serve` reads with, and
+`dataclasses.replace(sheetpeek.ReadLimits.UNTRUSTED, max_cells=...)` changes one of them.
 
-| limit | `read`, `open`, `view` | `serve` |
+```python
+>>> print(sheetpeek.read(path, limits=sheetpeek.ReadLimits.UNTRUSTED).used_range)
+A1
+```
+
+| limit | `read`, `open`, `view` | `ReadLimits.UNTRUSTED`, `serve` |
 |---|---|---|
 | `max_parts` | 100,000 | 10,000 |
 | `max_part_bytes` | 4 GiB | 256 MiB |
 | `max_total_bytes` | 16 GiB | 1 GiB |
 | `max_cells` | 100,000,000 | 1,048,576 |
+| `max_vml_bytes` | 1 GiB | 8 MiB |
 
-Both commands take `--max-parts`, `--max-part-bytes`, `--max-total-bytes` and `--max-cells`.
+`max_vml_bytes` bounds a legacy drawing (VML), the part that holds notes' boxes and form
+controls, which is read whole. Both commands take `--max-parts`, `--max-part-bytes`,
+`--max-total-bytes`, `--max-cells` and `--max-vml-bytes`.
 
 CSV and TSV output keeps a text such as `=1+1` as it is, because it is the cell's text. A
 spreadsheet opening that file may treat it as a formula, so be careful with output made from a file

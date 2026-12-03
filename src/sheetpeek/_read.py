@@ -485,7 +485,13 @@ class Book:
                 # Notes outside the used range, on empty cells, are the sheet's too: only a range
                 # the caller gives leaves them out.
                 sheet_notices(
-                    notes, self._book.parts, source, self._info, name, ref if given else None
+                    notes,
+                    self._book.parts,
+                    source,
+                    self._info,
+                    name,
+                    ref if given else None,
+                    self._limits.max_vml_bytes,
                 )
                 autofilters = read_autofilters(source, ref)
                 tables, table_styles = read_tables(

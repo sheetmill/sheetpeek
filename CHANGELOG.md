@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `ReadLimits.UNTRUSTED`: limits for files from people one does not trust, opt-in, as
+  `xlio.ReadLimits.UNTRUSTED` is xlio's: 10,000 parts, 256 MiB a part, 1 GiB in all, 1,048,576
+  cells (one full column) and 8 MiB of VML. `sheetpeek serve` reads with it. The defaults do
+  not change.
+- `ReadLimits.max_vml_bytes`, the decompressed bytes of a legacy (VML) drawing, which holds
+  notes' boxes and form controls and is read whole: 1 GiB by default, xlio's own, and passed to
+  xlio, which until now kept its default whatever the limits. `view` and `serve` take
+  `--max-vml-bytes`.
+
 ### Changed
 - The used range (`Sheet.used_range`, the default range shown) is the bounds of the cells that
   draw something: a value or a formula, a fill, a border side or a diagonal, a merge, or a cell
