@@ -17,7 +17,7 @@ from functools import lru_cache
 import xlformat
 
 from sheetpeek._model import Font, Row, Sheet
-from sheetpeek._platform import covers, current, font_face, metrics_face
+from sheetpeek._platform import covers, current, font_face, line_metrics, metrics_face
 
 _LARGEST = 72.0
 """The largest size xlformat's row model covers."""
@@ -128,9 +128,9 @@ def _windows_face(
         bottom, inset = found.baseline_from_bottom, found.line_inset
     extra = 0.0
     if font.underline in ("singleAccounting", "doubleAccounting"):
-        face = metrics_face(font, "rule_metrics", platform)
-        rules = xlformat.rule_metrics(replace(spec, name=face), platform=platform)
-        extra = 3 * rules.underline_thickness
+        face = font_face(font, platform) or "Calibri"
+        rules = line_metrics(face, spec.size, spec.bold, spec.italic, platform)
+        extra = 3 * rules.underline_thickness if rules is not None else 0.0
     return height, ascent, bottom, extra, inset
 
 

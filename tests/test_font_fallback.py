@@ -137,3 +137,48 @@ def test_a_fallback_alone_issues_no_warning_and_passes_strict(tmp_path):
         warnings.simplefilter("error", sheetpeek.NotShownWarning)
         sheetpeek.render(path, "html", platform="windows")
     assert cli.main(["view", str(path), "-t", "html", "--strict"]) == 0
+
+
+# --- lines (underline, strikethrough) xlformat has for a face's widths but not its style or size
+
+
+def _lined(tmp_path, **font):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws["A1"], ws["A2"] = "Total", 1234.5
+    for cell in ("A1", "A2"):
+        ws[cell].font = Font(**font)
+    path = tmp_path / "lined.xlsx"
+    wb.save(path)
+    return path
+
+
+def test_a_style_without_lines_is_reported_and_drawn_with_calibris(tmp_path):
+    # Arial bold italic at ppem 15 (11.25 pt): one of the styles whose lines Excel draws by no
+    # rule xlformat has; its widths are measured, its lines are Calibri bold italic's.
+    from sheetpeek._platform import line_metrics, lines_measured
+
+    windows = resolve("windows")
+    if lines_measured("Arial", 11.25, True, True, windows):
+        pytest.skip("this xlformat has Arial bold italic's lines")
+    path = _lined(tmp_path, name="Arial", sz=11.25, b=True, i=True, u="single", strike=True)
+    sheetpeek.render(path, "html", platform="windows", on_notice="ignore")
+    found = _notices(path, "windows", "font.no_metrics")
+    assert found == [{"font": "Arial", "function": "rule_metrics", "style": "bold italic"}]
+    calibri = xlformat.rule_metrics(xlformat.Font("Calibri", 11.25, True, True), platform="windows")
+    assert line_metrics("Arial", 11.25, True, True, windows) == calibri
+
+
+@pytest.mark.parametrize("underline", ["single", "singleAccounting", "doubleAccounting"])
+def test_a_size_without_lines_is_reported_never_raised(tmp_path, underline):
+    # Arial bold at 8 pt is ppem 10.67, below the lines measured in bold (ppem 12 up): the row
+    # an accounting underline fits and the line drawn both fall back.
+    from sheetpeek._platform import lines_measured
+
+    windows = resolve("windows")
+    if lines_measured("Arial", 8.0, True, False, windows):
+        pytest.skip("this xlformat has Arial bold's lines at 8 pt")
+    path = _lined(tmp_path, name="Arial", sz=8, b=True, u=underline)
+    sheetpeek.render(path, "html", platform="windows", on_notice="ignore")
+    found = _notices(path, "windows", "font.no_metrics")
+    assert [(n["font"], n["function"]) for n in found] == [("Arial", "rule_metrics")]

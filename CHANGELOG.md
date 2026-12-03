@@ -33,6 +33,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the Mac and a symbol or Shift-JIS character set on Windows keep `font.no_metrics`.
 - `font.no_metrics` names the style (its context's `style`) for a face xlformat measures in
   some styles only.
+- Underlines and strikethrough are drawn with xlformat's lines for the face in its style and at
+  its size where it has them, else Calibri's in the style, else Calibri's regular ones, and
+  reported `font.no_metrics` (function `rule_metrics`, with the style where the face has lines in
+  other styles). With xlformat's next release, which measures Windows lines per style and only
+  from ppem 12 in bold and italic, a style or size without lines (Arial bold italic; any bold
+  text below about 9 pt with an accounting underline) is reported instead of raising
+  `LookupError`.
 - The used range (`Sheet.used_range`, the default range shown) is the bounds of the cells that
   draw something: a value or a formula, a fill, a border side or a diagonal, a merge, or a cell
   the file has inside a table or under a conditional format that can fill or border a blank.

@@ -26,6 +26,9 @@ from openpyxl.styles import Alignment, Font  # noqa: E402
 
 CACHED = (
     _platform.covers,
+    _platform.drawn_face,
+    _platform.lines_measured,
+    _platform.line_metrics,
     _rows._face,
     _excel._platform_row_model,
     _text_styles._platform_rules,

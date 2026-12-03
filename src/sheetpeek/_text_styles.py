@@ -160,7 +160,7 @@ def rules(
     """
     found: list[TextRule] = []
     kind = font.underline
-    face = _platform.metrics_face(font, "rule_metrics", _platform.current())
+    face = _platform.font_face(font, _platform.current()) or "Calibri"
     metrics = _rule_metrics(face, size, font.bold, font.italic)
     if kind in _UNDERLINE_OFFSET:
         x0, x1 = span
@@ -208,10 +208,7 @@ def _platform_rules(
     A face xlformat has no rules for takes Calibri's at the size, as the layout measures it
     (reported ``font.no_metrics``; unverified).
     """
-    try:
-        return xlformat.rule_metrics(xlformat.Font(name, size, bold, italic), platform=platform)
-    except LookupError:  # a size xlformat has no rules for
-        return None
+    return _platform.line_metrics(name, size, bold, italic, platform)
 
 
 def right_to_left(text: str) -> bool:

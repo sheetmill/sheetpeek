@@ -164,6 +164,38 @@ def drawn_face(
     return face.name if covers("text_width", face.name, platform, bold, italic) else None
 
 
+@lru_cache(maxsize=4096)
+def lines_measured(
+    face: str, size: float, bold: bool, italic: bool, platform: xlformat.Platform
+) -> bool:
+    """Whether xlformat has the lines (underline, strikethrough) of ``face`` in a style at ``size``.
+
+    On Windows a style may have none (Arial bold italic), or none below ppem 12.
+    """
+    try:
+        xlformat.rule_metrics(xlformat.Font(face, size, bold, italic), platform=platform)
+    except LookupError:
+        return False
+    return True
+
+
+@lru_cache(maxsize=4096)
+def line_metrics(
+    face: str, size: float, bold: bool, italic: bool, platform: xlformat.Platform
+) -> xlformat.RuleMetrics | None:
+    """The lines a cell in ``face`` and a style at ``size`` is drawn with.
+
+    xlformat's for the face in its style where it has them (:func:`lines_measured`), else
+    Calibri's in the style, as a face without lines is drawn, else Calibri's regular ones, which
+    cover every size; ``None`` where xlformat has none of them. The layout reports a face drawn
+    so (``font.no_metrics``, function ``rule_metrics``).
+    """
+    for name, b, i in ((face, bold, italic), ("Calibri", bold, italic), ("Calibri", False, False)):
+        if lines_measured(name, size, b, i, platform):
+            return xlformat.rule_metrics(xlformat.Font(name, size, b, i), platform=platform)
+    return None
+
+
 def font_face(font: Font, platform: xlformat.Platform) -> str | None:
     """:func:`drawn_face` of a model font."""
     return drawn_face(font.name, font.bold, font.italic, font.family, font.charset, platform)

@@ -29,7 +29,7 @@ from sheetpeek._pass_notes import notes_pass
 from sheetpeek._pass_outline import outline_pass
 from sheetpeek._pass_pictures import pictures_pass
 from sheetpeek._pass_tables import tables_pass
-from sheetpeek._platform import covers, current, font_face, measuring
+from sheetpeek._platform import covers, current, font_face, lines_measured, measuring
 from sheetpeek._rendered import (
     Alignment,
     Gap,
@@ -426,8 +426,13 @@ class _Fonts:
         if not covers("text_insets", face, self._platform, bold, italic):
             self._warn(face, style, "text_insets", "has no text insets in xlformat; placed as")
         lines = font.underline is not None or font.strike
-        if lines and not covers("rule_metrics", face, self._platform, bold, italic):
-            self._warn(face, style, "rule_metrics", "has no line metrics in xlformat; its lines as")
+        if lines and not lines_measured(face, font.size, bold, italic, self._platform):
+            # a style or a size without lines: the style is named where others have them
+            ruled = [covers("rule_metrics", face, self._platform, b, i) for b, i in _STYLES]
+            line_style = drawn_style if any(ruled) and not all(ruled) else style
+            self._warn(
+                face, line_style, "rule_metrics", "has no line metrics in xlformat; its lines as"
+            )
 
     def _fallback(self, name: str, style: str, face: str) -> None:
         key = (name.casefold(), style, "fallback")
