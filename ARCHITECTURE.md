@@ -2260,6 +2260,14 @@ which a `Sheet` and its layout hold whole. Each version's peak repeated within 2
 three runs and its time within about 2 %, though an earlier, noisier comparison of the same file
 had 0.5.0's layout peak at 2,999 MiB, a difference not explained.
 
+Those figures lay out every styled empty cell. The used range now counts only the cells that draw
+something (§3.2), and the workbook's styled empty cells (wrap and top alignment, a number format,
+a font, no fill or border) draw nothing, so its sheets are laid out at the size of their values:
+measured as above on the same workbook, 0.9.0 against `09c8735`, the layout takes 51.89 s at
+2,022 MiB peak against 12.37 s at 885 MiB. Read at 0.9.0's used ranges, so that both build the
+same grid, the reader takes 39.02 s and 39.67 s (`50892b4`), within the runs' spread: finding
+what draws costs the cell stream nothing measurable.
+
 ### 5.3 Dates stay serials
 
 A date is a number under a date format, and the reader keeps the number: xlformat formats the
