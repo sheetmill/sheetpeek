@@ -830,7 +830,7 @@ and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display form
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
-(§4.19) and `tables` (§4.20). All of these are Excel for Mac 16.115 (Microsoft 365). Every section here rests on one
+(§4.19), `tables` (§4.20) and `empty_styles` (§3.2). All of these are Excel for Mac 16.115 (Microsoft 365). Every section here rests on one
 of them; what no capture covers is marked unverified where it is stated, as are the parts of §4.12,
 §4.14 and §4.18 that say so. What still waits for the screen: the baselines of angled text, which
 come from print, and the 15 pt rows that print 14 pt apart.
@@ -866,7 +866,8 @@ fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottom
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
 `windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures and notes, the same as on the Mac but for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
-(§4.21).
+(§4.21). `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
+on the Mac (§3.2).
 
 ### 4.10 Hyperlinks
 

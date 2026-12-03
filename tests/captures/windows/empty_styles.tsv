@@ -1,0 +1,50 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: empty_styles.job.json
+# job_id: sheetpeek-20261202-182243-empty-styles
+# captured: 2026-12-03; method: capture_window (capture job)
+# job_header: {"environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Courier New", "head_revision": 6.95, "style": "Bold", "version": "Version 6.95"}, {"cloud": false, "family": "Courier New", "head_revision": 6.95, "style": "Bold Italic", "version": "Version 6.95"}, {"cloud": false, "family": "Courier New", "head_revision": 6.95, "style": "Italic", "version": "Version 6.95"}, {"cloud": false, "family": "Courier New", "head_revision": 6.95, "style": "Regular", "version": "Version 6.95"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [215.9, 279.4]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"empty_styles.xlsx": {"bytes": 5806, "sha256": "ddeaf2686a9c1113f2cb2191d4e28568aa18bdba923e7a0826b982ec4c23b647"}}, "job_id": "sheetpeek-20261202-182243-empty-styles", "manifest_sha256": "4cb25a87bc04f98eaf1e36778bd41d30b6987bd514d367dc7290fd03c13f803a", "runner_version": "0.1.40"}
+# zooms: 100
+# gridline: E0E0E0 (measured: C4's bottom edge)
+# suite: empty_styles
+zoom	case	cell	control	width_pt	height_pt	differs_px	ink	text
+100	none	C4	C4	63	24	0		
+100	wrap	E4	C4	63	24	0		
+100	h_center	G4	C4	63	24	0		
+100	h_right	I4	C4	63	24	0		
+100	h_fill	C6	C4	63	24	0		
+100	h_center_across	E6	C4	63	24	0		
+100	h_justify	G6	C4	63	24	0		
+100	h_distributed	I6	C4	63	24	0		
+100	v_top	C8	C4	63	24	0		
+100	v_center	E8	C4	63	24	0		
+100	indent	G8	C4	63	24	0		
+100	shrink	I8	C4	63	24	0		
+100	rotate_45	C10	C4	63	24	0		
+100	rotate_90	E10	C4	63	24	0		
+100	stacked	G10	C4	63	24	0		
+100	format_fixed	I10	C4	63	24	0		
+100	format_literal	C12	C4	63	24	0		
+100	format_fill_char	E12	C4	63	24	0		
+100	font_color	G12	C4	63	24	0		
+100	font_bold	I12	C4	63	24	0		
+100	font_italic	C14	C4	63	24	0		
+100	underline_single	E14	C4	63	24	0		
+100	underline_double	G14	C4	63	24	0		
+100	underline_accounting	I14	C4	63	24	0		
+100	strike	C16	C4	63	24	0		
+100	font_size_20	E16	C4	63	24	0		
+100	font_face	G16	C4	63	24	0		
+100	text_styles_all	I16	C4	63	24	0		
+100	fill_solid	C18	C4	63	24	2805	FFFF00	
+100	fill_pattern	E18	C4	63	24	540	000000	
+100	border_bottom	G18	C4	63	24	85	000000	
+100	border_box	I18	C4	63	24	232	000000	
+100	diagonal	C20	C4	63	24	84	000000	
+100	cf_blanks_fill	E20	C4	63	24	2805	FFFF00	
+100	cf_expression_fill	G20	C4	63	24	2805	FFFF00	
+100	cf_equal_zero_fill	I20	C4	63	24	2805	FFFF00	
+100	font_size_36	C22	E22	63	46.5	0		
+100	none_row_22	E22	E22	63	46.5	0		
+100	cf_blanks_font	I22	E22	63	46.5	0		
+100	plain_row	C24		63	15			
