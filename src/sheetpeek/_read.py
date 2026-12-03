@@ -697,6 +697,8 @@ class Book:
         max_row = max_col = 0
         spans = Spans()
         draws: dict[int, bool] = {}
+        last_style, drawn, row_drawn = -1, False, False
+        span_first, span_last = 1 << 30, 0  # the current row's cells that draw nothing
         listed: set[int] = set()
         uncached, runs, phonetic = CellSet(), CellSet(), CellSet()
         first_uncached: str | None = None
@@ -713,25 +715,36 @@ class Book:
             if row == current:
                 row = current  # one int per row: each cell's own would cost 32 bytes a cell
             else:
-                current = row
+                if span_last:
+                    spans.add(current, span_first, span_last)
+                    span_first, span_last = 1 << 30, 0
+                current, row_drawn = row, False
                 listed.add(row)
                 line = rows.setdefault(row, [])
             formula = source.formula
             index = source.style
-            drawn = draws.get(index)
-            if drawn is None:
-                drawn = draws[index] = draws_on_empty(book_styles, index)
+            if index != last_style:  # neighbors mostly share a style
+                last_style = index
+                found = draws.get(index)
+                if found is None:
+                    found = draws[index] = draws_on_empty(book_styles, index)
+                drawn = found
             if drawn or formula is not None or source.value is not None:
-                if row < min_row:
-                    min_row = row
-                if row > max_row:
-                    max_row = row
+                if not row_drawn:
+                    row_drawn = True
+                    if row < min_row:
+                        min_row = row
+                    if row > max_row:
+                        max_row = row
                 if column < min_col:
                     min_col = column
                 if column > max_col:
                     max_col = column
             else:
-                spans.add(row, column)
+                if column < span_first:
+                    span_first = column
+                if column > span_last:
+                    span_last = column
             if formula is not None:
                 cached = source.type != "none"
                 if not cached:
@@ -775,6 +788,8 @@ class Book:
                     else None,
                 )
             )
+        if span_last:
+            spans.add(current, span_first, span_last)
         used = CellRange(min_row, min_col, max_row, max_col) if max_row else None
         listed.update(sheet.rows)
         structure = Structure(

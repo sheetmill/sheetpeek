@@ -73,14 +73,13 @@ class Spans:
         self._rows: dict[int, list[int]] = {}
         self._bounds: list[int] | None = None
 
-    def add(self, row: int, column: int) -> None:
+    def add(self, row: int, first: int, last: int) -> None:
+        """Columns ``first`` to ``last`` of ``row`` hold cells that draw nothing."""
         span = self._rows.get(row)
         if span is None:
-            self._rows[row] = [column, column]
-        elif column < span[0]:
-            span[0] = column
-        elif column > span[1]:
-            span[1] = column
+            self._rows[row] = [first, last]
+        else:
+            span[0], span[1] = min(span[0], first), max(span[1], last)
 
     def __bool__(self) -> bool:
         return bool(self._rows)
