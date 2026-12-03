@@ -18,16 +18,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--max-vml-bytes`.
 - `Font.family` and `Font.charset`: the font's family class and character set as the file
   gives them.
-- The notice `font.fallback`: a font Excel has no face for is drawn in another, named in its
-  context (`drawn`). Its outcome is the new `substituted`.
+- The notice `font.fallback`: a font in none of xlformat's tables is drawn in the face
+  `xlformat.fallback_font` names, given in its context (`drawn`). Its outcome is the new
+  `substituted`.
 - A third notice outcome, `substituted`, beside `omitted` and `approximated`: drawn as Excel draws
   it, in a face other than the one the file names. It is for information: a substituted notice
   does not count toward `NotShownWarning` or the CLI's `--strict`; `on_notice`,
   `sheetpeek.notices` and `--notices` still give it.
 
 ### Changed
-- A font whose name Excel has no face for is drawn and measured in the face Excel draws
-  instead, `xlformat.fallback_font`'s (on the Mac Times New Roman regular and Helvetica bold;
+- A font whose name is in none of xlformat's tables is drawn and measured in the face
+  `xlformat.fallback_font` names for it (on the Mac Times New Roman regular and Helvetica bold;
   on Windows Times New Roman, Courier New or Arial by the font's family class), and reported
   `font.fallback`, where it was measured as Calibri and reported `font.no_metrics`. Italic on
   the Mac and a symbol or Shift-JIS character set on Windows keep `font.no_metrics`.

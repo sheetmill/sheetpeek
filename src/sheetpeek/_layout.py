@@ -444,8 +444,8 @@ class _Fonts:
             "substituted",
             "file",
             context={"font": name, "style": style, "drawn": face},
-            message=f"font {name!r} is not installed with Excel; drawn and measured in {face!r} "
-            "at the same size, as Excel draws it",
+            message=f"font {name!r} has no glyph table in xlformat; drawn and measured in its "
+            f"fallback face {face!r} at the same size",
         )
 
     def _warn(self, name: str, style: str, function: str, what: str) -> None:

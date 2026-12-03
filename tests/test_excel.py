@@ -323,9 +323,9 @@ def test_an_autofit_row_is_fitted_under_a_custom_default_height(tmp_path, platfo
 
 
 UNMEASURED = "Segoe UI"
-"""A face xlformat measures on neither platform in italic and a symbol charset (``SYMBOL``): Excel
-for Mac draws a name it lacks in italic in a face xlformat does not measure, and Excel for Windows
-one in a symbol charset (``xlformat.fallback_font``)."""
+"""A face xlformat measures on neither platform in italic and a symbol charset (``SYMBOL``):
+``xlformat.fallback_font`` names no measured face for italic on the Mac, and sheetpeek takes none
+for a symbol charset on Windows."""
 SYMBOL = 2
 
 

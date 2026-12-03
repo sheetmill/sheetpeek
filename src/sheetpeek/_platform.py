@@ -128,8 +128,9 @@ def covers(
 
 
 UNMEASURED_CHARSETS = frozenset({2, 128})
-"""A font's charsets for which Excel for Windows draws a face xlformat does not measure, whatever
-its name: symbol (2) and Shift-JIS (128). ``xlformat.fallback_font`` does not take a charset."""
+"""A font's charsets for which xlformat's documentation of ``fallback_font`` names, on Windows, a
+face it does not measure, whatever the name: symbol (2) and Shift-JIS (128). The function does not
+take a charset."""
 
 
 @lru_cache(maxsize=1024)
@@ -144,8 +145,8 @@ def drawn_face(
     """The face xlformat measures a font's text in on ``platform``, or ``None``.
 
     The font's own name where xlformat measures it in the font's style. Otherwise the face
-    Excel draws for a name it has no face for (``xlformat.fallback_font``, by the style on the
-    Mac and by the family value on Windows), where xlformat measures that face in the style.
+    ``xlformat.fallback_font`` names for it (by the style on the Mac and by the family value on
+    Windows), where xlformat measures that face in the style.
     ``None`` where neither is measured, the font then measured as Calibri and reported
     (``font.no_metrics``): a style the face is not measured in, a fallback xlformat cannot name
     (italic on the Mac), and on Windows a symbol or Shift-JIS charset.

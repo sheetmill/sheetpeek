@@ -1348,7 +1348,7 @@ def _normal_digit(font: Font, platform: xlformat.Platform) -> float:
     (the layout measures the face as Calibri, §4.7); a face the platform lacks is measured in
     xlformat's substitute for it.
     """
-    face = font_face(font, platform)  # the face Excel draws for a name it lacks (§4.13)
+    face = font_face(font, platform)  # a fallback face for a name xlformat lacks (§6.2)
     if face is None:
         return XLIO_DIGIT
     measured = xlformat.Font(face, font.size, font.bold, font.italic)

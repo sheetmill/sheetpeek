@@ -45,7 +45,7 @@ ELSEWHERE = {
     "value.unshowable": "tests/test_layout.py",
     "outline.cut": "only with a range that cuts a group; tests/test_outline.py",
     "font.cut": "only past 999 fonts; tests/test_font_cut.py",
-    "font.fallback": "only for a name Excel has no face for; tests/test_font_fallback.py",
+    "font.fallback": "only for a name in no xlformat table; tests/test_font_fallback.py",
     "grid.color": "only where gridlines are shown, and All hides them; tests/test_theme.py",
     "sheet.hidden": "only on the workbook page, which leaves hidden sheets out; "
     "tests/test_workbook.py",
@@ -846,7 +846,7 @@ def _substituted(sheet="Sheet"):
         "font.fallback",
         "substituted",
         "file",
-        "font 'Univers' is not installed with Excel; drawn and measured in 'Arial'",
+        "font 'Univers' has no glyph table in xlformat; drawn and measured in its fallback face",
         sheet,
         context={"font": "Univers", "style": "regular", "drawn": "Arial"},
     )
@@ -866,7 +866,7 @@ def test_the_warning_leaves_substituted_notices_out_of_its_summary():
     with pytest.warns(sheetpeek.NotShownWarning) as caught:
         deliver((_substituted(), other), None, "Sheet", "csv", 1)
     assert "bold" in str(caught[0].message)
-    assert "Excel draws in another face" not in str(caught[0].message)
+    assert "fallback face" not in str(caught[0].message)
 
 
 @pytest.mark.parametrize(("extra", "status"), [((), 0), (("font.bold",), 3)])

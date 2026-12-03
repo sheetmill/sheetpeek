@@ -1,8 +1,8 @@
-"""Faces xlformat measures in some styles only, and the face Excel draws for a name it lacks.
+"""Faces xlformat measures in some styles only, and the fallback face for a name it lacks.
 
 A style xlformat does not measure a face in is measured as Calibri and reported, never raised
 (``font.no_metrics`` with the style). A name in no table is drawn and measured in the face
-``xlformat.fallback_font`` names, as Excel draws it, and reported ``font.fallback``; where that
+``xlformat.fallback_font`` names, and reported ``font.fallback``; where that
 function cannot name one, the font is measured as Calibri as before.
 """
 
@@ -96,7 +96,7 @@ def test_the_mac_draws_a_name_it_lacks_by_its_style(tmp_path, bold, drawn):
 @pytest.mark.parametrize(
     ("platform", "font"),
     [
-        ("mac", {"italic": True}),  # Excel for Mac's italic fallback is not measured
+        ("mac", {"italic": True}),  # fallback_font names no measured face in italic
         ("windows", {"charset": 2}),  # symbol
         ("windows", {"charset": 128}),  # Shift-JIS
     ],
@@ -110,7 +110,8 @@ def test_where_no_fallback_is_measured_the_face_is_measured_as_calibri(tmp_path,
 
 @needs_fallback
 def test_the_fallback_face_is_measured(tmp_path):
-    # A Normal font Excel lacks takes its fallback's digit: the columns of a Times New Roman book.
+    # A Normal font in no xlformat table takes its fallback's digit: a Times New Roman book's
+    # columns.
     def normal(path, name):
         wb = openpyxl.Workbook()
         wb._fonts[0] = Font(name=name, sz=10, family=1)  # the Normal style's font
@@ -154,8 +155,8 @@ def _lined(tmp_path, **font):
 
 
 def test_a_style_without_lines_is_reported_and_drawn_with_calibris(tmp_path):
-    # Arial bold italic at ppem 15 (11.25 pt): one of the styles whose lines Excel draws by no
-    # rule xlformat has; its widths are measured, its lines are Calibri bold italic's.
+    # Arial bold italic at ppem 15 (11.25 pt): a style xlformat has no lines for on Windows; its
+    # widths are measured, its lines are Calibri bold italic's.
     from sheetpeek._platform import line_metrics, lines_measured
 
     windows = resolve("windows")
