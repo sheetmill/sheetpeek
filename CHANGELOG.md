@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the file has inside a table or under a conditional format that can fill or border a blank.
   An empty cell styled only with wrap, an alignment, a number format or a font no longer
   counts, as Excel draws nothing for it on either platform: pages no longer end in blank rows
-  and columns of such cells. A range given with `ref` still shows every cell in it.
+  and columns of such cells, and a sheet refused by `max_cells` for such cells may now be read.
+  A range given with `ref` still shows every cell in it.
 
 ### Fixed
 - A sheet whose styled empty cells reach a far corner (a few hundred values, styled cells to
