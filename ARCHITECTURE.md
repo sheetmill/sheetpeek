@@ -2508,10 +2508,10 @@ with `fullCalcOnLoad`, last calculated by an older Excel (`calcId`), not saved b
 `ca="1"`; otherwise only the marked cells (volatile cells and their dependents); none in manual
 calculation. `recalc_on_load` takes xlrecalc's three values with its meaning: `"excel"`, the
 default, that rule; `"full"`, every formula evaluated, no cached value trusted; `"off"`, none
-but the formulas without a cached value and the volatile ones. The earlier words `"always"` and `"never"`
-are taken for `"full"` and `"off"` with a `DeprecationWarning` (on the command line, a line on
-standard error) until 1.0; with an xlrecalc that takes only those, sheetpeek passes the mode to it
-in them (`_recalc._loader`). `open`, `read`, `Book`, `make_server` and the command line's
+but the formulas without a cached value and the volatile ones. The earlier words `"always"` and
+`"never"` are taken for `"full"` and `"off"` with a `DeprecationWarning` (on the command line, a
+line on standard error) and will be removed in 1.0; with an xlrecalc that takes only those,
+sheetpeek passes the mode to it in them (`_recalc._loader`). `open`, `read`, `Book`, `make_server` and the command line's
 `--recalc-on-load` take it. The loader computes as the sheet's platform and regional settings
 say (§3.2): on Excel for Windows `CHAR` and `CODE` in Windows-1252 (`CHAR(128)` is "€") and text
 ordered and compared as Excel for Windows orders it, from xlrecalc's captures of Excel for Windows.
@@ -3067,7 +3067,7 @@ named, not hard-coded, and each has a scope:
 - a **column** option overrides it per column;
 - a **cell** option overrides it per cell.
 
-The options that exist are `range_edge` (formerly `spill_edge`, deprecated until 1.0),
+The options that exist are `range_edge` (formerly `spill_edge`, deprecated and removed in 1.0),
 `show_hidden`, `scale` and `max_width` on `Sheet.layout`; `render`'s `print_area`; the backends'
 `column_headings`, `row_headings` and `color_scheme`; HTML's `zoom`, `freeze`, `page_breaks`,
 `buttons`, `notices`, `new_tab` and `local_links`; and Markdown's `header` and `emphasis`; the

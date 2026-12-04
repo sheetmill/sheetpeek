@@ -335,11 +335,12 @@ protection, validation and the like draw nothing on the sheet and are never repo
 workbook gives no notice at all. Anything a sheet holds that sheetpeek does not recognize is
 reported as `sheet.unknown_element` or `sheet.unknown_extension`.
 
-The outcome `substituted` is for information: the text is drawn as Excel draws it, in a face
-other than the one the file names, the face Excel measures a name it lacks as (xlformat's
-substitution captures, [its CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md) section 2 item 97) (`font.fallback`: a font in none of xlformat's tables, drawn in the
-face `xlformat.fallback_font` names for it, with an xlformat that has that function; with one that
-lacks it, such a font is measured as Calibri and reported `font.no_metrics`).
+The outcome `substituted` is for information. It marks text drawn in a face other than the one
+the file names, as Excel draws it: for a font Excel does not have, the face Excel measures it as
+(xlformat's substitution captures, [its CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md) section 2 item 97). One notice
+has it, `font.fallback`: a font in none of xlformat's tables is drawn in the face
+`xlformat.fallback_font` names for it. This needs xlformat 0.15; with xlformat 0.14 such a font is
+measured as Calibri and reported `font.no_metrics`.
 
 {func}`sheetpeek.render` issues one {class}`~sheetpeek.NotShownWarning` per call when there is
 something to report; substituted notices alone issue none. Filter it as any warning (`warnings.simplefilter("error",

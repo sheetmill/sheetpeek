@@ -1,6 +1,6 @@
 """Time reading every sheet of a workbook, and its peak memory, in a recalculation mode.
 
-    python bench/read.py WORKBOOK [excel|always|never] [--trace]
+    python bench/read.py WORKBOOK [excel|full|off] [--trace]
 
 Each sheet is read as a ``Sheet`` and dropped before the next, in one process, with
 ``recalc_on_load`` as given (``excel`` by default); a sheet that cannot be read is skipped and

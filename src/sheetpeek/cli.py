@@ -161,7 +161,7 @@ def _add_limits(command: argparse.ArgumentParser, defaults: ReadLimits) -> None:
 def _add_recalc(command: argparse.ArgumentParser) -> None:
     command.add_argument(
         "--recalc-on-load",
-        choices=(*RECALC_ON_LOAD, *RENAMED),  # the earlier words are deprecated until 1.0
+        choices=(*RECALC_ON_LOAD, *RENAMED),  # the earlier words: deprecated, removed in 1.0
         default="excel",
         metavar="{" + ",".join(RECALC_ON_LOAD) + "}",
         help="which formulas show a computed value: those Excel recalculates on opening the "

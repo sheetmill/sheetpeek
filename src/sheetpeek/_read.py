@@ -1254,7 +1254,7 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
             dependents); ``"full"``, every formula evaluated, no cached value trusted;
             ``"off"``, none but those without a cached value and the volatile ones.
             ``"always"`` and ``"never"``, the earlier words for ``"full"`` and ``"off"``, are
-            deprecated until 1.0.
+            deprecated and will be removed in 1.0.
         platform: Which Excel the sheets are shown as: ``"windows"`` (the default, Excel for
             Windows at 96 dpi), ``"mac"`` (Excel for Mac) or an ``xlformat.Platform``, imported
             from xlformat. Column widths, built-in formats and text measure as that Excel's.
