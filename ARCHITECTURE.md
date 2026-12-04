@@ -2507,8 +2507,8 @@ with `fullCalcOnLoad`, last calculated by an older Excel (`calcId`), not saved b
 `<fileVersion appName="xl">`), or calling a volatile function in a cell Excel did not mark
 `ca="1"`; otherwise only the marked cells (volatile cells and their dependents); none in manual
 calculation. `recalc_on_load` takes xlrecalc's three values with its meaning: `"excel"`, the
-default, that rule; `"full"`, every formula (Excel's Calculate Full); `"off"`, none but the
-formulas without a cached value and the volatile ones. The earlier words `"always"` and `"never"`
+default, that rule; `"full"`, every formula evaluated, no cached value trusted; `"off"`, none
+but the formulas without a cached value and the volatile ones. The earlier words `"always"` and `"never"`
 are taken for `"full"` and `"off"` with a `DeprecationWarning` (on the command line, a line on
 standard error) until 1.0; with an xlrecalc that takes only those, sheetpeek passes the mode to it
 in them (`_recalc._loader`). `open`, `read`, `Book`, `make_server` and the command line's

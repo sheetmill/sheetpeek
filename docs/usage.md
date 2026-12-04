@@ -34,11 +34,10 @@ values at all; sheetpeek computes those through
 2469135.782
 ```
 
-`recalc_on_load` changes the rule: `"full"` computes every formula (Excel's Calculate Full),
-`"off"` keeps every
-cached value but those of formulas without one and of volatile ones (`NOW()`, `RAND()`). A
-formula xlrecalc does not compute keeps the value the file holds and is reported
-(`value.not_computed`).
+`recalc_on_load` changes the rule: `"full"` evaluates every formula, trusting no cached value;
+`"off"` keeps every cached value but those of formulas without one and of volatile ones
+(`NOW()`, `RAND()`). A formula xlrecalc does not compute keeps the value the file holds and is
+reported (`value.not_computed`).
 
 `platform` says which Excel to show the workbook as: `"windows"`, Excel for Windows at 96 dpi,
 by default, or `"mac"`, Excel for Mac, or an `xlformat.Platform` (imported from xlformat).

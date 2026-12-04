@@ -30,8 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - `recalc_on_load` (on `read`, `open`, `Book` and `make_server`) and the command line's
   `--recalc-on-load` take `"excel"`, `"full"` and `"off"`, the words every sheetmill package uses:
-  `"full"` computes every formula (Excel's Calculate Full), `"off"` keeps the cached values but
-  those of formulas without one and of volatile ones. An xlrecalc that takes only the earlier
+  `"full"` evaluates every formula, trusting no cached value; `"off"` keeps the cached values
+  but those of formulas without one and of volatile ones. An xlrecalc that takes only the earlier
   words is given them.
 - A font whose name is in none of xlformat's tables is drawn and measured in the face
   `xlformat.fallback_font` names for it (on the Mac Times New Roman regular and Helvetica bold;
