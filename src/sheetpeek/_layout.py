@@ -362,8 +362,10 @@ def _style_name(font: Font) -> str:
 class _Fonts:
     """xlformat's font for each sheetpeek font, built once.
 
-    A family xlformat has no glyph table for is measured as Calibri at the same size and style
-    (decided, ARCHITECTURE.md §6.2), with one warning per family, given only where the font is
+    A family xlformat has no glyph table for is measured in its fallback face where
+    ``xlformat.fallback_font`` names one (one ``font.fallback`` notice per name and style), else
+    as Calibri at the same size and style (decided, ARCHITECTURE.md §6.2), with one warning per
+    family, or per style for a family measured in some styles only, given only where the font is
     measured. A family it has glyphs for but no row metrics, or no underline metrics for a font
     that draws a line, is measured as Calibri by those functions alone, with one warning per
     family and function (§6.2). A face the platform lacks is measured in the face xlformat

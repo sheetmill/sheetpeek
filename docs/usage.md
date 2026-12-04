@@ -336,7 +336,8 @@ workbook gives no notice at all. Anything a sheet holds that sheetpeek does not 
 reported as `sheet.unknown_element` or `sheet.unknown_extension`.
 
 The outcome `substituted` is for information: the text is drawn as Excel draws it, in a face
-other than the one the file names (`font.fallback`: a font in none of xlformat's tables, drawn in the
+other than the one the file names, the face Excel measures a name it lacks as (xlformat's
+substitution captures, [its CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md) section 2 item 97) (`font.fallback`: a font in none of xlformat's tables, drawn in the
 face `xlformat.fallback_font` names for it, with an xlformat that has that function; with one that
 lacks it, such a font is measured as Calibri and reported `font.no_metrics`).
 

@@ -120,3 +120,6 @@ The layout reports these, in every output.
 | `picture.cut` | pictures reaching past the range laid out | sheet |
 | `comment.cut` | note boxes reaching past the range laid out | cells |
 | `cf.suppressed` | conditional format properties not drawn | cells |
+
+`font.fallback` needs an xlformat that has `fallback_font`; with one that lacks it, a font in none
+of xlformat's tables is reported `font.no_metrics` instead.

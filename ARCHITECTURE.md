@@ -389,8 +389,9 @@ end (within a point), color and baseline.
 ### 3.7 Notices: what is not shown
 
 Nothing a workbook uses is dropped silently. What a rendering leaves out or approximates is a
-`Notice` (`_notices.py`): a dotted code registered in `FEATURES`, an outcome (`omitted` or
-`approximated`), a reason (`not_implemented`, `not_representable`, `needs_dependency`, `option`,
+`Notice` (`_notices.py`): a dotted code registered in `FEATURES`, an outcome (`omitted`,
+`approximated` or `substituted`, which is for information and counts toward neither
+`NotShownWarning` nor `--strict`), a reason (`not_implemented`, `not_representable`, `needs_dependency`, `option`,
 `unsafe`, `file`), the sheet (or `None` for the workbook), the cells as at most 1,000 coalesced
 ranges with an exact count, the output that decided it (or `None` for the model), and a context
 mapping holding the message's values. Notices are aggregated: one per code, sheet, output, outcome,
@@ -1354,8 +1355,8 @@ font (`_style/font.py`): `Font.name` is the typeface Excel draws, `Font.scheme` 
 `Font.stored_name` keep what the file says. **The Normal font follows the theme too**, so the
 default column takes the theme font's digits (61 pt for Courier New, against 53 pt for Calibri
 11), and so does every width in `excel` mode. A typeface without xlformat glyph tables is
-measured as Calibri at the same size, with `font.no_metrics` (§6.2), so such a theme's widths are
-approximate; Courier New is measured, and its default column is Excel's 61 pt. Without a
+measured in its fallback face where xlformat names one (`font.fallback`), else as Calibri at the
+same size, with `font.no_metrics` (§6.2), so such a theme's widths may be approximate; Courier New is measured, and its default column is Excel's 61 pt. Without a
 theme, minor-scheme text, the Normal style's included, is drawn in Excel's own default theme's
 minor font, Aptos Narrow (the major font is not captured: its stored name); with an empty
 typeface the stored name is drawn.

@@ -1432,8 +1432,9 @@ def _builtin_format(
 
 
 _LINKS = "_stream_links"
-_SPANS = "_stream_spans"
 """Where :meth:`Book._stream` leaves the ``HYPERLINK()`` formulas, until the elements are read."""
+_SPANS = "_stream_spans"
+"""Where :meth:`Book._stream` leaves the spans of cells that draw nothing, for ``_extent``."""
 
 
 def _find_sheet(sheets: list[ListedSheet], name: str) -> ListedSheet | None:
