@@ -16,7 +16,7 @@ from sheetpeek._package import PackageError, ReadLimits
 from sheetpeek._platform import DEFAULT_PLATFORM_NAME
 from sheetpeek._read import Book
 from sheetpeek._read import open as open_book
-from sheetpeek._recalc import RECALC_ON_LOAD
+from sheetpeek._recalc import RECALC_ON_LOAD, RENAMED
 from sheetpeek._sheets import SheetInfo
 from sheetpeek._view_model import MAX_ZOOM, MIN_ZOOM
 from sheetpeek.backends import (
@@ -161,12 +161,25 @@ def _add_limits(command: argparse.ArgumentParser, defaults: ReadLimits) -> None:
 def _add_recalc(command: argparse.ArgumentParser) -> None:
     command.add_argument(
         "--recalc-on-load",
-        choices=RECALC_ON_LOAD,
+        choices=(*RECALC_ON_LOAD, *RENAMED),  # the earlier words are deprecated until 1.0
         default="excel",
+        metavar="{" + ",".join(RECALC_ON_LOAD) + "}",
         help="which formulas show a computed value: those Excel recalculates on opening the "
-        "file (excel, the default), every formula (always), or only those without a cached "
-        "value and the volatile ones (never)",
+        "file (excel, the default), every formula (full), or only those without a cached "
+        "value and the volatile ones (off)",
     )
+
+
+def _recalc_word(args: argparse.Namespace, err: TextIO) -> None:
+    """``--recalc-on-load`` in the new words: an earlier one is taken, with a line saying so."""
+    new = RENAMED.get(args.recalc_on_load)
+    if new is not None:
+        _say(
+            err,
+            f"sheetpeek: --recalc-on-load {args.recalc_on_load} is deprecated and will be "
+            f"removed in 1.0: use --recalc-on-load {new}",
+        )
+        args.recalc_on_load = new
 
 
 def _add_notes(command: argparse.ArgumentParser) -> None:
@@ -205,6 +218,7 @@ def _limits(args: argparse.Namespace) -> ReadLimits:
 def _serve(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
     from sheetpeek._serve import make_server
 
+    _recalc_word(args, err)
     try:
         server = make_server(
             args.folder,
@@ -231,6 +245,7 @@ def _serve(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
 
 
 def _view(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
+    _recalc_word(args, err)
     given = (("--zoom", args.zoom is not None), ("--page-breaks", args.page_breaks))
     html_only = [o for o, asked in given if asked]
     if html_only and args.to != "html" and not (args.all_sheets and args.to is None):

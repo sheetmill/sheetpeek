@@ -98,7 +98,7 @@ characters each column draws. The documentation's usage page has examples.
 Workbooks are read with [xlio](https://github.com/sheetmill/xlio), in one pass over each sheet's
 cells, with values as Excel reads them. A formula shows what Excel shows when it opens the file:
 the cached value, or where Excel recalculates (a file another program wrote, for one), the value
-[xlrecalc](https://github.com/sheetmill/xlrecalc) computes; `recalc_on_load="never"` keeps the
+[xlrecalc](https://github.com/sheetmill/xlrecalc) computes; `recalc_on_load="off"` keeps the
 cached values. `ref="A1:H40"` keeps part of a sheet (the whole sheet is
 still read, for its used range), and `sheetpeek.open` reads several sheets with one load.
 The defaults follow Excel for Windows at 96 dpi: column widths, number formats, text and its

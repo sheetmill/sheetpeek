@@ -28,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `sheetpeek.notices` and `--notices` still give it.
 
 ### Changed
+- `recalc_on_load` (on `read`, `open`, `Book` and `make_server`) and the command line's
+  `--recalc-on-load` take `"excel"`, `"full"` and `"off"`, the words every sheetmill package uses:
+  `"full"` computes every formula (Excel's Calculate Full), `"off"` keeps the cached values but
+  those of formulas without one and of volatile ones. An xlrecalc that takes only the earlier
+  words is given them.
 - A font whose name is in none of xlformat's tables is drawn and measured in the face
   `xlformat.fallback_font` names for it (on the Mac Times New Roman regular and Helvetica bold;
   on Windows Times New Roman, Courier New or Arial by the font's family class), and reported
@@ -51,6 +56,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   counts, as Excel draws nothing for it on either platform: pages no longer end in blank rows
   and columns of such cells, and a sheet refused by `max_cells` for such cells may now be read.
   A range given with `ref` still shows every cell in it.
+
+### Deprecated
+- `recalc_on_load="always"` and `"never"` (and `--recalc-on-load always|never`): use `"full"`
+  and `"off"`. They still work until 1.0, with a `DeprecationWarning` naming the new word (on
+  the command line, a line on standard error).
 
 ### Fixed
 - A cell in a style xlformat does not measure its face in (Courier bold on Windows, and with an

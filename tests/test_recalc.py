@@ -2,6 +2,7 @@
 
 import io
 import re
+import warnings
 
 import openpyxl
 import pytest
@@ -59,11 +60,11 @@ def notices(sheet, code="value.not_computed"):
     ("by_excel", "mode", "shown_value"),
     [
         (True, "excel", 99),  # Excel keeps the values of a file it saved
-        (True, "always", 6),
-        (True, "never", 99),
+        (True, "full", 6),
+        (True, "off", 99),
         (False, "excel", 6),  # and recalculates a file another program wrote
-        (False, "always", 6),
-        (False, "never", 99),
+        (False, "full", 6),
+        (False, "off", 99),
     ],
 )
 def test_each_mode_follows_xlrecalc(tmp_path, by_excel, mode, shown_value):
@@ -84,7 +85,7 @@ def test_an_unmarked_volatile_function_on_another_sheet_recalculates_every_formu
     # Another program's file that looks like Excel's: the other sheet decides the answer.
     path = book(tmp_path, row(1, A1, STALE), other=row(1, '<c r="A1"><f>NOW()</f><v>1</v></c>'))
     assert sheetpeek.read(path, "S", platform="mac").cell(1, 2).value == 6
-    assert sheetpeek.read(path, "S", recalc_on_load="never", platform="mac").cell(1, 2).value == 99
+    assert sheetpeek.read(path, "S", recalc_on_load="off", platform="mac").cell(1, 2).value == 99
 
 
 def counted_reads(monkeypatch):
@@ -135,30 +136,30 @@ def test_a_sheet_without_formulas_asks_nothing(tmp_path, monkeypatch):
 # or not, and what S shows in each mode (B1, then each cell given). The answers are xlrecalc's
 # RecalcCheck's, as sheetpeek asked them before it took them from the Loader.
 OPENING_CASES = {
-    "cached": ([], None, True, {"excel": [99], "always": [6], "never": [99]}),
+    "cached": ([], None, True, {"excel": [99], "full": [6], "off": [99]}),
     "marked": (
         ['<c r="C1"><f ca="1">A1*4</f><v>98</v></c>'],
         None,
         True,
-        {"excel": [99, 8], "always": [6, 8], "never": [99, 98]},
+        {"excel": [99, 8], "full": [6, 8], "off": [99, 98]},
     ),
     "uncached": (
         ['<c r="C1"><f>A1*4</f></c>'],
         None,
         True,
-        {"excel": [99, 8], "always": [6, 8], "never": [99, 8]},
+        {"excel": [99, 8], "full": [6, 8], "off": [99, 8]},
     ),
     "volatile elsewhere": (
         [],
         '<c r="A1"><f>NOW()</f><v>1</v></c>',
         True,
-        {"excel": [6], "always": [6], "never": [99]},
+        {"excel": [6], "full": [6], "off": [99]},
     ),
-    "another program": ([], None, False, {"excel": [6], "always": [6], "never": [99]}),
+    "another program": ([], None, False, {"excel": [6], "full": [6], "off": [99]}),
 }
 
 
-@pytest.mark.parametrize("mode", ["excel", "always", "never"])
+@pytest.mark.parametrize("mode", ["excel", "full", "off"])
 @pytest.mark.parametrize("case", list(OPENING_CASES))
 def test_recalc_on_load_answers_as_the_separate_check_did(tmp_path, case, mode):
     import xlio
@@ -167,7 +168,12 @@ def test_recalc_on_load_answers_as_the_separate_check_did(tmp_path, case, mode):
     path = book(
         tmp_path, row(1, A1, STALE, *cells), other=other and row(1, other), by_excel=by_excel
     )
-    check = xlrecalc.RecalcCheck(io.BytesIO(path.read_bytes()), recalc_on_load=mode)
+    word = mode
+    try:
+        check = xlrecalc.RecalcCheck(io.BytesIO(path.read_bytes()), recalc_on_load=word)
+    except ValueError:  # an xlrecalc before the new words takes the earlier ones
+        word = {"full": "always", "off": "never"}[mode]
+        check = xlrecalc.RecalcCheck(io.BytesIO(path.read_bytes()), recalc_on_load=word)
     with xlio.open(path) as opened:
         for each in opened:
             for cell in each.cells():
@@ -176,7 +182,7 @@ def test_recalc_on_load_answers_as_the_separate_check_did(tmp_path, case, mode):
                     check.add(cell.formula.text, cached=cell.type != "none", ca=ca)
         expected = check.finish()
     with xlio.open(path) as opened:
-        assert xlrecalc.Loader(opened, recalc_on_load=mode, platform="mac").opening == expected
+        assert xlrecalc.Loader(opened, recalc_on_load=word, platform="mac").opening == expected
     sheet = sheetpeek.read(path, "S", recalc_on_load=mode, platform="mac")
     assert [c.value for c in sheet.cells[0][1:]] == shown_values[mode]
 
@@ -336,7 +342,7 @@ def test_a_computed_error_replaces_a_cached_one_of_the_same_text_and_another_typ
     )
     path = rich_errors(book(tmp_path, row(1, *cells), by_excel=False), [("14", "0"), ("13", "0")])
     calc15 = xlformat.ExcelError("#CALC!", 15)
-    cached = sheetpeek.read(path, platform="mac", recalc_on_load="never")
+    cached = sheetpeek.read(path, platform="mac", recalc_on_load="off")
     assert [c.value for c in cached.cells[0]] == [calc15, calc15, 1, xlformat.ExcelError.CALC,
                                                   calc15, 15]  # fmt: skip
     sheet = sheetpeek.read(path, platform="mac")
@@ -510,7 +516,7 @@ def test_an_unknown_mode_is_refused(tmp_path, mode):
 def test_the_command_line_takes_the_mode(tmp_path):
     path = book(tmp_path, row(1, A1, STALE), by_excel=False)
     parser = cli._parser()
-    for mode, expected in (("excel", "6"), ("never", "99")):
+    for mode, expected in (("excel", "6"), ("off", "99")):
         out, err = io.StringIO(), io.StringIO()
         out.isatty = lambda: False
         args = parser.parse_args(["view", str(path), "--recalc-on-load", mode])
@@ -518,7 +524,7 @@ def test_the_command_line_takes_the_mode(tmp_path):
         assert out.getvalue().split() == ["2", expected]
     with pytest.raises(SystemExit):
         parser.parse_args(["view", str(path), "--recalc-on-load", "sometimes"])
-    assert parser.parse_args(["serve", ".", "--recalc-on-load", "never"]).recalc_on_load == "never"
+    assert parser.parse_args(["serve", ".", "--recalc-on-load", "off"]).recalc_on_load == "off"
 
 
 def test_the_engine_computes_cell_by_cell_without_a_whole_recalculation(tmp_path, monkeypatch):
@@ -597,8 +603,8 @@ def test_a_formula_computes_as_the_platform_excel_computes_it(tmp_path):
         '<c r="B1" t="str"><f>CODE("€")</f><v>0</v></c>',
     )
     path = book(tmp_path, row(1, *cells))
-    windows = sheetpeek.read(path, recalc_on_load="always", platform="windows")
-    mac = sheetpeek.read(path, recalc_on_load="always", platform="mac")
+    windows = sheetpeek.read(path, recalc_on_load="full", platform="windows")
+    mac = sheetpeek.read(path, recalc_on_load="full", platform="mac")
     assert [windows.cell(1, 1).value, windows.cell(1, 2).value] == ["€", 128]
     assert mac.cell(1, 1).value != "€"
     assert mac.cell(1, 2).value != 128
@@ -615,10 +621,10 @@ def test_the_loader_gets_the_platform_and_the_regional_settings(tmp_path, monkey
 
     monkeypatch.setattr(xlrecalc, "Loader", loader)
     path = book(tmp_path, row(1, A1, STALE))
-    sheetpeek.read(path, recalc_on_load="always", platform="windows")
+    sheetpeek.read(path, recalc_on_load="full", platform="windows")
     sheetpeek.read(
         path,
-        recalc_on_load="always",
+        recalc_on_load="full",
         regional_settings=xlformat.RegionalSettings.EN_US_WINDOWS,
         platform="mac",
     )
@@ -626,3 +632,79 @@ def test_the_loader_gets_the_platform_and_the_regional_settings(tmp_path, monkey
         (xlformat.Platform.WINDOWS, xlformat.RegionalSettings.EN_US_WINDOWS),
         (xlformat.Platform.MAC, xlformat.RegionalSettings.EN_US_WINDOWS),
     ]
+
+
+# --- the earlier words, deprecated until 1.0
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "shown_value"), [("always", "full", 6), ("never", "off", 99)]
+)
+def test_the_earlier_words_still_work_with_a_deprecation_warning(tmp_path, old, new, shown_value):
+    path = book(tmp_path, row(1, A1, STALE))
+    with pytest.warns(DeprecationWarning, match=f'use recalc_on_load="{new}"') as caught:
+        sheet = sheetpeek.read(path, recalc_on_load=old, platform="mac")
+    assert sheet.cell(1, 2).value == shown_value
+    assert caught[0].filename == __file__  # the caller's line, not sheetpeek's
+    with (
+        pytest.warns(DeprecationWarning, match=f'"{old}" is deprecated'),
+        sheetpeek.open(path, recalc_on_load=old, platform="mac") as opened,
+    ):
+        assert opened.sheet("S").cell(1, 2).value == shown_value
+    with pytest.warns(DeprecationWarning, match=f'use recalc_on_load="{new}"'):
+        make_server(tmp_path, port=0, recalc_on_load=old).server_close()
+
+
+def test_the_new_words_raise_no_warning(tmp_path):
+    path = book(tmp_path, row(1, A1, STALE))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for mode in ("excel", "full", "off"):
+            sheetpeek.read(path, recalc_on_load=mode, platform="mac")
+
+
+def test_an_unknown_word_is_refused(tmp_path):
+    with pytest.raises(ValueError, match="must be one of"):
+        sheetpeek.read(book(tmp_path, row(1, A1, STALE)), recalc_on_load="all")
+
+
+@pytest.mark.parametrize(("old", "new"), [("always", "full"), ("never", "off")])
+def test_the_command_line_takes_the_earlier_words_and_says_so(tmp_path, capsys, old, new):
+    path = book(tmp_path, row(1, A1, STALE))
+    assert cli.main(["view", str(path), "-t", "csv", "--recalc-on-load", old]) == 0
+    err = capsys.readouterr().err
+    assert f"--recalc-on-load {old} is deprecated" in err
+    assert f"use --recalc-on-load {new}" in err
+
+
+def test_the_command_line_help_names_the_new_words_only(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["view", "--help"])
+    out = capsys.readouterr().out
+    assert "{excel,full,off}" in out
+    assert "always" not in out
+    assert "never" not in out
+
+
+def test_an_xlrecalc_before_the_new_words_is_given_the_earlier_ones(tmp_path, monkeypatch):
+    from sheetpeek import _recalc
+
+    given = []
+    original = xlrecalc.Loader
+
+    def loader(book, *, recalc_on_load, **options):
+        given.append(recalc_on_load)
+        if recalc_on_load not in ("excel", "always", "never"):
+            raise ValueError(
+                f"recalc_on_load must be one of ('excel', 'always', 'never'): {recalc_on_load!r}"
+            )
+        with warnings.catch_warnings():  # a newer xlrecalc warns of the earlier words
+            warnings.simplefilter("ignore", DeprecationWarning)
+            return original(book, recalc_on_load=recalc_on_load, **options)
+
+    monkeypatch.setattr(xlrecalc, "Loader", loader)
+    monkeypatch.setattr(_recalc, "_xlrecalc_words", None)
+    path = book(tmp_path, row(1, A1, STALE))
+    assert sheetpeek.read(path, recalc_on_load="full", platform="mac").cell(1, 2).value == 6
+    assert sheetpeek.read(path, recalc_on_load="off", platform="mac").cell(1, 2).value == 99
+    assert given == ["full", "always", "never"]  # found once, then given in the earlier words

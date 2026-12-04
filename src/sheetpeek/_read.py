@@ -72,7 +72,7 @@ from sheetpeek._read_outline import read_outline, with_levels
 from sheetpeek._read_pictures import read_pictures
 from sheetpeek._read_tables import read_tables
 from sheetpeek._read_view import sheet_view
-from sheetpeek._recalc import KEPT, Recalc, RecalcOnLoad, recalc_mode, shown, why_not
+from sheetpeek._recalc import KEPT, Recalc, RecalcOnLoadArg, recalc_mode, shown, why_not
 from sheetpeek._runs_model import TextSpan
 from sheetpeek._sheets import (
     ListedSheet,
@@ -172,7 +172,7 @@ class Book:
         source: Source,
         *,
         limits: ReadLimits | None = None,
-        recalc_on_load: RecalcOnLoad = "excel",
+        recalc_on_load: RecalcOnLoadArg = "excel",
         platform: PlatformLike = None,
         regional_settings: xlformat.RegionalSettings | None = None,
     ) -> None:
@@ -1233,7 +1233,7 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
     source: Source,
     *,
     limits: ReadLimits | None = None,
-    recalc_on_load: RecalcOnLoad = "excel",
+    recalc_on_load: RecalcOnLoadArg = "excel",
     platform: PlatformLike = None,
     regional_settings: xlformat.RegionalSettings | None = None,
 ) -> Book:
@@ -1251,8 +1251,9 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
             holds, as xlrecalc's option of that name: ``"excel"``, those Excel recalculates on
             opening the file (all of them in a file another program wrote or an older Excel
             saved; in a file Excel saved, those it marked, its volatile cells and their
-            dependents); ``"always"``, every formula; ``"never"``, none but those without a
-            cached value and the volatile ones.
+            dependents); ``"full"``, every formula (Excel's Calculate Full); ``"off"``, none but
+            those without a cached value and the volatile ones. ``"always"`` and ``"never"``,
+            the earlier words for ``"full"`` and ``"off"``, are deprecated until 1.0.
         platform: Which Excel the sheets are shown as: ``"windows"`` (the default, Excel for
             Windows at 96 dpi), ``"mac"`` (Excel for Mac) or an ``xlformat.Platform``, imported
             from xlformat. Column widths, built-in formats and text measure as that Excel's.
@@ -1284,7 +1285,7 @@ def read(
     *,
     ref: str | CellRange | None = None,
     limits: ReadLimits | None = None,
-    recalc_on_load: RecalcOnLoad = "excel",
+    recalc_on_load: RecalcOnLoadArg = "excel",
     platform: PlatformLike = None,
     regional_settings: xlformat.RegionalSettings | None = None,
 ) -> Sheet:

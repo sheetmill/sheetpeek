@@ -369,7 +369,7 @@ def test_uncached_formulas_are_computed(tmp_path):
     wb = openpyxl.Workbook()
     wb.active["A1"] = "=1+1"
     path = save(wb, tmp_path / "formula.xlsx")
-    for mode in ("excel", "always", "never"):
+    for mode in ("excel", "full", "off"):
         sheet = sheetpeek.read(path, recalc_on_load=mode, platform="mac")
         assert (sheet.cell(1, 1).value, sheet.cell(1, 1).kind) == (2, "number")
         assert sheet.notices == ()
@@ -482,8 +482,8 @@ def test_a_cached_text_result_is_decoded(tmp_path):
     path = save(openpyxl.Workbook(), tmp_path / "text.xlsx")
     cell = '<c r="A1" t="str"><f>1</f><v>a_x000D_b</v></c>'
     rewrite(path, SHEET1, replace_sheet_data(f'<sheetData><row r="1">{cell}</row></sheetData>'))
-    # A cached value Excel keeps (recalc_on_load="never"; under "excel" this file recalculates).
-    assert sheetpeek.read(path, recalc_on_load="never", platform="mac").cell(1, 1).value == "a\rb"
+    # A cached value Excel keeps (recalc_on_load="off"; under "excel" this file recalculates).
+    assert sheetpeek.read(path, recalc_on_load="off", platform="mac").cell(1, 1).value == "a\rb"
 
 
 def test_a_shared_string_is_decoded(tmp_path):

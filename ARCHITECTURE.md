@@ -2233,7 +2233,7 @@ It is 18.8 MB on disk. Best of three, each in a fresh process (Python 3.11, Appl
 The stream holds one row at a time; a `Sheet` holds every cell of the range read, so its memory
 grows with the range (`max_cells`, §5.5, bounds it). On the workbook `bench/large_workbook.py`
 writes (33 MiB, 14.8 million cells over six sheets, every sheet read) the reader takes 39.8 s at
-793 MiB peak RSS with `recalc_on_load="never"` (§5.7, which gives the run).
+793 MiB peak RSS with `recalc_on_load="off"` (§5.7, which gives the run).
 
 Laying out a workbook of that size is measured on one `bench/large_workbook.py` writes: six
 sheets, 264,408 rows and 14.8 million cells, nearly all of them styled and empty (two sheets 99
@@ -2507,8 +2507,11 @@ with `fullCalcOnLoad`, last calculated by an older Excel (`calcId`), not saved b
 `<fileVersion appName="xl">`), or calling a volatile function in a cell Excel did not mark
 `ca="1"`; otherwise only the marked cells (volatile cells and their dependents); none in manual
 calculation. `recalc_on_load` takes xlrecalc's three values with its meaning: `"excel"`, the
-default, that rule; `"always"`, every formula; `"never"`, none but the formulas without a cached
-value and the volatile ones. `open`, `read`, `Book`, `make_server` and the command line's
+default, that rule; `"full"`, every formula (Excel's Calculate Full); `"off"`, none but the
+formulas without a cached value and the volatile ones. The earlier words `"always"` and `"never"`
+are taken for `"full"` and `"off"` with a `DeprecationWarning` (on the command line, a line on
+standard error) until 1.0; with an xlrecalc that takes only those, sheetpeek passes the mode to it
+in them (`_recalc._loader`). `open`, `read`, `Book`, `make_server` and the command line's
 `--recalc-on-load` take it. The loader computes as the sheet's platform and regional settings
 say (§3.2): on Excel for Windows `CHAR` and `CODE` in Windows-1252 (`CHAR(128)` is "€") and text
 ordered and compared as Excel for Windows orders it, from xlrecalc's captures of Excel for Windows.
@@ -2549,8 +2552,8 @@ the model's types as read ones do (§3): a whole number below 2**53 an `int`, an
 sheets and no `<fileVersion appName="xl">`, so Excel recalculates them all), every sheet read in
 the book's order by `bench/read.py`, best of three, each in a fresh process, the tree at
 `fb73515` with the dependencies of its lock file (Python 3.11.18, Apple M4 Pro, macOS, a load
-average of about 6): 40.3 s and 784 MiB under `"excel"`, 40.3 s and 795 MiB under `"always"`,
-39.8 s and 793 MiB under `"never"`. The modes differ by less than the runs vary (about 5 %): nine
+average of about 6): 40.3 s and 784 MiB under `"excel"`, 40.3 s and 795 MiB under `"full"`,
+39.8 s and 793 MiB under `"off"`. The modes differ by less than the runs vary (about 5 %): nine
 formulas over sheets the reader reads anyway cost nothing measurable, and no sheet is read twice.
 This is the measurement §5.2 and §5.4 cite. Formulas that are computed cost time: against the same
 reader without recalculation (`fc1e731`), measured together on a quiet machine, the highest peak
@@ -3004,7 +3007,7 @@ sheetpeek.render(sheet.layout("excel", notes="hover"), to="html") # notes and th
 
 limits = sheetpeek.ReadLimits(max_part_bytes=2**28, max_cells=10**6)
 sheetpeek.read(upload, limits=limits)                             # a file from someone else (§5.5)
-sheetpeek.read("book.xlsx", recalc_on_load="never")               # cached values (§5.7)
+sheetpeek.read("book.xlsx", recalc_on_load="off")                 # cached values (§5.7)
 ```
 
 **Functions, not methods (decided).** Methods such as `rs.to_html()` can be added later; they
@@ -3018,7 +3021,7 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
   [--column-headings] [--row-headings] [--hidden] [--list] [--all-sheets] [--hidden-sheets]
   [--print-area] [--page-breaks] [--zoom PERCENT] [--notices summary|full|none] [--strict]
   [--suppress CODE] [--max-parts N] [--max-part-bytes N] [--max-total-bytes N] [--max-cells N]
-  [--recalc-on-load excel|always|never] [--platform mac|windows] [--notes off|shown|hover|all]`.
+  [--recalc-on-load excel|full|off] [--platform mac|windows] [--notes off|shown|hover|all]`.
   `--recalc-on-load` and `--platform` are `read()`'s `recalc_on_load=` (§5.7) and `platform=`
   (§3.2), `--notes` `Sheet.layout`'s and `render_workbook`'s `notes=` (§4.23). The default is `rich` on a terminal and `text` when piped
   or when `rich` is not installed. `--all-sheets` writes the workbook page (§4.15), HTML only, with

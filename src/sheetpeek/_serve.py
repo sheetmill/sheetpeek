@@ -33,7 +33,7 @@ from sheetpeek._package import PackageError, ReadLimits
 from sheetpeek._platform import DEFAULT_PLATFORM_NAME
 from sheetpeek._platform import resolve as resolve_platform
 from sheetpeek._read import open as open_book
-from sheetpeek._recalc import RecalcOnLoad, recalc_mode
+from sheetpeek._recalc import RecalcOnLoad, RecalcOnLoadArg, recalc_mode
 from sheetpeek.backends import _write_blocks
 from sheetpeek.backends.html import CSS, HTMLBackend
 
@@ -256,7 +256,7 @@ def make_server(
     port: int = 8000,
     *,
     limits: ReadLimits = ReadLimits.UNTRUSTED,
-    recalc_on_load: RecalcOnLoad = "excel",
+    recalc_on_load: RecalcOnLoadArg = "excel",
     platform: str = DEFAULT_PLATFORM_NAME,
     notes: NotesOption = "off",
 ) -> ThreadingHTTPServer:

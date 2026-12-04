@@ -34,7 +34,8 @@ values at all; sheetpeek computes those through
 2469135.782
 ```
 
-`recalc_on_load` changes the rule: `"always"` computes every formula, `"never"` keeps every
+`recalc_on_load` changes the rule: `"full"` computes every formula (Excel's Calculate Full),
+`"off"` keeps every
 cached value but those of formulas without one and of volatile ones (`NOW()`, `RAND()`). A
 formula xlrecalc does not compute keeps the value the file holds and is reported
 (`value.not_computed`).

@@ -67,7 +67,7 @@ def _walk(item, found):
 def test_a_digested_item_holds_only_builtins_sheetpeek_types_and_errors(tmp_path):
     # A provider type other than an error (digested by its pair) would print as its provider
     # prints it, so a change of that print would move the digest.
-    sheet = sheetpeek.read(_book(tmp_path), platform="mac", recalc_on_load="never")
+    sheet = sheetpeek.read(_book(tmp_path), platform="mac", recalc_on_load="off")
     assert sheet.cell(1, 2).kind == "error"
     assert sheet.cell(1, 1).runs
     found: set[type] = set()
@@ -86,10 +86,10 @@ def test_a_digested_item_holds_only_builtins_sheetpeek_types_and_errors(tmp_path
 
 def test_a_change_in_how_an_error_prints_moves_no_digest(tmp_path, monkeypatch):
     path = _book(tmp_path)
-    with sheetpeek.open(path, platform="mac", recalc_on_load="never") as book:
+    with sheetpeek.open(path, platform="mac", recalc_on_load="off") as book:
         before = reader_snapshot._sheet(book, "Sheet")
     monkeypatch.setattr(xlformat.ExcelError, "__repr__", lambda self: "printed otherwise")
-    with sheetpeek.open(path, platform="mac", recalc_on_load="never") as book:
+    with sheetpeek.open(path, platform="mac", recalc_on_load="off") as book:
         after = reader_snapshot._sheet(book, "Sheet")
     assert before == after
 
