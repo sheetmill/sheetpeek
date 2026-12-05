@@ -127,6 +127,35 @@ def covers(
     return True
 
 
+_SNAKE_UNDERLINES = {
+    "singleAccounting": "single_accounting",
+    "doubleAccounting": "double_accounting",
+}
+
+
+@lru_cache(maxsize=1)
+def _xlformat_snake_underlines() -> bool:
+    """Whether the installed xlformat's ``Font`` takes the accounting underlines in snake case.
+
+    xlformat 0.15 does, and warns of the file's camelCase spellings; 0.14 takes only those.
+    """
+    try:
+        xlformat.Font("Calibri", 11.0, underline="single_accounting")
+    except ValueError:
+        return False
+    return True
+
+
+def xlformat_underline(underline: str | None) -> str | None:
+    """A model font's underline (the file's spelling, ``singleAccounting``) for xlformat.
+
+    In the spelling the installed xlformat's ``Font`` takes.
+    """
+    if underline is None or not _xlformat_snake_underlines():
+        return underline
+    return _SNAKE_UNDERLINES.get(underline, underline)
+
+
 UNMEASURED_CHARSETS = frozenset({2, 128})
 """A font's charsets for which xlformat's documentation of ``fallback_font`` names, on Windows, a
 face it does not measure, whatever the name: symbol (2) and Shift-JIS (128). The function does not

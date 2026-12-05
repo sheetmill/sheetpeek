@@ -242,3 +242,13 @@ def test_a_face_spelled_in_two_cases_gives_one_notice_a_function(tmp_path, platf
     assert found
     assert len(found) == len({n["function"] for n in found})
     assert {n["font"] for n in found} == {"Consolas"}  # the spelling met first
+
+
+@pytest.mark.parametrize("snake", [False, True])
+def test_accounting_underlines_reach_xlformat_in_the_spelling_it_takes(monkeypatch, snake):
+    # xlformat 0.14 takes the file's camelCase; 0.15 snake case, warning of camelCase
+    monkeypatch.setattr(_platform, "_xlformat_snake_underlines", lambda: snake)
+    expected = "single_accounting" if snake else "singleAccounting"
+    assert _platform.xlformat_underline("singleAccounting") == expected
+    assert _platform.xlformat_underline("single") == "single"
+    assert _platform.xlformat_underline(None) is None

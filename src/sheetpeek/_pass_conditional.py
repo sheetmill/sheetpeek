@@ -98,10 +98,12 @@ def _formula(rule: ConditionalRule, sheet: Sheet) -> xlrecalc.ConditionalFormula
     sqref = " ".join(str(r) for r in rule.ranges)
     try:
         if rule.type == "cellIs" and rule.operator:
-            return xlrecalc.ConditionalFormula.cell_is(
-                rule.operator,
+            # the operator as the file spells it (greaterThan): from_rule takes the file's words
+            return xlrecalc.ConditionalFormula.from_rule(
+                "cellIs",
                 rule.formulas,
                 sqref=sqref,
+                operator=rule.operator,
                 sheet=sheet.name,
                 platform=sheet.platform,
                 regional_settings=sheet.regional_settings,

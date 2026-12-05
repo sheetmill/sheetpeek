@@ -17,7 +17,14 @@ from functools import lru_cache
 import xlformat
 
 from sheetpeek._model import Font, Row, Sheet
-from sheetpeek._platform import covers, current, font_face, line_metrics, metrics_face
+from sheetpeek._platform import (
+    covers,
+    current,
+    font_face,
+    line_metrics,
+    metrics_face,
+    xlformat_underline,
+)
 
 _LARGEST = 72.0
 """The largest size xlformat's row model covers."""
@@ -40,7 +47,7 @@ def _row_font(
     function = "vertical_metrics" if platform.name == "windows" else "row_metrics"
     name = metrics_face(font, function, platform)
     size = min(max(font.size, 1.0), _LARGEST)  # past 72: see face_metrics
-    return xlformat.Font(name, size, font.bold, font.italic, underline)
+    return xlformat.Font(name, size, font.bold, font.italic, xlformat_underline(underline))
 
 
 def wrapped_leading() -> float:
