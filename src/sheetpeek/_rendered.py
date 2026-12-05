@@ -35,7 +35,7 @@ RangeEdge: TypeAlias = Literal["extend"]
 far (see ``Sheet.layout``); the planned alternatives are listed in ``ARCHITECTURE.md`` ("Planned
 options")."""
 SpillEdge: TypeAlias = RangeEdge
-"""Deprecated: ``RangeEdge`` under its former name; removed in 1.0."""
+"""Deprecated: ``RangeEdge`` under its former name; to be removed in 1.0."""
 Alignment: TypeAlias = Literal["left", "center", "right", "fill", "justify", "distributed"]
 
 

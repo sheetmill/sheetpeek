@@ -30,7 +30,7 @@ from sheetpeek._model import CellKind, CellValue
 RecalcOnLoad = Literal["excel", "full", "off"]
 RECALC_ON_LOAD: tuple[RecalcOnLoad, ...] = ("excel", "full", "off")
 RENAMED: dict[str, RecalcOnLoad] = {"always": "full", "never": "off"}
-"""The earlier words, deprecated and removed in 1.0, and the word each is now."""
+"""The earlier words, deprecated and to be removed in 1.0, and the word each is now."""
 RecalcOnLoadArg = RecalcOnLoad | Literal["always", "never"]
 """What the public functions accept: the three words, and the earlier two until their removal in
 1.0."""
@@ -48,7 +48,7 @@ KEPT = ("uncomputed", "kept")
 def recalc_mode(value: object) -> RecalcOnLoad:
     """``value`` if it is one of the three modes; an earlier word as the new one, with a warning.
 
-    ``"always"`` is ``"full"`` and ``"never"`` is ``"off"``, deprecated and removed in 1.0: a
+    ``"always"`` is ``"full"`` and ``"never"`` is ``"off"``, deprecated and to be removed in 1.0: a
     ``DeprecationWarning`` names the new word, at the caller's line outside sheetpeek.
 
     Raises:

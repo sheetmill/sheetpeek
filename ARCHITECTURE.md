@@ -95,8 +95,9 @@ takes both). At Calibri 11, units and points on each platform:
 
 Digits in Calibri are tabular, so a column of width `w` holds `w` digits in both Excel and the
 terminal. Text holds more in Excel, because most letters are narrower than a digit. A Normal font
-xlformat does not measure is measured in the face `xlformat.fallback_font` names for it (with an
-xlformat that has that function, §6.2), or, where it names none, as Calibri at the same size, with a `font.no_metrics` notice (§6.2).
+xlformat does not measure is measured in the face `xlformat.fallback_font` names for it (with
+xlformat 0.15, §6.2), or, where it names none, as Calibri at the same size, with a
+`font.no_metrics` notice (§6.2).
 
 ## 3. The render model
 
@@ -1897,10 +1898,11 @@ priority (lower wins; a rule the file gives none comes after the others, in file
 number format and horizontal alignment included. Rules come from xlio, which joins a rule with its
 Excel 2010 (`x14`) half and reads that extension only under the URI Excel reads, compared exactly.
 Only the rules whose areas touch the range read are kept. `status` says whether sheetpeek computes
-the rule: `cellIs` rules are computed through xlrecalc's `ConditionalFormula.cell_is`, and the types
-whose stored formula decides where they apply through `ConditionalFormula.from_rule`, which follows
-that formula and keeps the type's own semantics where they differ: `expression`, and the text
-(`containsText`, `notContainsText`, `beginsWith`, `endsWith`), blank and error rules, whose
+the rule: `cellIs` rules, with their operators as the file spells them, and the types whose
+stored formula decides where they apply are computed through xlrecalc's
+`ConditionalFormula.from_rule`, which follows that formula and keeps the type's own semantics
+where they differ: `expression`, and the text (`containsText`, `notContainsText`, `beginsWith`,
+`endsWith`), blank and error rules, whose
 attributes Excel does not follow (a `containsText` rule whose formula is `TRUE` marks every cell);
 then `applies` on each cell, with the platform and regional settings the sheet is read with.
 
@@ -2510,8 +2512,9 @@ calculation. `recalc_on_load` takes xlrecalc's three values with its meaning: `"
 default, that rule; `"full"`, every formula evaluated, no cached value trusted; `"off"`, none
 but the formulas without a cached value and the volatile ones. The earlier words `"always"` and
 `"never"` are taken for `"full"` and `"off"` with a `DeprecationWarning` (on the command line, a
-line on standard error) and will be removed in 1.0; with an xlrecalc that takes only those,
-sheetpeek passes the mode to it in them (`_recalc._loader`). `open`, `read`, `Book`, `make_server` and the command line's
+line on standard error) and will be removed in 1.0. xlrecalc 0.15 takes only those earlier
+words, and sheetpeek passes the mode to it in them (`_recalc._loader`); the xlrecalc after 0.15
+takes the three. `open`, `read`, `Book`, `make_server` and the command line's
 `--recalc-on-load` take it. The loader computes as the sheet's platform and regional settings
 say (§3.2): on Excel for Windows `CHAR` and `CODE` in Windows-1252 (`CHAR(128)` is "€") and text
 ordered and compared as Excel for Windows orders it, from xlrecalc's captures of Excel for Windows.
@@ -2606,8 +2609,8 @@ above.
   Where no measured face is named, the font goes on as one without a glyph table (below):
   italic and bold italic on the Mac, which `fallback_font` refuses, and on Windows a symbol (2)
   or Shift-JIS (128) character set (`Font.charset`), for which xlformat's documentation names a
-  face it does not measure, whatever the family class. The fallback needs an xlformat that has
-  `fallback_font`; with one that lacks it, which the requirement still admits, every such name is
+  face it does not measure, whatever the family class. The fallback needs xlformat 0.15, which
+  has `fallback_font`; with xlformat 0.14, which the requirement still admits, every such name is
   measured as Calibri and reported `font.no_metrics`, as below.
 - **A font without a glyph table** (xlformat measures the families `xlformat.measured_fonts`
   lists, 27 on the Mac; others would raise `LookupError`), or **a style it is not measured in**
@@ -3067,7 +3070,7 @@ named, not hard-coded, and each has a scope:
 - a **column** option overrides it per column;
 - a **cell** option overrides it per cell.
 
-The options that exist are `range_edge` (formerly `spill_edge`, deprecated and removed in 1.0),
+The options that exist are `range_edge` (formerly `spill_edge`, deprecated and to be removed in 1.0),
 `show_hidden`, `scale` and `max_width` on `Sheet.layout`; `render`'s `print_area`; the backends'
 `column_headings`, `row_headings` and `color_scheme`; HTML's `zoom`, `freeze`, `page_breaks`,
 `buttons`, `notices`, `new_tab` and `local_links`; and Markdown's `header` and `emphasis`; the

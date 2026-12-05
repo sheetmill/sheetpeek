@@ -634,7 +634,7 @@ def test_the_loader_gets_the_platform_and_the_regional_settings(tmp_path, monkey
     ]
 
 
-# --- the earlier words, deprecated and removed in 1.0
+# --- the earlier words, deprecated and to be removed in 1.0
 
 
 @pytest.mark.parametrize(

@@ -510,7 +510,7 @@ class Sheet:
                 range, where the sheet is known to be empty; a range that cuts through the data
                 clips the spill and cuts the picture at its edge.
             spill_edge: Deprecated: ``range_edge`` under its former name, with a
-                :class:`DeprecationWarning`; removed in 1.0.
+                :class:`DeprecationWarning`; to be removed in 1.0.
             notes: Which notes and threaded comments are laid out (``RenderedSheet.notes``;
                 §4.23): the option covers both, a note being a :class:`~sheetpeek.Comment`.
                 ``"off"`` (the default): none, and each output reports them (``comment.off``);
@@ -532,7 +532,7 @@ class Sheet:
 
         if spill_edge is not None:
             warnings.warn(
-                "spill_edge is deprecated; use range_edge (spill_edge is removed in 1.0)",
+                "spill_edge is deprecated; use range_edge (spill_edge will be removed in 1.0)",
                 DeprecationWarning,
                 stacklevel=2,
             )
