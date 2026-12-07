@@ -5,20 +5,20 @@ build-backend = "hatchling.build"
 [project]
 name = "sheetpeek"
 dynamic = ["version"]
-description = "Render Excel workbooks as HTML, Markdown and terminal text, showing what Excel shows."
+description = "sheetpeek is now sheetmosaic (pip install sheetmosaic): this name gets no further releases."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Ethan Post" }]
 requires-python = ">=3.11"
 dependencies = [
-  "xlformat>=0.14,<1",
+  "xlformat>=0.14,<0.15",
   "xlio==0.7.*",
   "xlrecalc>=0.15,<1",
 ]
 keywords = ["excel", "xlsx", "spreadsheet", "html", "markdown", "terminal"]
 classifiers = [
-  "Development Status :: 3 - Alpha",
+  "Development Status :: 7 - Inactive",
   "Intended Audience :: Developers",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",

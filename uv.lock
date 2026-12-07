@@ -1147,7 +1147,7 @@ docs = [
 [package.metadata]
 requires-dist = [
     { name = "rich", marker = "extra == 'rich'", specifier = ">=13" },
-    { name = "xlformat", specifier = ">=0.14,<1" },
+    { name = "xlformat", specifier = ">=0.14,<0.15" },
     { name = "xlio", specifier = "==0.7.*" },
     { name = "xlrecalc", specifier = ">=0.15,<1" },
 ]

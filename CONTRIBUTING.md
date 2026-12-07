@@ -1,5 +1,8 @@
 # Contributing
 
+Development continues in sheetmosaic (<https://github.com/sheetmill/sheetmosaic>): open issues and
+proposals there. sheetpeek gets no further releases.
+
 ## Issues and bug reports
 
 Bug reports are welcome. The most useful report includes a small workbook that shows the
@@ -61,7 +64,7 @@ mypy
 sphinx-build -n -W docs docs/_build/html # the strict documentation build
 ```
 
-The examples in `README.md` and `docs/*.md` run as doctests, so a change of behavior shows up
+The examples in `docs/*.md` run as doctests, so a change of behavior shows up
 there too.
 
 ## Expected outputs

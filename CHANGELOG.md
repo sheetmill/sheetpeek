@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-07
+
+sheetpeek continues as **sheetmosaic** (<https://pypi.org/project/sheetmosaic/>,
+`pip install sheetmosaic`); this name gets no further releases. 0.9.1 ships 0.9.0's code.
+
+### Changed
+- Requires `xlformat>=0.14,<0.15`, where 0.9.0 allowed `<1`: with xlformat 0.15, 0.9.0's code
+  raises `LookupError` on a cell in MS Sans Serif bold or italic on Windows, since xlformat 0.15
+  does not measure that face in those styles.
+- The package's description and README point to sheetmosaic; its status is Inactive.
+
 ## [0.9.0] - 2026-11-30
 
 Requires `xlrecalc>=0.15,<1`, `xlio==0.7.*` and `xlformat>=0.14,<1`. Conditional formatting,
@@ -1001,7 +1012,8 @@ First release.
 - Borders, conditional formatting, charts, images and comments are not shown; rich text within
   a cell takes the cell's font.
 
-[Unreleased]: https://github.com/sheetmill/sheetpeek/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/sheetmill/sheetpeek/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/sheetmill/sheetpeek/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/sheetmill/sheetpeek/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sheetmill/sheetpeek/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sheetmill/sheetpeek/compare/v0.6.0...v0.7.0
