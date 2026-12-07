@@ -95,9 +95,8 @@ takes both). At Calibri 11, units and points on each platform:
 
 Digits in Calibri are tabular, so a column of width `w` holds `w` digits in both Excel and the
 terminal. Text holds more in Excel, because most letters are narrower than a digit. A Normal font
-xlformat does not measure is measured in the face `xlformat.fallback_font` names for it (with
-xlformat 0.15, §6.2), or, where it names none, as Calibri at the same size, with a
-`font.no_metrics` notice (§6.2).
+xlformat does not measure is measured as Calibri at the same size, with a `font.no_metrics`
+notice (§6.2).
 
 ## 3. The render model
 
@@ -152,7 +151,7 @@ text styles into `Font` and `CellStyle` (§4.13). Rich-text runs inside one cell
 | field | source |
 |---|---|
 | `name`, `state` (`visible`, `hidden`, `very_hidden`) | xlio: the workbook's `<sheet name state>` |
-| `used_range` | the cell stream: bounding box of the cells that draw something (positions inferred when `r` is omitted, as the schema allows): a value or a formula (an empty string's too), or a style with a fill, a border side or a diagonal with a direction. Excel draws nothing for an empty cell whose style sets only wrap, an alignment, an indent, shrink, a rotation, a number format or a font (captured on both platforms, `empty_styles`), so such a cell counts only where a table covers it or a conditional format that can be true on a blank draws a fill or a side there (`_extent.NEVER_ON_BLANK` lists the rule types that cannot; a rule setting only the font draws nothing, captured). Widened to cover every merged range, since a merge occupies its cells even where the file has no `<c>` for them. Only cells with an element count: a rule's or a table's range alone, a row's or a column's style, a link or a note on a cell without one, page breaks and the print area do not. Inside the range an empty styled cell still fits its row (an empty 36 pt cell grows a row stored without a height, captured); `<dimension>` is never trusted |
+| `used_range` | the cell stream: bounding box of every cell xlio gives (positions inferred when `r` is omitted, as the schema allows), widened to cover every merged range, since a merge occupies its cells even where the file has no `<c>` for them; `<dimension>` is never trusted |
 | `ref` | the requested range, or `used_range` |
 | `merges` | xlio: `<mergeCells>` |
 | `columns`: per column `width`, `hidden`, `outline_level`, `collapsed` | xlio: `<cols>` (each `<col>` covers `min` to `max`) |
@@ -390,9 +389,8 @@ end (within a point), color and baseline.
 ### 3.7 Notices: what is not shown
 
 Nothing a workbook uses is dropped silently. What a rendering leaves out or approximates is a
-`Notice` (`_notices.py`): a dotted code registered in `FEATURES`, an outcome (`omitted`,
-`approximated` or `substituted`, which is for information and counts toward neither
-`NotShownWarning` nor `--strict`), a reason (`not_implemented`, `not_representable`, `needs_dependency`, `option`,
+`Notice` (`_notices.py`): a dotted code registered in `FEATURES`, an outcome (`omitted` or
+`approximated`), a reason (`not_implemented`, `not_representable`, `needs_dependency`, `option`,
 `unsafe`, `file`), the sheet (or `None` for the workbook), the cells as at most 1,000 coalesced
 ranges with an exact count, the output that decided it (or `None` for the model), and a context
 mapping holding the message's values. Notices are aggregated: one per code, sheet, output, outcome,
@@ -832,7 +830,7 @@ and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display form
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
-(§4.19), `tables` (§4.20) and `empty_styles` (§3.2). All of these are Excel for Mac 16.115 (Microsoft 365). Every section here rests on one
+(§4.19) and `tables` (§4.20). All of these are Excel for Mac 16.115 (Microsoft 365). Every section here rests on one
 of them; what no capture covers is marked unverified where it is stated, as are the parts of §4.12,
 §4.14 and §4.18 that say so. What still waits for the screen: the baselines of angled text, which
 come from print, and the 15 pt rows that print 14 pt apart.
@@ -868,8 +866,7 @@ fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottom
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
 `windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures and notes, the same as on the Mac but for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
-(§4.21). `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
-on the Mac (§3.2).
+(§4.21).
 
 ### 4.10 Hyperlinks
 
@@ -1356,8 +1353,8 @@ font (`_style/font.py`): `Font.name` is the typeface Excel draws, `Font.scheme` 
 `Font.stored_name` keep what the file says. **The Normal font follows the theme too**, so the
 default column takes the theme font's digits (61 pt for Courier New, against 53 pt for Calibri
 11), and so does every width in `excel` mode. A typeface without xlformat glyph tables is
-measured in its fallback face where xlformat names one (`font.fallback`), else as Calibri at the
-same size, with `font.no_metrics` (§6.2), so such a theme's widths may be approximate; Courier New is measured, and its default column is Excel's 61 pt. Without a
+measured as Calibri at the same size, with `font.no_metrics` (§6.2), so such a theme's widths are
+approximate; Courier New is measured, and its default column is Excel's 61 pt. Without a
 theme, minor-scheme text, the Normal style's included, is drawn in Excel's own default theme's
 minor font, Aptos Narrow (the major font is not captured: its stored name); with an empty
 typeface the stored name is drawn.
@@ -1898,11 +1895,10 @@ priority (lower wins; a rule the file gives none comes after the others, in file
 number format and horizontal alignment included. Rules come from xlio, which joins a rule with its
 Excel 2010 (`x14`) half and reads that extension only under the URI Excel reads, compared exactly.
 Only the rules whose areas touch the range read are kept. `status` says whether sheetpeek computes
-the rule: `cellIs` rules, with their operators as the file spells them, and the types whose
-stored formula decides where they apply are computed through xlrecalc's
-`ConditionalFormula.from_rule`, which follows that formula and keeps the type's own semantics
-where they differ: `expression`, and the text (`containsText`, `notContainsText`, `beginsWith`,
-`endsWith`), blank and error rules, whose
+the rule: `cellIs` rules are computed through xlrecalc's `ConditionalFormula.cell_is`, and the types
+whose stored formula decides where they apply through `ConditionalFormula.from_rule`, which follows
+that formula and keeps the type's own semantics where they differ: `expression`, and the text
+(`containsText`, `notContainsText`, `beginsWith`, `endsWith`), blank and error rules, whose
 attributes Excel does not follow (a `containsText` rule whose formula is `TRUE` marks every cell);
 then `applies` on each cell, with the platform and regional settings the sheet is read with.
 
@@ -2235,7 +2231,7 @@ It is 18.8 MB on disk. Best of three, each in a fresh process (Python 3.11, Appl
 The stream holds one row at a time; a `Sheet` holds every cell of the range read, so its memory
 grows with the range (`max_cells`, §5.5, bounds it). On the workbook `bench/large_workbook.py`
 writes (33 MiB, 14.8 million cells over six sheets, every sheet read) the reader takes 39.8 s at
-793 MiB peak RSS with `recalc_on_load="off"` (§5.7, which gives the run).
+793 MiB peak RSS with `recalc_on_load="never"` (§5.7, which gives the run).
 
 Laying out a workbook of that size is measured on one `bench/large_workbook.py` writes: six
 sheets, 264,408 rows and 14.8 million cells, nearly all of them styled and empty (two sheets 99
@@ -2263,14 +2259,6 @@ which a `Sheet` and its layout hold whole. Each version's peak repeated within 2
 three runs and its time within about 2 %, though an earlier, noisier comparison of the same file
 had 0.5.0's layout peak at 2,999 MiB, a difference not explained.
 
-Those figures lay out every styled empty cell. The used range now counts only the cells that draw
-something (§3.2), and the workbook's styled empty cells (wrap and top alignment, a number format,
-a font, no fill or border) draw nothing, so its sheets are laid out at the size of their values:
-measured as above on the same workbook, 0.9.0 against `09c8735`, the layout takes 51.89 s at
-2,022 MiB peak against 12.37 s at 885 MiB. Read at 0.9.0's used ranges, so that both build the
-same grid, the reader takes 39.02 s and 39.67 s (`50892b4`), within the runs' spread: finding
-what draws costs the cell stream nothing measurable.
-
 ### 5.3 Dates stay serials
 
 A date is a number under a date format, and the reader keeps the number: xlformat formats the
@@ -2293,10 +2281,8 @@ format (a `<row>` that sets nothing included), `<mergeCells>`, `<hyperlinks>` an
 `<sheetView>`'s settings, each value as Excel takes it (`_structure.fill`,
 `_read_links.with_elements`). The cells come from one pass of xlio's stream (`Sheet.cells` with
 runs, in `Book._stream`), which gives at the same time:
-- the bounds of the cells that draw something, which with the merged ranges make the used range
-  (§3.2), the other cells with an element as each row's first and last column, which a table or
-  a conditional format that draws on a blank may add (`Book._extent`), and the rows with cells,
-  which with xlio's rows make the rows the file lists (§4.7);
+- the bounds of every cell, which with the merged ranges make the used range, and the rows with
+  cells, which with xlio's rows make the rows the file lists (§4.7);
 - formulas without a cached value, strings with runs, shown phonetic guides, and formulas that
   call `HYPERLINK()` (`_read_links.add_formula`, §4.10);
 - every formula, for the recalculation check while it takes them, and the formula cells and
@@ -2305,8 +2291,7 @@ runs, in `Book._stream`), which gives at the same time:
 Each sheetpeek cell is built as the stream yields it and kept in its row's list; no `xlio.Cell`
 is kept, and a row's cells share one row number (each cell's own `int` cost 32 bytes a cell).
 With `ref`, only the cells inside it are built, but the whole part is read, since the used range
-needs every cell. Without it every cell is built, and the rows past the used range are let go
-before the grid is made: a sheet of styled empty cells to a far corner lays out only what draws. The style notices go to a collector of their own, merged after the sheet's own
+needs every cell. The style notices go to a collector of their own, merged after the sheet's own
 notices, so the notices keep the file's order. The sheet's other children reach the detectors as
 xlio's models (`_detect.sheet_notices`), drawings, VML, the background and tables through the
 sheet's relationships, everything else as `Sheet.unparsed`. A test reads files whose
@@ -2401,23 +2386,14 @@ so without the cap a tiny file with a width of -1 needed 1.1 GB per 10,000 rows,
 for a full column; with it, a full column peaks at 3.6 GB. `excel` mode keeps Excel's width, which
 costs nothing per point.
 
-**`ReadLimits`** has `max_parts`, `max_part_bytes`, `max_total_bytes`, `max_cells` and
-`max_vml_bytes`; `ReadLimits.UNTRUSTED`, a class attribute as `xlio.ReadLimits.UNTRUSTED` is
-xlio's, holds the lower limits for files from people one does not trust, and `serve` reads with
-it:
+**`ReadLimits`** has `max_parts`, `max_part_bytes`, `max_total_bytes` and `max_cells`:
 
-| limit | library, `view` (defaults) | `ReadLimits.UNTRUSTED`, `serve` |
+| limit | library, `view` | `serve` |
 |---|---|---|
 | `max_parts` | 100,000 | 10,000 |
 | `max_part_bytes` | 4 GiB | 256 MiB |
 | `max_total_bytes` | 16 GiB | 1 GiB |
 | `max_cells` | 100,000,000 | 1,048,576 (one full column) |
-| `max_vml_bytes` | 1 GiB | 8 MiB |
-
-**`max_vml_bytes` bounds a legacy (VML) drawing**, the part that holds notes' boxes and form
-controls. It is read whole, as text: xlio refuses one over the limit when it reads notes' boxes,
-and `_detect._vml`, which searches it for form controls, refuses it by its stated size before
-reading it. Its default is xlio's own.
 
 **`max_cells` is a grid area**, not a count of populated cells. It is enforced before anything is
 allocated, on what is actually read: `ref` when given, otherwise the used range from the cell
@@ -2444,7 +2420,7 @@ A lower limit only for parts parsed whole was ruled out: which parts those are i
 internal detail (styles, the theme and drawings among them), so a split would follow every
 change in it. The library's defaults stop what could hardly be read
 anyway and do not make it safe on a small machine: 100 million rendered cells take tens of GB. A
-service lowers them, as `serve` does with `ReadLimits.UNTRUSTED`.
+service lowers them, as `serve` does.
 
 **Who reaches `serve`.** It has no upload and answers only GET and HEAD. A crafted file arrives
 through whoever can write to the folder, or a file the operator saved there; the 6.5 GB above
@@ -2509,12 +2485,8 @@ with `fullCalcOnLoad`, last calculated by an older Excel (`calcId`), not saved b
 `<fileVersion appName="xl">`), or calling a volatile function in a cell Excel did not mark
 `ca="1"`; otherwise only the marked cells (volatile cells and their dependents); none in manual
 calculation. `recalc_on_load` takes xlrecalc's three values with its meaning: `"excel"`, the
-default, that rule; `"full"`, every formula evaluated, no cached value trusted; `"off"`, none
-but the formulas without a cached value and the volatile ones. The earlier words `"always"` and
-`"never"` are taken for `"full"` and `"off"` with a `DeprecationWarning` (on the command line, a
-line on standard error) and will be removed in 1.0. xlrecalc 0.15 takes only those earlier
-words, and sheetpeek passes the mode to it in them (`_recalc._loader`); the xlrecalc after 0.15
-takes the three. `open`, `read`, `Book`, `make_server` and the command line's
+default, that rule; `"always"`, every formula; `"never"`, none but the formulas without a cached
+value and the volatile ones. `open`, `read`, `Book`, `make_server` and the command line's
 `--recalc-on-load` take it. The loader computes as the sheet's platform and regional settings
 say (§3.2): on Excel for Windows `CHAR` and `CODE` in Windows-1252 (`CHAR(128)` is "€") and text
 ordered and compared as Excel for Windows orders it, from xlrecalc's captures of Excel for Windows.
@@ -2555,8 +2527,8 @@ the model's types as read ones do (§3): a whole number below 2**53 an `int`, an
 sheets and no `<fileVersion appName="xl">`, so Excel recalculates them all), every sheet read in
 the book's order by `bench/read.py`, best of three, each in a fresh process, the tree at
 `fb73515` with the dependencies of its lock file (Python 3.11.18, Apple M4 Pro, macOS, a load
-average of about 6): 40.3 s and 784 MiB under `"excel"`, 40.3 s and 795 MiB under `"full"`,
-39.8 s and 793 MiB under `"off"`. The modes differ by less than the runs vary (about 5 %): nine
+average of about 6): 40.3 s and 784 MiB under `"excel"`, 40.3 s and 795 MiB under `"always"`,
+39.8 s and 793 MiB under `"never"`. The modes differ by less than the runs vary (about 5 %): nine
 formulas over sheets the reader reads anyway cost nothing measurable, and no sheet is read twice.
 This is the measurement §5.2 and §5.4 cite. Formulas that are computed cost time: against the same
 reader without recalculation (`fc1e731`), measured together on a quiet machine, the highest peak
@@ -2598,25 +2570,10 @@ above.
 
 - **`FormatError`**: the cell is formatted again with `"General"` at the same width, and the sheet
   records one `format.refused` notice naming the format. This is what Excel's repair does.
-- **A name in none of xlformat's tables** is drawn in the face `xlformat.fallback_font` names
-  for it, xlformat's rule for the face Excel draws instead (unverified, no capture in this
-  repository yet): sheetpeek passes the font's family class (`Font.family`, read by xlio) and
-  measures the text in that face, with one `font.fallback` notice per name and style, its
-  context `{"font": ..., "style": ..., "drawn": ...}` naming both faces (outcome `substituted`,
-  reason `file`). xlformat's rule follows the style on the Mac (Times New Roman regular,
-  Helvetica bold) and the family class on Windows (Times New Roman, Courier New, else Arial).
-  `_platform.drawn_face` resolves it once per name, style, family class and character set.
-  Where no measured face is named, the font goes on as one without a glyph table (below):
-  italic and bold italic on the Mac, which `fallback_font` refuses, and on Windows a symbol (2)
-  or Shift-JIS (128) character set (`Font.charset`), for which xlformat's documentation names a
-  face it does not measure, whatever the family class. The fallback needs xlformat 0.15, which
-  has `fallback_font`; with xlformat 0.14, which the requirement still admits, every such name is
-  measured as Calibri and reported `font.no_metrics`, as below.
 - **A font without a glyph table** (xlformat measures the families `xlformat.measured_fonts`
-  lists, 27 on the Mac; others would raise `LookupError`), or **a style it is not measured in**
-  (`measured_fonts` lists a family's styles: on Windows MS Sans Serif in its regular style only),
-  and with no fallback face: **decided**, the layout measures it as Calibri at the same size and
-  style, and records one `font.no_metrics` notice per family, only where the font's
+  lists, 27 on the Mac; others would raise `LookupError`): **decided**, the layout measures it as
+  Calibri at the same size and style, and records one `font.no_metrics` notice per family, only
+  where the font's
   widths decide the layout (the Normal font for column widths; cell fonts in `excel` mode).
   Character mode was rejected because it counts a comma like a digit, which makes HTML disagree
   with Excel on more cells than a proportional approximation does. What it costs, captured
@@ -2631,10 +2588,8 @@ above.
   same size and style, the others with the family's own, and the layout records one
   `font.no_metrics` notice per family and function, its context `{"font": ..., "function":
   ...}` naming the face and the xlformat function (`text_width` for a face without glyph
-  tables, measured as Calibri throughout). A family measured in some styles but not others has
-  a notice per style, its context naming it (`"style": "bold"`). Which families and styles a
-  function covers is asked of xlformat (`_platform.covers`), so a family it adds is measured
-  without a change here; a fallback face's metrics are asked of the same way. A size
+  tables, measured as Calibri throughout). Which families a function covers is asked of
+  xlformat (`_platform.covers`), so a family it adds is measured without a change here. A size
   a function does not cover keeps its own rule: insets past 72 points are the Normal font's
   (§3.6), rows past 72 points 72's scaled (§4.7). A face the platform does not have is measured
   in the face xlformat substitutes for it (`xlformat.font_substitutes`: on the Mac, MS Sans
@@ -3010,7 +2965,7 @@ sheetpeek.render(sheet.layout("excel", notes="hover"), to="html") # notes and th
 
 limits = sheetpeek.ReadLimits(max_part_bytes=2**28, max_cells=10**6)
 sheetpeek.read(upload, limits=limits)                             # a file from someone else (§5.5)
-sheetpeek.read("book.xlsx", recalc_on_load="off")                 # cached values (§5.7)
+sheetpeek.read("book.xlsx", recalc_on_load="never")               # cached values (§5.7)
 ```
 
 **Functions, not methods (decided).** Methods such as `rs.to_html()` can be added later; they
@@ -3024,7 +2979,7 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
   [--column-headings] [--row-headings] [--hidden] [--list] [--all-sheets] [--hidden-sheets]
   [--print-area] [--page-breaks] [--zoom PERCENT] [--notices summary|full|none] [--strict]
   [--suppress CODE] [--max-parts N] [--max-part-bytes N] [--max-total-bytes N] [--max-cells N]
-  [--recalc-on-load excel|full|off] [--platform mac|windows] [--notes off|shown|hover|all]`.
+  [--recalc-on-load excel|always|never] [--platform mac|windows] [--notes off|shown|hover|all]`.
   `--recalc-on-load` and `--platform` are `read()`'s `recalc_on_load=` (§5.7) and `platform=`
   (§3.2), `--notes` `Sheet.layout`'s and `render_workbook`'s `notes=` (§4.23). The default is `rich` on a terminal and `text` when piped
   or when `rich` is not installed. `--all-sheets` writes the workbook page (§4.15), HTML only, with
@@ -3070,7 +3025,7 @@ named, not hard-coded, and each has a scope:
 - a **column** option overrides it per column;
 - a **cell** option overrides it per cell.
 
-The options that exist are `range_edge` (formerly `spill_edge`, deprecated and to be removed in 1.0),
+The options that exist are `range_edge` (formerly `spill_edge`, deprecated until 1.0),
 `show_hidden`, `scale` and `max_width` on `Sheet.layout`; `render`'s `print_area`; the backends'
 `column_headings`, `row_headings` and `color_scheme`; HTML's `zoom`, `freeze`, `page_breaks`,
 `buttons`, `notices`, `new_tab` and `local_links`; and Markdown's `header` and `emphasis`; the

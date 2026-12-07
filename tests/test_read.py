@@ -324,9 +324,9 @@ def test_styles(tmp_path):
     assert (d1.font.color, d1.font.theme_color) == ("000000", 1)
     assert (d1.fill, d1.style.h_align, d1.style.v_align) == (None, "general", "bottom")
     assert e1.number_format == "#,##0.00"
-    # openpyxl's Normal font is the theme's body font, Calibri (§4.14), of family class 2.
+    # openpyxl's Normal font is the theme's body font, Calibri (§4.14).
     assert sheet.normal_font == sheetpeek.Font(
-        "Calibri", 11.0, color="000000", scheme="minor", theme_color=1, family=2
+        "Calibri", 11.0, color="000000", scheme="minor", theme_color=1
     )
 
 
@@ -347,9 +347,7 @@ def test_normal_font_from_the_workbook(tmp_path):
     # Without its scheme: a theme font would be drawn in the theme's typeface (§4.14).
     rewrite(path, "xl/styles.xml", replace_once('<scheme val="minor" />', ""))
     sheet = sheetpeek.read(path, platform="mac")
-    assert sheet.normal_font == sheetpeek.Font(
-        "Arial", 10.0, color="000000", theme_color=1, family=2
-    )
+    assert sheet.normal_font == sheetpeek.Font("Arial", 10.0, color="000000", theme_color=1)
     assert sheet.cell(1, 1).font.name == "Arial"
 
 
@@ -369,7 +367,7 @@ def test_uncached_formulas_are_computed(tmp_path):
     wb = openpyxl.Workbook()
     wb.active["A1"] = "=1+1"
     path = save(wb, tmp_path / "formula.xlsx")
-    for mode in ("excel", "full", "off"):
+    for mode in ("excel", "always", "never"):
         sheet = sheetpeek.read(path, recalc_on_load=mode, platform="mac")
         assert (sheet.cell(1, 1).value, sheet.cell(1, 1).kind) == (2, "number")
         assert sheet.notices == ()
@@ -482,8 +480,8 @@ def test_a_cached_text_result_is_decoded(tmp_path):
     path = save(openpyxl.Workbook(), tmp_path / "text.xlsx")
     cell = '<c r="A1" t="str"><f>1</f><v>a_x000D_b</v></c>'
     rewrite(path, SHEET1, replace_sheet_data(f'<sheetData><row r="1">{cell}</row></sheetData>'))
-    # A cached value Excel keeps (recalc_on_load="off"; under "excel" this file recalculates).
-    assert sheetpeek.read(path, recalc_on_load="off", platform="mac").cell(1, 1).value == "a\rb"
+    # A cached value Excel keeps (recalc_on_load="never"; under "excel" this file recalculates).
+    assert sheetpeek.read(path, recalc_on_load="never", platform="mac").cell(1, 1).value == "a\rb"
 
 
 def test_a_shared_string_is_decoded(tmp_path):

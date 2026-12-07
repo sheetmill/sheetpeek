@@ -56,7 +56,6 @@ SUITES = (
     "row_bottoms",
     "rules_below",
     "font_cut",
-    "empty_styles",
 )
 
 

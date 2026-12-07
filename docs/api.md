@@ -200,9 +200,7 @@ Everything below is importable from `sheetpeek`.
 .. autoclass:: sheetpeek.NotShownWarning
 .. py:data:: sheetpeek.Outcome
 
-   ``"omitted"`` (nothing of the feature is drawn), ``"approximated"`` (something else is), or
-   ``"substituted"`` (drawn in a face other than the one the file names, its fallback face; for
-   information: it counts toward neither :class:`~sheetpeek.NotShownWarning` nor ``--strict``).
+   ``"omitted"`` (nothing of the feature is drawn) or ``"approximated"`` (something else is).
 
 .. py:data:: sheetpeek.Reason
 

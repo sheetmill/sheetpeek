@@ -396,10 +396,8 @@ def _platform_row_model(
     def spec(font: Font) -> xlformat.Font:
         # a single underline adds nothing; a face the model lacks is Calibri, as it is measured
         underline = font.underline if accounting(font) and not windows else None
-        name = _platform.metrics_face(font, "row_metrics", platform)
-        return xlformat.Font(
-            name, font.size, font.bold, font.italic, _platform.xlformat_underline(underline)
-        )
+        name = _platform.metrics_face(font.name, "row_metrics", platform)
+        return xlformat.Font(name, font.size, font.bold, font.italic, underline)
 
     try:
         return xlformat.row_metrics(

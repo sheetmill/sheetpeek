@@ -192,14 +192,6 @@ class Font:
     theme_color: int | None = None
     """The theme color ``color`` comes from, tinted or not, by the index the file uses (0 light 1,
     1 dark 1, 2 light 2, 3 dark 2, then the accents and links); ``None`` for any other color."""
-    family: int | None = None
-    """The font's family class as the file gives it (``<family>``: 1 Roman, 2 Swiss, 3 Modern, 4
-    Script, 5 Decorative), or ``None``. ``xlformat.fallback_font``, where the installed xlformat
-    has it, names the face for a name it has no table for by it on Windows (``ARCHITECTURE.md``
-    §6.2)."""
-    charset: int | None = None
-    """The font's character set as the file gives it (``<charset>``: 0 ANSI, 2 symbol, 128
-    Shift-JIS, ...), or ``None``."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -336,11 +328,7 @@ class Sheet:
 
     ``cells`` is a dense row-major grid over ``ref``: ``cells[i][j]`` is the cell at row
     ``ref.min_row + i`` and column ``ref.min_col + j``. ``columns`` and ``rows`` cover ``ref``
-    in the same order. ``used_range`` is the bounds of the cells that draw something: a value, a
-    formula, a fill, a border, a merge, or a table or conditional format over a cell the file
-    has (``ARCHITECTURE.md`` §3.2); an empty cell styled only with an alignment, a number format
-    or a font does not count, as Excel draws nothing for it. An empty sheet has ``ref`` and
-    ``used_range`` of ``None`` and no cells.
+    in the same order. An empty sheet has ``ref`` and ``used_range`` of ``None`` and no cells.
     """
 
     name: str
@@ -510,7 +498,7 @@ class Sheet:
                 range, where the sheet is known to be empty; a range that cuts through the data
                 clips the spill and cuts the picture at its edge.
             spill_edge: Deprecated: ``range_edge`` under its former name, with a
-                :class:`DeprecationWarning`; to be removed in 1.0.
+                :class:`DeprecationWarning`; removed in 1.0.
             notes: Which notes and threaded comments are laid out (``RenderedSheet.notes``;
                 §4.23): the option covers both, a note being a :class:`~sheetpeek.Comment`.
                 ``"off"`` (the default): none, and each output reports them (``comment.off``);
@@ -532,7 +520,7 @@ class Sheet:
 
         if spill_edge is not None:
             warnings.warn(
-                "spill_edge is deprecated; use range_edge (spill_edge will be removed in 1.0)",
+                "spill_edge is deprecated; use range_edge (spill_edge is removed in 1.0)",
                 DeprecationWarning,
                 stacklevel=2,
             )

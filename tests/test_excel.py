@@ -151,7 +151,7 @@ def test_hidden_column_is_crossed(tmp_path):
 def test_unmeasured_cell_font_warns_in_excel_mode(tmp_path):
     def build(ws):
         ws["A1"] = "x"
-        ws["A1"].font = Font(name=UNMEASURED, size=10, charset=SYMBOL, italic=True)
+        ws["A1"].font = Font(name="Segoe UI", size=10)
 
     rendered = lay_out(tmp_path, build)
     assert rendered.warnings == (
@@ -322,11 +322,8 @@ def test_an_autofit_row_is_fitted_under_a_custom_default_height(tmp_path, platfo
     assert [r.height_pt for r in rendered.rows] == [fit, 15.0, default]
 
 
-UNMEASURED = "Segoe UI"
-"""A face xlformat measures on neither platform in italic and a symbol charset (``SYMBOL``):
-``xlformat.fallback_font`` names no measured face for italic on the Mac, and sheetpeek takes none
-for a symbol charset on Windows."""
-SYMBOL = 2
+UNMEASURED = "Papyrus"
+"""A face xlformat has no row metrics for on either platform."""
 
 
 def _autofit_sheet(tmp_path, platform, cells, **options):
@@ -334,10 +331,7 @@ def _autofit_sheet(tmp_path, platform, cells, **options):
     wb = openpyxl.Workbook()
     ws = wb.active
     for column, (value, face, size) in enumerate(cells, 1):
-        charset = SYMBOL if face == UNMEASURED else None
-        ws.cell(1, column, value).font = Font(
-            name=face, sz=size, family=2, charset=charset, italic=charset is not None
-        )
+        ws.cell(1, column, value).font = Font(name=face, sz=size, family=2)
     ws.row_dimensions[1].height = 30
     if options.get("hidden"):
         ws.column_dimensions["B"].hidden = True
@@ -349,13 +343,9 @@ def _autofit_sheet(tmp_path, platform, cells, **options):
         from openpyxl.cell.rich_text import CellRichText, TextBlock
         from openpyxl.cell.text import InlineFont
 
-        ws["A1"] = CellRichText(
-            "x", TextBlock(InlineFont(rFont=UNMEASURED, sz=11, charset=SYMBOL, i=True), "y")
-        )
+        ws["A1"] = CellRichText("x", TextBlock(InlineFont(rFont=UNMEASURED, sz=11), "y"))
     if options.get("column_style"):
-        ws.column_dimensions["E"].font = Font(
-            name=UNMEASURED, sz=11, family=2, charset=SYMBOL, italic=True
-        )
+        ws.column_dimensions["E"].font = Font(name=UNMEASURED, sz=11, family=2)
     path = save(wb, tmp_path / "autofit.xlsx")
     rewrite(
         path,
@@ -369,8 +359,7 @@ def _autofit_sheet(tmp_path, platform, cells, **options):
             replace_once(
                 '<font><name val="Calibri" /><family val="2" /><color theme="1" /><sz val="11" />'
                 '<scheme val="minor" /></font>',
-                f'<font><name val="{options["normal"]}" /><i /><charset val="2" />'
-                '<family val="2" /><sz val="11" /></font>',
+                f'<font><name val="{options["normal"]}" /><family val="2" /><sz val="11" /></font>',
             ),
         )
     sheet = sheetpeek.read(path, platform=platform, ref=options.get("ref", "A1:C1"))

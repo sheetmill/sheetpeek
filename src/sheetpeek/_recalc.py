@@ -13,11 +13,7 @@ of the range read and the cells their arrays fill.
 from __future__ import annotations
 
 import itertools
-import os
-import sys
-import warnings
 from collections.abc import Iterator
-from types import FrameType
 from typing import Literal
 
 import xlformat
@@ -27,16 +23,8 @@ import xlrecalc
 from sheetpeek import _cf_period
 from sheetpeek._model import CellKind, CellValue
 
-RecalcOnLoad = Literal["excel", "full", "off"]
-RECALC_ON_LOAD: tuple[RecalcOnLoad, ...] = ("excel", "full", "off")
-RENAMED: dict[str, RecalcOnLoad] = {"always": "full", "never": "off"}
-"""The earlier words, deprecated and to be removed in 1.0, and the word each is now."""
-RecalcOnLoadArg = RecalcOnLoad | Literal["always", "never"]
-"""What the public functions accept: the three words, and the earlier two until their removal in
-1.0."""
-_OLD = {new: old for old, new in RENAMED.items()}
-_xlrecalc_words: bool | None = None
-"""Whether the installed xlrecalc takes the new words; ``None`` until a loader is made."""
+RecalcOnLoad = Literal["excel", "always", "never"]
+RECALC_ON_LOAD: tuple[RecalcOnLoad, ...] = ("excel", "always", "never")
 Opening = Literal["all", "some", "none"]
 
 _EXACT = 2**53  # whole numbers below this are exact as floats
@@ -46,62 +34,15 @@ KEPT = ("uncomputed", "kept")
 
 
 def recalc_mode(value: object) -> RecalcOnLoad:
-    """``value`` if it is one of the three modes; an earlier word as the new one, with a warning.
-
-    ``"always"`` is ``"full"`` and ``"never"`` is ``"off"``, deprecated and to be removed in 1.0: a
-    ``DeprecationWarning`` names the new word, at the caller's line outside sheetpeek.
+    """``value`` if it is one of the three modes.
 
     Raises:
-        ValueError: It is neither.
+        ValueError: It is not.
     """
-    if isinstance(value, str):
-        for mode in RECALC_ON_LOAD:
-            if value == mode:
-                return mode
-        new = RENAMED.get(value)
-        if new is not None:
-            warnings.warn(
-                f'recalc_on_load="{value}" is deprecated and will be removed in 1.0: '
-                f'use recalc_on_load="{new}"',
-                DeprecationWarning,
-                stacklevel=_outside(),
-            )
-            return new
+    for mode in RECALC_ON_LOAD:
+        if value == mode and isinstance(value, str):
+            return mode
     raise ValueError(f"recalc_on_load must be one of {RECALC_ON_LOAD}: {value!r}")
-
-
-def _outside() -> int:
-    """The ``stacklevel`` of the first frame outside sheetpeek.
-
-    For a warning issued by the function that calls this one.
-    """
-    package = os.path.dirname(os.path.abspath(__file__))
-    frame: FrameType | None = sys._getframe(2)
-    level = 2
-    while frame is not None and os.path.abspath(frame.f_code.co_filename).startswith(package):
-        frame, level = frame.f_back, level + 1
-    return level
-
-
-def _loader(book: xlio.Workbook, mode: RecalcOnLoad, **options: object) -> xlrecalc.Loader:
-    """The xlrecalc loader for ``mode``, in the words the installed xlrecalc takes.
-
-    An xlrecalc before the new words takes ``"always"`` and ``"never"``: the mode is given in
-    them where it refuses the new ones (found on the first loader, then kept).
-    """
-    global _xlrecalc_words
-    if _xlrecalc_words is False or mode == "excel":
-        word = _OLD.get(mode, mode) if _xlrecalc_words is False else mode
-        return xlrecalc.Loader(book, recalc_on_load=word, **options)  # type: ignore[arg-type]
-    try:
-        loader = xlrecalc.Loader(book, recalc_on_load=mode, **options)  # type: ignore[arg-type]
-    except ValueError as error:
-        if _xlrecalc_words is not None or "recalc_on_load" not in str(error):
-            raise
-        _xlrecalc_words = False
-        return xlrecalc.Loader(book, recalc_on_load=_OLD[mode], **options)  # type: ignore[arg-type]
-    _xlrecalc_words = True
-    return loader
 
 
 class Recalc:
@@ -122,9 +63,9 @@ class Recalc:
         self.error: str | None = None
         """Why recalculation cannot be done for this book (xlrecalc refused it), else ``None``."""
         try:
-            self._loader = _loader(
+            self._loader = xlrecalc.Loader(
                 book,
-                mode,
+                recalc_on_load=mode,
                 platform=platform,
                 regional_settings=regional_settings,
                 now=_cf_period.now(),

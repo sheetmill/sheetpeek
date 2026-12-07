@@ -35,7 +35,6 @@ from sheetpeek._detect import (
     visible_style,
     workbook_info,
 )
-from sheetpeek._extent import Spans, draws_on_empty, rule_draws_on_blank
 from sheetpeek._hyperlink import Hyperlink
 from sheetpeek._model import (
     Cell,
@@ -60,7 +59,7 @@ from sheetpeek._package import (
 )
 from sheetpeek._page import MAX_COLUMN, MAX_ROW, manual_breaks, print_areas
 from sheetpeek._picture_model import Image, Picture
-from sheetpeek._platform import PlatformLike, font_face, regional
+from sheetpeek._platform import PlatformLike, covers, regional
 from sheetpeek._platform import resolve as resolve_platform
 from sheetpeek._read_comments import read_comments
 from sheetpeek._read_conditional import read_conditional
@@ -72,7 +71,7 @@ from sheetpeek._read_outline import read_outline, with_levels
 from sheetpeek._read_pictures import read_pictures
 from sheetpeek._read_tables import read_tables
 from sheetpeek._read_view import sheet_view
-from sheetpeek._recalc import KEPT, Recalc, RecalcOnLoadArg, recalc_mode, shown, why_not
+from sheetpeek._recalc import KEPT, Recalc, RecalcOnLoad, recalc_mode, shown, why_not
 from sheetpeek._runs_model import TextSpan
 from sheetpeek._sheets import (
     ListedSheet,
@@ -172,7 +171,7 @@ class Book:
         source: Source,
         *,
         limits: ReadLimits | None = None,
-        recalc_on_load: RecalcOnLoadArg = "excel",
+        recalc_on_load: RecalcOnLoad = "excel",
         platform: PlatformLike = None,
         regional_settings: xlformat.RegionalSettings | None = None,
     ) -> None:
@@ -462,7 +461,6 @@ class Book:
                     source, name if listed.kind == "worksheet" else None, ref, cell_notes
                 )
                 structure = with_levels(with_elements(fill(structure, source), source), source)
-                structure = self._extent(structure, source, ref is None, kept)
                 structure = with_formulas(structure, structure.extra.pop(_LINKS))
         except PackageError:
             raise
@@ -485,13 +483,7 @@ class Book:
                 # Notes outside the used range, on empty cells, are the sheet's too: only a range
                 # the caller gives leaves them out.
                 sheet_notices(
-                    notes,
-                    self._book.parts,
-                    source,
-                    self._info,
-                    name,
-                    ref if given else None,
-                    self._limits.max_vml_bytes,
+                    notes, self._book.parts, source, self._info, name, ref if given else None
                 )
                 autofilters = read_autofilters(source, ref)
                 tables, table_styles = read_tables(
@@ -650,29 +642,6 @@ class Book:
                 context={"rows": rows, "columns": columns},
             )
 
-    def _extent(
-        self, structure: Structure, source: xlio.Sheet, whole: bool, kept: dict[int, list[Cell]]
-    ) -> Structure:
-        """``structure`` with its used range grown by the cells a table or a rule draws on.
-
-        A cell with an element that draws nothing of its own counts when a table covers it or a
-        conditional format that draws on a blank applies to it (§3.2). With ``whole`` (no range
-        given, every cell built), the rows of ``kept`` past the used range are let go.
-        """
-        spans: Spans = structure.extra.pop(_SPANS)
-        used = structure.used_range
-        if spans:
-            everywhere = CellRange(1, 1, MAX_ROW, MAX_COLUMN)
-            tables, _ = read_tables(source, everywhere, lambda name: None, self._context)
-            rules = read_conditional(source, everywhere, self._context)
-            regions = [t.ref for t in tables]
-            regions += [r for rule in rules if rule_draws_on_blank(rule) for r in rule.ranges]
-            used = spans.widen(used, dict.fromkeys(regions))
-        if whole:
-            for row in [r for r in kept if used is None or not used.min_row <= r <= used.max_row]:
-                del kept[row]
-        return dataclasses.replace(structure, used_range=used)
-
     def _default_sheet_name(self) -> str:
         found = default_sheet([sheet for sheet, _ in self._listing[0]], self._listing[1])
         if found is None:
@@ -684,12 +653,10 @@ class Book:
     ) -> tuple[Structure, dict[int, list[Cell]], _Formulas]:
         """One pass of xlio's cell stream: the structure's marks, and the cells, built as read.
 
-        The used range is the bounds of the cells that draw something: a value, a formula, or a
-        style with a fill, a border side or a diagonal (``sheetpeek._extent``); the merges are
-        added by :func:`fill`, and the other cells with an element are kept as spans
-        (``extra[_SPANS]``) for :meth:`_extent`. The rows with cells are listed. Also found:
-        formulas without a cached value, strings with runs, shown phonetic guides,
-        ``HYPERLINK()`` formulas. The cells inside ``ref`` are built, every cell without one,
+        The used range is the bounds of every cell the stream gives (the merges are added by
+        :func:`fill`); the rows with cells are listed. Also found: formulas without a cached
+        value, strings with runs, shown phonetic guides, ``HYPERLINK()`` formulas. The cells
+        inside ``ref`` are built, every cell without one (they all lie inside the used range),
         each kept in its row's list in file order with no hyperlink yet (:meth:`_grid` adds
         them); what their styles use and is not read goes to ``notes``. No ``xlio.Cell`` is
         kept, and a row's cells share one row number. A worksheet's cells pass through the
@@ -701,10 +668,6 @@ class Book:
         formulas = _Formulas()
         min_row = min_col = 1 << 30
         max_row = max_col = 0
-        spans = Spans()
-        draws: dict[int, bool] = {}
-        last_style, drawn, row_drawn = -1, False, False
-        span_first, span_last = 1 << 30, 0  # the current row's cells that draw nothing
         listed: set[int] = set()
         uncached, runs, phonetic = CellSet(), CellSet(), CellSet()
         first_uncached: str | None = None
@@ -714,43 +677,23 @@ class Book:
         current = 0
         stream = recalc.cells(sheet) if name is not None else sheet.cells(rich=True)
         assert self._book is not None
-        book_styles = self._book.styles
         self._run_entry = len(self._book.styles.fonts)  # a sheet's runs follow the font list
         for source in stream:
             row, column = source.row, source.column
             if row == current:
                 row = current  # one int per row: each cell's own would cost 32 bytes a cell
             else:
-                if span_last:
-                    spans.add(current, span_first, span_last)
-                    span_first, span_last = 1 << 30, 0
-                current, row_drawn = row, False
-                listed.add(row)
+                current = row
+                if row not in listed:
+                    listed.add(row)
+                    min_row = min(min_row, row)
+                    max_row = max(max_row, row)
                 line = rows.setdefault(row, [])
+            if column < min_col:
+                min_col = column
+            if column > max_col:
+                max_col = column
             formula = source.formula
-            index = source.style
-            if index != last_style:  # neighbors mostly share a style
-                last_style = index
-                found = draws.get(index)
-                if found is None:
-                    found = draws[index] = draws_on_empty(book_styles, index)
-                drawn = found
-            if drawn or formula is not None or source.value is not None:
-                if not row_drawn:
-                    row_drawn = True
-                    if row < min_row:
-                        min_row = row
-                    if row > max_row:
-                        max_row = row
-                if column < min_col:
-                    min_col = column
-                if column > max_col:
-                    max_col = column
-            else:
-                if column < span_first:
-                    span_first = column
-                if column > span_last:
-                    span_last = column
             if formula is not None:
                 cached = source.type != "none"
                 if not cached:
@@ -794,8 +737,6 @@ class Book:
                     else None,
                 )
             )
-        if span_last:
-            spans.add(current, span_first, span_last)
         used = CellRange(min_row, min_col, max_row, max_col) if max_row else None
         listed.update(sheet.rows)
         structure = Structure(
@@ -806,7 +747,7 @@ class Book:
             uncached=uncached,
             runs=runs,
             phonetic=phonetic,
-            extra={_LINKS: links, _SPANS: spans},
+            extra={_LINKS: links},
         )
         return structure, rows, formulas
 
@@ -1215,17 +1156,11 @@ def whole_characters(text: str) -> str:
 def _drawn(font: Font) -> Font:
     """A font as drawn, black for automatic.
 
-    What the file stored for a theme font (scheme, name), the theme color a color comes from,
-    and the family class and character set (a run's properties seldom state them) do not count.
+    What the file stored for a theme font (scheme, name) and the theme color a color comes from
+    do not count.
     """
     return dataclasses.replace(
-        font,
-        scheme=None,
-        stored_name=None,
-        theme_color=None,
-        color=font.color or "000000",
-        family=None,
-        charset=None,
+        font, scheme=None, stored_name=None, theme_color=None, color=font.color or "000000"
     )
 
 
@@ -1233,7 +1168,7 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
     source: Source,
     *,
     limits: ReadLimits | None = None,
-    recalc_on_load: RecalcOnLoadArg = "excel",
+    recalc_on_load: RecalcOnLoad = "excel",
     platform: PlatformLike = None,
     regional_settings: xlformat.RegionalSettings | None = None,
 ) -> Book:
@@ -1251,10 +1186,8 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
             holds, as xlrecalc's option of that name: ``"excel"``, those Excel recalculates on
             opening the file (all of them in a file another program wrote or an older Excel
             saved; in a file Excel saved, those it marked, its volatile cells and their
-            dependents); ``"full"``, every formula evaluated, no cached value trusted;
-            ``"off"``, none but those without a cached value and the volatile ones.
-            ``"always"`` and ``"never"``, the earlier words for ``"full"`` and ``"off"``, are
-            deprecated and will be removed in 1.0.
+            dependents); ``"always"``, every formula; ``"never"``, none but those without a
+            cached value and the volatile ones.
         platform: Which Excel the sheets are shown as: ``"windows"`` (the default, Excel for
             Windows at 96 dpi), ``"mac"`` (Excel for Mac) or an ``xlformat.Platform``, imported
             from xlformat. Column widths, built-in formats and text measure as that Excel's.
@@ -1286,7 +1219,7 @@ def read(
     *,
     ref: str | CellRange | None = None,
     limits: ReadLimits | None = None,
-    recalc_on_load: RecalcOnLoadArg = "excel",
+    recalc_on_load: RecalcOnLoad = "excel",
     platform: PlatformLike = None,
     regional_settings: xlformat.RegionalSettings | None = None,
 ) -> Sheet:
@@ -1350,10 +1283,9 @@ def _normal_digit(font: Font, platform: xlformat.Platform) -> float:
     (the layout measures the face as Calibri, §4.7); a face the platform lacks is measured in
     xlformat's substitute for it.
     """
-    face = font_face(font, platform)  # a fallback face for a name xlformat lacks (§6.2)
-    if face is None:
+    if not covers("text_width", font.name, platform):
         return XLIO_DIGIT
-    measured = xlformat.Font(face, font.size, font.bold, font.italic)
+    measured = xlformat.Font(font.name, font.size, font.bold, font.italic)
     try:
         metrics = xlformat.file_column_metrics(None, normal_font=measured, platform=platform)
     except LookupError:
@@ -1435,8 +1367,6 @@ def _builtin_format(
 
 _LINKS = "_stream_links"
 """Where :meth:`Book._stream` leaves the ``HYPERLINK()`` formulas, until the elements are read."""
-_SPANS = "_stream_spans"
-"""Where :meth:`Book._stream` leaves the spans of cells that draw nothing, for ``_extent``."""
 
 
 def _find_sheet(sheets: list[ListedSheet], name: str) -> ListedSheet | None:

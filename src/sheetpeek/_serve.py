@@ -7,9 +7,9 @@ backend. Only regular ``.xlsx`` files inside the folder are read: every requeste
 symbolic links included, and must stay inside it.
 
 A page can be asked for by anyone who can connect, and through a web page in a browser on this
-machine, so what one request may cost is bounded (``ReadLimits.UNTRUSTED``, two reads at a
-time), and a server bound to a loopback address answers only to loopback names, which stops
-DNS rebinding (ARCHITECTURE.md §5.5).
+machine, so what one request may cost is bounded (``SERVE_LIMITS``, two reads at a time), and a
+server bound to a loopback address answers only to loopback names, which stops DNS rebinding
+(ARCHITECTURE.md §5.5).
 """
 
 from __future__ import annotations
@@ -29,11 +29,11 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from sheetpeek._comment_model import NOTES_OPTIONS, NotesOption
 from sheetpeek._model import CellRange, one_line
-from sheetpeek._package import PackageError, ReadLimits
+from sheetpeek._package import SERVE_LIMITS, PackageError, ReadLimits
 from sheetpeek._platform import DEFAULT_PLATFORM_NAME
 from sheetpeek._platform import resolve as resolve_platform
 from sheetpeek._read import open as open_book
-from sheetpeek._recalc import RecalcOnLoad, RecalcOnLoadArg, recalc_mode
+from sheetpeek._recalc import RecalcOnLoad, recalc_mode
 from sheetpeek.backends import _write_blocks
 from sheetpeek.backends.html import CSS, HTMLBackend
 
@@ -255,8 +255,8 @@ def make_server(
     host: str = "127.0.0.1",
     port: int = 8000,
     *,
-    limits: ReadLimits = ReadLimits.UNTRUSTED,
-    recalc_on_load: RecalcOnLoadArg = "excel",
+    limits: ReadLimits = SERVE_LIMITS,
+    recalc_on_load: RecalcOnLoad = "excel",
     platform: str = DEFAULT_PLATFORM_NAME,
     notes: NotesOption = "off",
 ) -> ThreadingHTTPServer:

@@ -126,7 +126,7 @@ def test_a_hyperlink_formula_with_a_literal_target_links(tmp_path):
     cell = sheetpeek.read(path).cell(1, 1)
     assert cell.value == "go"
     assert cell.hyperlink == Hyperlink('https://example.com/?q="x', source="formula")
-    assert sheetpeek.read(path, recalc_on_load="off").cell(1, 1).value == "shown"
+    assert sheetpeek.read(path, recalc_on_load="never").cell(1, 1).value == "shown"
 
 
 def test_a_hyperlink_formula_that_cannot_be_read_is_reported(tmp_path):

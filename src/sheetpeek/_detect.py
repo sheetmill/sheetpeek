@@ -21,7 +21,6 @@ import xlio
 
 from sheetpeek._model import CellRange
 from sheetpeek._notices import Collector, Outcome, Reason
-from sheetpeek._package import LimitError
 from sheetpeek._style import Code
 
 _MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -315,7 +314,6 @@ def sheet_notices(
     info: WorkbookInfo,
     name: str,
     ref: CellRange | None,
-    max_vml_bytes: int,
 ) -> None:
     """Report what one sheet uses at sheet level and from its other parts.
 
@@ -368,7 +366,7 @@ def sheet_notices(
     vml = next((r for r in related if r.type.endswith("/vmlDrawing") and r.id not in hf), None)
     if vml is not None and context.objects:
         target_vml = vml.target_part or ""
-        at("legacyDrawing", lambda: _vml(collector, parts, target_vml, max_vml_bytes))
+        at("legacyDrawing", lambda: _vml(collector, parts, target_vml))
     if sheet.background is not None:
         at("picture", lambda: _report(collector, "picture.background"))
     for item in sheet.unparsed:
@@ -546,15 +544,12 @@ def _drawn(item: ET.Element, counts: dict[str, int], *, grouped: bool) -> None:
         counts[code] = counts.get(code, 0) + 1
 
 
-def _vml(collector: Collector, parts: xlio.Parts, part: str, limit: int) -> None:
+def _vml(collector: Collector, parts: xlio.Parts, part: str) -> None:
     """Form controls in a legacy (VML) drawing; notes are reported from the comments part.
 
-    VML is often not well-formed XML, so it is searched, not parsed. A part over ``limit``
-    bytes is refused before it is read, as xlio refuses it when it reads notes' boxes.
+    VML is often not well-formed XML, so it is searched, not parsed.
     """
     try:
-        if parts.size(part) > limit:
-            raise LimitError(f"{part}: more than the limit of {limit} bytes of VML")
         data = parts.read(part)
     except KeyError:
         return

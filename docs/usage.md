@@ -34,10 +34,10 @@ values at all; sheetpeek computes those through
 2469135.782
 ```
 
-`recalc_on_load` changes the rule: `"full"` evaluates every formula, trusting no cached value;
-`"off"` keeps every cached value but those of formulas without one and of volatile ones
-(`NOW()`, `RAND()`). A formula xlrecalc does not compute keeps the value the file holds and is
-reported (`value.not_computed`).
+`recalc_on_load` changes the rule: `"always"` computes every formula, `"never"` keeps every
+cached value but those of formulas without one and of volatile ones (`NOW()`, `RAND()`). A
+formula xlrecalc does not compute keeps the value the file holds and is reported
+(`value.not_computed`).
 
 `platform` says which Excel to show the workbook as: `"windows"`, Excel for Windows at 96 dpi,
 by default, or `"mac"`, Excel for Mac, or an `xlformat.Platform` (imported from xlformat).
@@ -308,8 +308,8 @@ again for another mode.
 ## What is not shown
 
 sheetpeek never drops silently what a workbook uses. Whatever a rendering leaves out or
-approximates is reported as a {class}`~sheetpeek.Notice`, with a code, an outcome (`omitted`,
-`approximated` or `substituted`), a reason, the cells, and the output that decided it. The reasons are
+approximates is reported as a {class}`~sheetpeek.Notice`, with a code, an outcome (`omitted` or
+`approximated`), a reason, the cells, and the output that decided it. The reasons are
 `not_implemented` (sheetpeek does not draw it yet), `not_representable` (this output cannot),
 `needs_dependency`, `option` (an option you gave), `unsafe` (refused on purpose, such as a linked
 picture, which Excel fetches and sheetpeek never does) and `file`. {func}`sheetpeek.notices` lists
@@ -335,15 +335,8 @@ protection, validation and the like draw nothing on the sheet and are never repo
 workbook gives no notice at all. Anything a sheet holds that sheetpeek does not recognize is
 reported as `sheet.unknown_element` or `sheet.unknown_extension`.
 
-The outcome `substituted` is for information. It marks text drawn in a face other than the one
-the file names, as Excel draws it: for a font Excel does not have, the face Excel measures it as
-(xlformat's substitution captures, [its CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md) section 2 item 97). One notice
-has it, `font.fallback`: a font in none of xlformat's tables is drawn in the face
-`xlformat.fallback_font` names for it. This needs xlformat 0.15; with xlformat 0.14 such a font is
-measured as Calibri and reported `font.no_metrics`.
-
 {func}`sheetpeek.render` issues one {class}`~sheetpeek.NotShownWarning` per call when there is
-something to report; substituted notices alone issue none. Filter it as any warning (`warnings.simplefilter("error",
+something to report. Filter it as any warning (`warnings.simplefilter("error",
 sheetpeek.NotShownWarning)` makes it an error), or pass `on_notice`: a callable that receives each
 notice instead, or `"ignore"`.
 
@@ -381,7 +374,7 @@ sheetpeek serve reports/                  # every workbook under reports/ as HTM
 `sheetpeek view` writes what the output does not show to standard error, one line per kind, the
 code first: `--notices summary` (the default), `full` (with the cells) or `none`. `--suppress
 CODE` leaves out a code and the codes under it, and `--strict` exits with status 3 when anything
-is left to report other than a substituted notice. `sheetpeek serve` lists it at the foot of each page.
+is left to report. `sheetpeek serve` lists it at the foot of each page.
 
 `--notes off|shown|hover|all`, on `view` and `serve`, is the layout's `notes` option (see "Notes
 and threaded comments" above): `off` by default, so notes and threaded comments are left out and
@@ -421,26 +414,17 @@ sheetpeek...LimitError: A1:B3 is 6 cells, more than the limit of 4: read a small
 not. It applies to `ref` when one is given and otherwise to the sheet's used range, and again to
 the layout, which adds columns for spilled text. The defaults refuse only what could hardly be read
 anyway: they do not make reading safe on a small machine, because some parts are held in memory
-(a part of markup read whole can take about 25 times its size). A service should lower them:
-`ReadLimits.UNTRUSTED` holds the limits `sheetpeek serve` reads with, and
-`dataclasses.replace(sheetpeek.ReadLimits.UNTRUSTED, max_cells=...)` changes one of them.
+(a part of markup read whole can take about 25 times its size). A service should lower them, as
+`sheetpeek serve` does:
 
-```python
->>> print(sheetpeek.read(path, limits=sheetpeek.ReadLimits.UNTRUSTED).used_range)
-A1
-```
-
-| limit | `read`, `open`, `view` | `ReadLimits.UNTRUSTED`, `serve` |
+| limit | `read`, `open`, `view` | `serve` |
 |---|---|---|
 | `max_parts` | 100,000 | 10,000 |
 | `max_part_bytes` | 4 GiB | 256 MiB |
 | `max_total_bytes` | 16 GiB | 1 GiB |
 | `max_cells` | 100,000,000 | 1,048,576 |
-| `max_vml_bytes` | 1 GiB | 8 MiB |
 
-`max_vml_bytes` bounds a legacy drawing (VML), the part that holds notes' boxes and form
-controls, which is read whole. Both commands take `--max-parts`, `--max-part-bytes`,
-`--max-total-bytes`, `--max-cells` and `--max-vml-bytes`.
+Both commands take `--max-parts`, `--max-part-bytes`, `--max-total-bytes` and `--max-cells`.
 
 CSV and TSV output keeps a text such as `=1+1` as it is, because it is the cell's text. A
 spreadsheet opening that file may treat it as a formula, so be careful with output made from a file

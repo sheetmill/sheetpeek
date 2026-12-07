@@ -75,8 +75,6 @@ Groups:
 - ``picture_zoom``: the screen suite ``picture_zoom``'s window at zooms 100 and 200.
 - ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
 - ``note_boxes``: the screen suite ``note_boxes``'s window, as ``cf_bars_ext``'.
-- ``empty_styles``: the screen suite ``empty_styles``'s window, as ``cf_bars``'; the gray is
-  measured on C4.
 - ``cf_rules``: the suite ``cf_rules``'s workbook opened, and every value cell's displayed fill
   and font color (``read_format`` with ``display``) and its text (``read`` of ``text``) read,
   into ``tests/captures/windows/cf_rules.tsv`` (the suite's columns).
@@ -116,7 +114,6 @@ from capture import (
     cf_rules,
     cf_scales,
     cf_stacking,
-    empty_styles,
     fills,
     font_cut,
     merge_rows,
@@ -173,7 +170,6 @@ GROUPS = {
     "picture_zoom": ("picture_zoom",),
     "note_marks": ("note_marks",),
     "note_boxes": ("note_boxes",),
-    "empty_styles": ("empty_styles",),
 }
 FITTED_GROUPS = ("styled", "scripts")
 """``row_height_fitted``'s groups in the job ``fitted_rows``."""
@@ -253,10 +249,6 @@ PURPOSES = {
     "marks of notes and threaded comments in cells (suite note_marks)",
     "note_boxes": "sheetpeek capture group note_boxes: a window picture at zoom 100 of shown "
     "notes' boxes, in Excel's look and others, by anchor and style (suite note_boxes)",
-    "empty_styles": "sheetpeek capture group empty_styles: a window picture at zoom 100 of empty "
-    "cells styled with one property each (wrap, alignment, a number format, a font) beside "
-    "unstyled ones, with fills, borders and conditional formats true on a blank as controls "
-    "(suite empty_styles)",
     "cf_icons_ext": "sheetpeek capture group cf_icons_ext: a window picture at zoom 100 of "
     "the Excel 2010 extension's icon sets and of icons chosen one by one (suite cf_icons_ext)",
     "cf_icon_size": "sheetpeek capture group cf_icon_size: a window picture at zoom 100 of an "
@@ -546,18 +538,6 @@ WINDOWS_OF = {
         _font_cut_window(group, "font_faces") for group in ("faces_calibri", "faces_times")
     ),
     "font_aptos": (_font_cut_window("faces_aptos", "font_aptos"),),
-    "empty_styles": (
-        Window(
-            "empty_styles",
-            empty_styles.fill,
-            empty_styles.measured(),
-            empty_styles.MARKERS,
-            empty_styles.ZOOMS,
-            empty_styles.measure,
-            empty_styles.COLUMNS,
-            "C4",
-        ),
-    ),
 }
 DISPLAYED = {
     "interior.color": "display.fill",

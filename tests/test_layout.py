@@ -90,13 +90,7 @@ def test_unmeasured_normal_font(tmp_path):
     # Decided (ARCHITECTURE.md §6.2): column widths use Calibri at the same size, with a warning
     # in characters mode, which measures the Normal font; none mode measures nothing.
     path = save(openpyxl.Workbook(), tmp_path / "book.xlsx")
-    # Segoe UI italic in a symbol charset: measured on neither platform (tests/test_excel.py)
     rewrite(path, "xl/styles.xml", replace_once('<name val="Calibri"', '<name val="Segoe UI"'))
-    rewrite(
-        path,
-        "xl/styles.xml",
-        replace_once('<family val="2"', '<i /><charset val="2" /><family val="2"'),
-    )
     rewrite(path, "xl/styles.xml", replace_once('<scheme val="minor" />', ""))  # §4.14
     sheet = sheetpeek.read(path, ref="A1")
     assert sheet.normal_font.name == "Segoe UI"
@@ -145,7 +139,7 @@ def test_spill_stops_at_a_formula_returning_the_empty_string(tmp_path):
         "<sheetData><row r='1'><c r='A1' t='inlineStr'><is><t>a long text value</t></is></c>"
         "<c r='B1' t='str'><f>\"\"</f><v></v></c><c r='C1'/></row></sheetData>",
     )
-    assert drawn(sheetpeek.read(path, ref="A1:C1").layout())[0] == "a long t|        |"
+    assert drawn(sheetpeek.read(path).layout())[0] == "a long t|        |"
 
 
 def test_spill_left_and_both_ways(tmp_path):
@@ -525,11 +519,11 @@ def test_fonts_for_xlformat():
     assert fonts.get(bold) is fonts.get(bold)
     assert fonts.get(sheetpeek.Font("aptos narrow", 10.0)) == xlformat.Font("aptos narrow", 10.0)
     assert notes.notices() == ()
-    segoe = sheetpeek.Font("Segoe UI", 10.0, italic=True, charset=2)  # measured nowhere
+    segoe = sheetpeek.Font("Segoe UI", 10.0, italic=True)
     assert fonts.get(segoe, measured=False) == xlformat.Font("Calibri", 10.0, italic=True)
     assert notes.notices() == ()
     fonts.get(segoe)
-    fonts.get(sheetpeek.Font("Segoe UI", 12.0, italic=True, charset=2))
+    fonts.get(sheetpeek.Font("Segoe UI", 12.0))
     assert [n.message for n in notes.notices()] == [
         "font 'Segoe UI' has no glyph table in xlformat; measured as Calibri at the same size"
     ]
@@ -592,16 +586,14 @@ def test_the_font_cache_still_warns_once_a_font_is_measured():
 
     notes = Collector("Sheet")
     fonts = _Fonts(notes)
-    font = Font("No Such Typeface", 11.0, italic=True, charset=2)  # no fallback face
+    font = Font("No Such Typeface", 11.0)
     first = fonts.get(font, measured=False)  # cached without the check
     assert not [n for n in notes.notices() if n.code == "font.no_metrics"]
     assert fonts.get(font) is first
     assert [n.code for n in notes.notices()].count("font.no_metrics") == 1
     fonts.get(font)
     assert [n.code for n in notes.notices()].count("font.no_metrics") == 1
-    assert fonts.row_height(font) == fonts.row_height(
-        Font("No Such Typeface", 11.0, italic=True, charset=2)
-    )
+    assert fonts.row_height(font) == fonts.row_height(Font("No Such Typeface", 11.0))
 
 
 def test_an_empty_cell_keeps_its_own_alignment(tmp_path):

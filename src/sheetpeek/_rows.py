@@ -17,14 +17,7 @@ from functools import lru_cache
 import xlformat
 
 from sheetpeek._model import Font, Row, Sheet
-from sheetpeek._platform import (
-    covers,
-    current,
-    font_face,
-    line_metrics,
-    metrics_face,
-    xlformat_underline,
-)
+from sheetpeek._platform import covers, current, metrics_face
 
 _LARGEST = 72.0
 """The largest size xlformat's row model covers."""
@@ -45,9 +38,9 @@ def _row_font(
     to the model's 1 to 72 points.
     """
     function = "vertical_metrics" if platform.name == "windows" else "row_metrics"
-    name = metrics_face(font, function, platform)
+    name = metrics_face(font.name, function, platform)
     size = min(max(font.size, 1.0), _LARGEST)  # past 72: see face_metrics
-    return xlformat.Font(name, size, font.bold, font.italic, xlformat_underline(underline))
+    return xlformat.Font(name, size, font.bold, font.italic, underline)
 
 
 def wrapped_leading() -> float:
@@ -135,9 +128,9 @@ def _windows_face(
         bottom, inset = found.baseline_from_bottom, found.line_inset
     extra = 0.0
     if font.underline in ("singleAccounting", "doubleAccounting"):
-        face = font_face(font, platform) or "Calibri"
-        rules = line_metrics(face, spec.size, spec.bold, spec.italic, platform)
-        extra = 3 * rules.underline_thickness if rules is not None else 0.0
+        face = metrics_face(font.name, "rule_metrics", platform)
+        rules = xlformat.rule_metrics(replace(spec, name=face), platform=platform)
+        extra = 3 * rules.underline_thickness
     return height, ascent, bottom, extra, inset
 
 
@@ -162,11 +155,7 @@ def rows_measured(fonts: Iterable[Font]) -> bool:
     """Whether xlformat has row metrics for every face of ``fonts`` on the current platform."""
     platform = current()
     function = "vertical_metrics" if platform.name == "windows" else "row_metrics"
-    faces = ((font, font_face(font, platform)) for font in fonts)
-    return all(
-        face is not None and covers(function, face, platform, font.bold, font.italic)
-        for font, face in faces
-    )
+    return all(covers(function, font.name, platform) for font in fonts)
 
 
 def stored_height(height: float) -> float:

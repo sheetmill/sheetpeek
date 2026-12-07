@@ -29,7 +29,7 @@ from sheetpeek._pass_notes import notes_pass
 from sheetpeek._pass_outline import outline_pass
 from sheetpeek._pass_pictures import pictures_pass
 from sheetpeek._pass_tables import tables_pass
-from sheetpeek._platform import covers, current, font_face, lines_measured, measuring
+from sheetpeek._platform import covers, current, measuring
 from sheetpeek._rendered import (
     Alignment,
     Gap,
@@ -349,23 +349,11 @@ _BLANK = _Shown()
 """What a cell with no entry in ``origins``' map shows; compared with, never changed."""
 
 
-_STYLES = ((False, False), (True, False), (False, True), (True, True))
-
-
-def _style_name(font: Font) -> str:
-    """``regular``, ``bold``, ``italic`` or ``bold italic``, as xlformat names a style."""
-    return {(False, False): "regular", (True, False): "bold", (False, True): "italic"}.get(
-        (font.bold, font.italic), "bold italic"
-    )
-
-
 class _Fonts:
     """xlformat's font for each sheetpeek font, built once.
 
-    A family xlformat has no glyph table for is measured in its fallback face where
-    ``xlformat.fallback_font`` names one (one ``font.fallback`` notice per name and style), else
-    as Calibri at the same size and style (decided, ARCHITECTURE.md §6.2), with one warning per
-    family, or per style for a family measured in some styles only, given only where the font is
+    A family xlformat has no glyph table for is measured as Calibri at the same size and style
+    (decided, ARCHITECTURE.md §6.2), with one warning per family, given only where the font is
     measured. A family it has glyphs for but no row metrics, or no underline metrics for a font
     that draws a line, is measured as Calibri by those functions alone, with one warning per
     family and function (§6.2). A face the platform lacks is measured in the face xlformat
@@ -376,7 +364,7 @@ class _Fonts:
         self._notes = notes
         self._platform = current()
         self._fonts: dict[Font, xlformat.Font] = {}
-        self._warned: set[tuple[str, str, str]] = set()
+        self._warned: set[tuple[str, str]] = set()
         # By identity, since every cell of a style shares its font and hashing a font costs
         # more than the lookup. Each entry holds its font, so an id is not reused while cached.
         self._by_id: dict[int, tuple[Font, xlformat.Font, bool]] = {}
@@ -389,13 +377,12 @@ class _Fonts:
         hit = self._by_id.get(id(font))
         if hit is not None and hit[0] is font and (hit[2] or not measured):
             return hit[1]
-        face = font_face(font, self._platform)
-        known = face is not None
+        known = covers("text_width", font.name, self._platform)
         if measured:
-            self._check(font, face)
+            self._check(font, known)
         found = self._fonts.get(font)
         if found is None:
-            name = face or "Calibri"
+            name = font.name if known else "Calibri"
             # Superscript and subscript are measured at the size they are drawn (§4.13).
             size = font.size * vert_scale(font)
             found = self._fonts[font] = xlformat.Font(name, size, font.bold, font.italic)
@@ -403,68 +390,32 @@ class _Fonts:
         self._by_id[id(font)] = (font, found, measured or known)
         return found
 
-    def _check(self, font: Font, face: str | None) -> None:
-        """Report, once per family, style and function, what ``font`` is measured by.
-
-        ``face`` is the face its text is measured in (``_platform.drawn_face``): ``None`` for
-        Calibri, reported ``font.no_metrics``; another face than the font's name for one Excel
-        draws in its stead, reported ``font.fallback``.
-        """
-        style = drawn_style = _style_name(font)
-        measured = [covers("text_width", font.name, self._platform, b, i) for b, i in _STYLES]
-        if all(measured) or not any(measured):
-            style = ""  # one notice for the family, unless it is measured in some styles only
-        if face is None:
-            self._warn(
-                font.name, style, "text_width", "has no glyph table in xlformat; measured as"
-            )
+    def _check(self, font: Font, known: bool) -> None:
+        """Warn, once per family and function, of what ``font`` is measured by as Calibri."""
+        if not known:
+            self._warn(font.name, "text_width", "has no glyph table in xlformat; measured as")
             return
-        if face.casefold() != font.name.casefold():
-            self._fallback(font.name, drawn_style, face)
         rows = "vertical_metrics" if self._platform.name == "windows" else "row_metrics"
-        bold, italic = font.bold, font.italic
-        if not covers(rows, face, self._platform, bold, italic):
-            self._warn(face, style, rows, "has no row metrics in xlformat; its rows measured as")
-        if not covers("text_insets", face, self._platform, bold, italic):
-            self._warn(face, style, "text_insets", "has no text insets in xlformat; placed as")
+        if not covers(rows, font.name, self._platform):
+            self._warn(font.name, rows, "has no row metrics in xlformat; its rows measured as")
+        if not covers("text_insets", font.name, self._platform):
+            self._warn(font.name, "text_insets", "has no text insets in xlformat; placed as")
         lines = font.underline is not None or font.strike
-        if lines and not lines_measured(face, font.size, bold, italic, self._platform):
-            # a style or a size without lines: the style is named where others have them
-            ruled = [covers("rule_metrics", face, self._platform, b, i) for b, i in _STYLES]
-            line_style = drawn_style if any(ruled) and not all(ruled) else style
-            self._warn(
-                face, line_style, "rule_metrics", "has no line metrics in xlformat; its lines as"
-            )
+        if lines and not covers("rule_metrics", font.name, self._platform):
+            self._warn(font.name, "rule_metrics", "has no line metrics in xlformat; its lines as")
 
-    def _fallback(self, name: str, style: str, face: str) -> None:
-        key = (name.casefold(), style, "fallback")
+    def _warn(self, name: str, function: str, what: str) -> None:
+        # one notice a face, however the file spells it: xlformat matches names in any case
+        key = (name.casefold(), function)
         if key in self._warned:
             return
         self._warned.add(key)
-        self._notes.add(
-            "font.fallback",
-            "substituted",
-            "file",
-            context={"font": name, "style": style, "drawn": face},
-            message=f"font {name!r} has no glyph table in xlformat; drawn and measured in its "
-            f"fallback face {face!r} at the same size",
-        )
-
-    def _warn(self, name: str, style: str, function: str, what: str) -> None:
-        # one notice a face and style, however the file spells it: xlformat matches names in any
-        # case, and may measure a face in some styles only
-        key = (name.casefold(), style, function)
-        if key in self._warned:
-            return
-        self._warned.add(key)
-        shown = name if style in ("", "regular") else f"{name} {style}"
-        context = {"font": name, "function": function} | ({"style": style} if style else {})
         self._notes.add(
             "font.no_metrics",
             "approximated",
             "not_implemented",
-            context=context,
-            message=f"font {shown!r} {what} Calibri at the same size",
+            context={"font": name, "function": function},
+            message=f"font {name!r} {what} Calibri at the same size",
         )
 
     def insets(
@@ -478,7 +429,7 @@ class _Fonts:
         Normal font's (unverified, no capture in this repository yet).
         """
         measured = self.get(font)
-        if not covers("text_insets", measured.name, self._platform, font.bold, font.italic):
+        if not covers("text_insets", measured.name, self._platform):
             measured = replace(measured, name="Calibri")
         key = (measured.name, font.size * scale, measured.bold, measured.italic)
         hit = self._insets.get(key)

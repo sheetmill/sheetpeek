@@ -91,13 +91,7 @@ def test_the_normal_font_follows_the_theme(tmp_path):
     path = themed(build(tmp_path, {"A1": (1, {})}))
     sheet = sheetpeek.read(path, platform="mac")
     assert sheet.normal_font == ModelFont(
-        "Courier New",
-        11.0,
-        color="000000",
-        scheme="minor",
-        stored_name="Calibri",
-        theme_color=1,
-        family=2,
+        "Courier New", 11.0, color="000000", scheme="minor", stored_name="Calibri", theme_color=1
     )
     assert sheet.cell(1, 1).font.name == "Courier New"
     rendered = sheet.layout("excel")

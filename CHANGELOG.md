@@ -7,69 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-- `ReadLimits.UNTRUSTED`: limits for files from people one does not trust, opt-in, as
-  `xlio.ReadLimits.UNTRUSTED` is xlio's: 10,000 parts, 256 MiB a part, 1 GiB in all, 1,048,576
-  cells (one full column) and 8 MiB of VML. `sheetpeek serve` reads with it. The defaults do
-  not change.
-- `ReadLimits.max_vml_bytes`, the decompressed bytes of a legacy (VML) drawing, which holds
-  notes' boxes and form controls and is read whole: 1 GiB by default, xlio's own, and passed to
-  xlio, which until now kept its default whatever the limits. `view` and `serve` take
-  `--max-vml-bytes`.
-- `Font.family` and `Font.charset`: the font's family class and character set as the file
-  gives them.
-- The notice `font.fallback`: a font in none of xlformat's tables is drawn in the face
-  `xlformat.fallback_font` names, given in its context (`drawn`). Its outcome is the new
-  `substituted`.
-- A third notice outcome, `substituted`, beside `omitted` and `approximated`: drawn as Excel draws
-  it, in a face other than the one the file names (the face Excel measures a name it lacks as,
-  from xlformat's substitution captures: [CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md) section 2 item 97). It is for information: a substituted notice
-  does not count toward `NotShownWarning` or the CLI's `--strict`; `on_notice`,
-  `sheetpeek.notices` and `--notices` still give it.
-
-### Changed
-- `recalc_on_load` (on `read`, `open`, `Book` and `make_server`) and the command line's
-  `--recalc-on-load` take `"excel"`, `"full"` and `"off"`:
-  `"full"` evaluates every formula, trusting no cached value; `"off"` keeps the cached values
-  but those of formulas without one and of volatile ones. xlrecalc 0.15, which takes only the earlier
-  words, is given them.
-- A font whose name is in none of xlformat's tables is drawn and measured in the face
-  `xlformat.fallback_font` names for it (on the Mac Times New Roman regular and Helvetica bold;
-  on Windows Times New Roman, Courier New or Arial by the font's family class), and reported
-  `font.fallback`, where it was measured as Calibri and reported `font.no_metrics`. Italic on
-  the Mac and a symbol or Shift-JIS character set on Windows keep `font.no_metrics`. This needs
-  xlformat 0.15, which has `fallback_font`; with xlformat 0.14, such a font is
-  measured as Calibri and reported `font.no_metrics`, as before.
-- `font.no_metrics` names the style (its context's `style`) for a face xlformat measures in
-  some styles only.
-- Underlines and strikethrough are drawn with xlformat's lines for the face in its style and at
-  its size where it has them, else Calibri's in the style, else Calibri's regular ones, and
-  reported `font.no_metrics` (function `rule_metrics`, with the style where the face has lines in
-  other styles). With an xlformat that measures Windows lines per style and only from ppem 12 in
-  bold and italic (xlformat 0.15), a style or size without lines (Arial bold italic; any bold
-  text below about 9 pt with an accounting underline) is reported instead of raising
-  `LookupError`.
-- The used range (`Sheet.used_range`, the default range shown) is the bounds of the cells that
-  draw something: a value or a formula, a fill, a border side or a diagonal, a merge, or a cell
-  the file has inside a table or under a conditional format that can fill or border a blank.
-  An empty cell styled only with wrap, an alignment, a number format or a font no longer
-  counts, as Excel draws nothing for it on either platform: pages no longer end in blank rows
-  and columns of such cells, and a sheet refused by `max_cells` for such cells may now be read.
-  A range given with `ref` still shows every cell in it.
-
-### Deprecated
-- `recalc_on_load="always"` and `"never"` (and `--recalc-on-load always|never`): use `"full"`
-  and `"off"`. They still work, with a `DeprecationWarning` naming the new word (on the command
-  line, a line on standard error), and will be removed in 1.0.
-
-### Fixed
-- A cell in a style xlformat does not measure its face in (Courier bold on Windows, and with
-  xlformat 0.15 MS Sans Serif bold and italic) raised `LookupError`; it is measured as
-  Calibri and reported `font.no_metrics`, as a face without a glyph table is.
-- A sheet whose styled empty cells reach a far corner (a few hundred values, styled cells to
-  row 65,514 and column IS) no longer lays out the whole grid: reading it and its notices took
-  more than 4 GiB, and now take what its values need.
-
 ## [0.9.0] - 2026-11-30
 
 Requires `xlrecalc>=0.15,<1`, `xlio==0.7.*` and `xlformat>=0.14,<1`. Conditional formatting,

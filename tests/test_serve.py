@@ -12,6 +12,7 @@ import openpyxl
 import pytest
 
 from sheetpeek import ReadLimits, _serve, cli
+from sheetpeek._package import SERVE_LIMITS
 from sheetpeek._serve import make_server, resolve
 from tests.watchdog import bounded
 from tests.workbooks import SHEET1, replace_part, replace_sheet_data, rewrite, save
@@ -264,7 +265,7 @@ def test_a_huge_ref_is_refused_without_reading_it(folder):
         status, body, _ = get(server, "/view/book.xlsx?ref=A1:XFD1048576")
     assert status == 422
     assert "more than the limit of 1048576" in body
-    assert ReadLimits.UNTRUSTED.max_cells == 1 << 20  # one full column is allowed
+    assert SERVE_LIMITS.max_cells == 1 << 20  # one full column is allowed
 
 
 def test_the_limits_can_be_changed(folder):
